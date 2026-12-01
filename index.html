@@ -3,144 +3,411 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>دفتر الزيارات الرقمي - تسجيل الدخول والخروج</title>
+    <title>بوابة تسجيل الزيارات الذكية | Smart Access</title>
+    <!-- خط Cairo العصري -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        :root { --primary: #004e9a; --danger: #d93025; --success: #188038; --bg: #f4f6f9; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; }
-        .card { background: #fff; width: 100%; max-width: 480px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 20px; }
-        .header { text-align: center; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
-        .header h2 { margin: 0; color: var(--primary); font-size: 22px; }
-        .header p { margin: 5px 0 0; color: #666; font-size: 13px; }
-        .branch-badge { display: inline-block; background: #e8f0fe; color: var(--primary); padding: 4px 12px; border-radius: 20px; font-weight: bold; margin-top: 8px; font-size: 14px; }
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-        .tab { flex: 1; padding: 12px; text-align: center; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        .tab.active-in { border-color: var(--success); background: #e6f4ea; color: var(--success); }
-        .tab.active-out { border-color: var(--danger); background: #fce8e6; color: var(--danger); }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 6px; font-weight: 600; color: #333; font-size: 14px; }
-        input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; background: #fff; }
-        .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; margin-top: 10px; }
-        .btn-in { background: var(--success); }
-        .btn-out { background: var(--danger); }
-        .btn:disabled { background: #999; cursor: not-allowed; }
-        .alert { padding: 15px; border-radius: 8px; margin-top: 15px; text-align: center; font-weight: bold; display: none; line-height: 1.6; }
-        .alert-danger { background: #fce8e6; color: var(--danger); border: 1px solid var(--danger); }
-        .alert-success { background: #e6f4ea; color: var(--success); border: 1px solid var(--success); }
-        .status-pill { display: inline-block; padding: 3px 10px; border-radius: 12px; color: #fff; font-size: 13px; margin-top: 5px; }
-        #previewImg { max-width: 100%; max-height: 150px; margin-top: 10px; border-radius: 8px; display: none; border: 1px solid #ddd; }
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --surface: #ffffff;
+            --bg: #f1f5f9;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            margin: 0;
+            padding: 20px 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-main);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 540px;
+            background: var(--surface);
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        /* الترويسة العلوية الاحترافية */
+        .hero-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #fff;
+            padding: 28px 24px 36px;
+            text-align: center;
+            position: relative;
+        }
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(8px);
+            padding: 5px 14px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .hero-header h1 { margin: 0; font-size: 24px; font-weight: 800; }
+        .hero-header p { margin: 6px 0 0; font-size: 13px; color: #cbd5e1; }
+
+        /* تبويبات الدخول والخروج العائمة */
+        .segmented-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 16px;
+            margin: -22px 24px 20px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+        .seg-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+        .seg-btn.active-in {
+            background: var(--surface);
+            color: var(--success);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.18);
+        }
+        .seg-btn.active-out {
+            background: var(--surface);
+            color: var(--danger);
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.18);
+        }
+
+        .form-body { padding: 5px 24px 28px; }
+        .section-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* شبكة البطاقات التفاعلية للاختيار (بديل القوائم المنسدلة التقليدية) */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .option-card {
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .option-card:hover { border-color: #93c5fd; background: #f8fafc; }
+        .option-card.selected {
+            border-color: var(--accent);
+            background: #eff6ff;
+            color: var(--accent);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+        }
+        .option-card i { width: 20px; height: 20px; }
+
+        /* حقول الإدخال العصرية */
+        .input-group { margin-bottom: 16px; position: relative; }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper i {
+            position: absolute;
+            right: 14px;
+            color: var(--text-muted);
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+        }
+        .modern-input {
+            width: 100%;
+            padding: 13px 42px 13px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+        .modern-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        /* منطقة رفع صورة البطاقة */
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 18px;
+        }
+        .upload-zone:hover { border-color: var(--accent); background: #eff6ff; }
+        .upload-zone p { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); font-weight: 600; }
+        #previewImg {
+            max-width: 100%;
+            max-height: 160px;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+        .submit-btn:active { transform: scale(0.98); }
+        .btn-in { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 8px 16px -4px rgba(16, 185, 129, 0.4); }
+        .btn-out { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); box-shadow: 0 8px 16px -4px rgba(239, 68, 68, 0.4); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .alert-box {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 14px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            display: none;
+            line-height: 1.7;
+            animation: fadeIn 0.3s ease;
+        }
+        .alert-success { background: #ecfdf5; color: #065f46; border: 1.5px solid #a7f3d0; }
+        .alert-danger { background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca; }
+        .status-pill {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 99px;
+            color: #fff;
+            font-size: 12px;
+            margin: 4px 0;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <div class="header">
-        <h2>دفتر الزيارات الرقمي</h2>
-        <p>للعارضين - موردين - حضور موظفين</p>
-        <div class="branch-badge" id="branchDisplay">Branch: Degla</div>
+<div class="app-container">
+    <div class="hero-header">
+        <div class="brand-pill">
+            <i data-lucide="map-pin" style="width:14px;height:14px;"></i>
+            <span id="branchDisplay">Branch: Degla</span>
+        </div>
+        <h1>دفتر الزيارات الذكي</h1>
+        <p>بوابة تسجيل دخول وخروج العارضين والموردين والموظفين</p>
     </div>
 
-    <div class="tabs">
-        <div class="tab active-in" id="tabIn" onclick="switchMode('in')">تسجيل دخول</div>
-        <div class="tab" id="tabOut" onclick="switchMode('out')">تسجيل خروج</div>
+    <!-- تبويبات التبديل السريع -->
+    <div class="segmented-tabs">
+        <button type="button" class="seg-btn active-in" id="tabIn" onclick="switchMode('in')">
+            <i data-lucide="log-in" style="width:18px;height:18px;"></i> تسجيل دخول
+        </button>
+        <button type="button" class="seg-btn" id="tabOut" onclick="switchMode('out')">
+            <i data-lucide="log-out" style="width:18px;height:18px;"></i> تسجيل خروج
+        </button>
     </div>
 
-    <!-- نموذج الدخول -->
-    <form id="checkInForm">
-        <div class="form-group" id="branchSelectGroup">
-            <label>اختر الفرع *</label>
-            <select id="branchSelect" required>
-                <option value="Degla">Degla</option>
-                <option value="Maadi">Maadi</option>
-                <option value="Nasr City">Nasr City</option>
-            </select>
-        </div>
+    <div class="form-body">
+        <!-- نموذج تسجيل الدخول -->
+        <form id="checkInForm">
+            <!-- اختيار الفرع عبر تبويبات بطاقات -->
+            <div id="branchSection">
+                <div class="section-label"><i data-lucide="building-2" style="width:16px;height:16px;color:var(--accent);"></i> اختر الفرع</div>
+                <div class="cards-grid" id="branchCardsGrid"></div>
+                <input type="hidden" id="selectedBranchInput" value="Degla">
+            </div>
 
-        <div class="form-group">
-            <label>الاسم بالكامل *</label>
-            <input type="text" id="visitorName" required placeholder="أدخل الاسم الثلاثي">
-        </div>
+            <!-- اختيار الغرض من الزيارة عبر تبويبات بطاقات -->
+            <div class="section-label"><i data-lucide="briefcase" style="width:16px;height:16px;color:var(--accent);"></i> الغرض من الزيارة</div>
+            <div class="cards-grid" id="purposeCardsGrid"></div>
+            <input type="hidden" id="selectedPurposeInput" value="تنسيق عارضين">
 
-        <div class="form-group">
-            <label>رقم الهاتف المحمول *</label>
-            <input type="tel" id="phoneNumber" required placeholder="01xxxxxxxxx" dir="ltr" style="text-align: right;">
-        </div>
+            <div class="input-group">
+                <div class="section-label">الاسم بالكامل *</div>
+                <div class="input-wrapper">
+                    <i data-lucide="user"></i>
+                    <input type="text" id="visitorName" class="modern-input" required placeholder="أدخل الاسم الثلاثي">
+                </div>
+            </div>
 
-        <div class="form-group">
-            <label>رقم البطاقة / الكارنيه *</label>
-            <input type="text" id="idNumber" required placeholder="أدخل الرقم القومي أو رقم الكارنيه">
-        </div>
+            <div class="input-group">
+                <div class="section-label">رقم الهاتف المحمول *</div>
+                <div class="input-wrapper">
+                    <i data-lucide="phone"></i>
+                    <input type="tel" id="phoneNumber" class="modern-input" required placeholder="01xxxxxxxxx" dir="ltr" style="text-align: right;">
+                </div>
+            </div>
 
-        <div class="form-group">
-            <label>الغرض من الزيارة *</label>
-            <select id="purpose" required>
-                <option value="تنسيق عارضين">تنسيق عارضين</option>
-                <option value="توريد بضاعة">توريد بضاعة</option>
-                <option value="حضور موظفين">حضور موظفين</option>
-                <option value="صيانة / أخرى">صيانة / أخرى</option>
-            </select>
-        </div>
+            <div class="input-group">
+                <div class="section-label">رقم البطاقة / الكارنيه *</div>
+                <div class="input-wrapper">
+                    <i data-lucide="credit-card"></i>
+                    <input type="text" id="idNumber" class="modern-input" required placeholder="الرقم القومي أو رقم الكارنيه">
+                </div>
+            </div>
 
-        <div class="form-group">
-            <label>اسم الشركة *</label>
-            <input type="text" id="companyName" required placeholder="اسم الشركة التابع لها">
-        </div>
+            <div class="input-group">
+                <div class="section-label">اسم الشركة *</div>
+                <div class="input-wrapper">
+                    <i data-lucide="building"></i>
+                    <input type="text" id="companyName" class="modern-input" required placeholder="اسم الشركة أو الجهة التابع لها">
+                </div>
+            </div>
 
-        <div class="form-group">
-            <label>صورة البطاقة / الكارنيه</label>
-            <input type="file" id="idImage" accept="image/*" capture="environment" onchange="previewAndCompress(event)">
-            <img id="previewImg" alt="معاينة البطاقة">
-        </div>
+            <div class="section-label">صورة البطاقة / الكارنيه (اختياري)</div>
+            <div class="upload-zone" onclick="document.getElementById('idImage').click()">
+                <i data-lucide="camera" style="width:28px;height:28px;color:var(--accent);"></i>
+                <p id="uploadText">اضغط هنا لالتقاط صورة البطاقة أو رفعها</p>
+                <input type="file" id="idImage" accept="image/*" capture="environment" style="display:none;" onchange="previewAndCompress(event)">
+                <img id="previewImg" alt="معاينة البطاقة">
+            </div>
 
-        <div class="form-group">
-            <label>اسم فرد الأمن المناوب *</label>
-            <input type="text" id="securityName" required placeholder="يُكتب بمعرفة الأمن">
-        </div>
+            <div class="input-group">
+                <div class="section-label">اسم فرد الأمن المناوب *</div>
+                <div class="input-wrapper">
+                    <i data-lucide="shield-check"></i>
+                    <input type="text" id="securityName" class="modern-input" required placeholder="يُكتب بمعرفة فرد الأمن">
+                </div>
+            </div>
 
-        <button type="submit" class="btn btn-in" id="submitInBtn">تأكيد تسجيل الدخول</button>
-    </form>
+            <button type="submit" class="submit-btn btn-in" id="submitInBtn">
+                <i data-lucide="check-circle-2" style="width:20px;height:20px;"></i> تأكيد تسجيل الدخول
+            </button>
+        </form>
 
-    <!-- نموذج الخروج -->
-    <form id="checkOutForm" style="display: none;">
-        <div class="form-group">
-            <label>رقم البطاقة / الكارنيه لتسجيل الخروج *</label>
-            <input type="text" id="outIdNumber" required placeholder="أدخل نفس الرقم المسجل عند الدخول">
-        </div>
-        <button type="submit" class="btn btn-out" id="submitOutBtn">تأكيد تسجيل الخروج</button>
-    </form>
+        <!-- نموذج تسجيل الخروج -->
+        <form id="checkOutForm" style="display: none;">
+            <div class="input-group">
+                <div class="section-label">رقم البطاقة / الكارنيه لتسجيل الخروج *</div>
+                <div class="input-wrapper">
+                    <i data-lucide="credit-card"></i>
+                    <input type="text" id="outIdNumber" class="modern-input" required placeholder="أدخل نفس الرقم المسجل عند الدخول">
+                </div>
+            </div>
+            <button type="submit" class="submit-btn btn-out" id="submitOutBtn">
+                <i data-lucide="log-out" style="width:20px;height:20px;"></i> تأكيد تسجيل الخروج
+            </button>
+        </form>
 
-    <div id="statusAlert" class="alert"></div>
+        <div id="statusAlert" class="alert-box"></div>
+    </div>
 </div>
 
 <script>
+    lucide.createIcons();
+
     const urlParams = new URLSearchParams(window.location.search);
     const urlBranch = urlParams.get('branch');
-    const branchSelect = document.getElementById('branchSelect');
-    const branchDisplay = document.getElementById('branchDisplay');
 
-    if (urlBranch) {
-        if (![...branchSelect.options].some(o => o.value === urlBranch)) {
-            branchSelect.add(new Option(urlBranch, urlBranch));
-        }
-        branchSelect.value = urlBranch;
-        document.getElementById('branchSelectGroup').style.display = 'none';
-        branchDisplay.textContent = `Branch: ${urlBranch}`;
-    } else {
-        branchDisplay.textContent = `Branch: ${branchSelect.value}`;
-        branchSelect.addEventListener('change', () => {
-            branchDisplay.textContent = `Branch: ${branchSelect.value}`;
-        });
+    let defaultBranches = ["Degla", "Maadi", "Nasr City"];
+    let defaultPurposes = ["تنسيق عارضين", "توريد بضاعة", "حضور موظفين", "صيانة / أخرى"];
+
+    function renderOptionCards(items, containerId, hiddenInputId, iconName, onSelectCallback) {
+        const container = document.getElementById(containerId);
+        const hiddenInput = document.getElementById(hiddenInputId);
+        container.innerHTML = items.map((item, idx) => `
+            <div class="option-card ${idx === 0 ? 'selected' : ''}" onclick="selectCard(this, '${item}', '${containerId}', '${hiddenInputId}')">
+                <i data-lucide="${iconName}"></i>
+                <span>${item}</span>
+            </div>
+        `).join('');
+        if (items.length > 0) hiddenInput.value = items[0];
+        lucide.createIcons();
+        if (onSelectCallback && items.length > 0) onSelectCallback(items[0]);
     }
 
-    function switchMode(mode) {
+    window.selectCard = function(el, value, containerId, hiddenInputId) {
+        document.querySelectorAll(`#${containerId} .option-card`).forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById(hiddenInputId).value = value;
+        if (hiddenInputId === 'selectedBranchInput') {
+            document.getElementById('branchDisplay').textContent = `Branch: ${value}`;
+        }
+    };
+
+    // تهيئة القوائم التفاعلية فوراً
+    if (urlBranch) {
+        document.getElementById('branchSection').style.display = 'none';
+        document.getElementById('selectedBranchInput').value = urlBranch;
+        document.getElementById('branchDisplay').textContent = `Branch: ${urlBranch}`;
+    } else {
+        renderOptionCards(defaultBranches, 'branchCardsGrid', 'selectedBranchInput', 'building-2', (val) => {
+            document.getElementById('branchDisplay').textContent = `Branch: ${val}`;
+        });
+    }
+    renderOptionCards(defaultPurposes, 'purposeCardsGrid', 'selectedPurposeInput', 'briefcase');
+
+    window.switchMode = function(mode) {
         document.getElementById('statusAlert').style.display = 'none';
         document.getElementById('checkInForm').style.display = mode === 'in' ? 'block' : 'none';
         document.getElementById('checkOutForm').style.display = mode === 'out' ? 'block' : 'none';
-        document.getElementById('tabIn').className = mode === 'in' ? 'tab active-in' : 'tab';
-        document.getElementById('tabOut').className = mode === 'out' ? 'tab active-out' : 'tab';
-    }
+        document.getElementById('tabIn').className = mode === 'in' ? 'seg-btn active-in' : 'seg-btn';
+        document.getElementById('tabOut').className = mode === 'out' ? 'seg-btn active-out' : 'seg-btn';
+    };
 
     let compressedBase64Image = "";
-    function previewAndCompress(event) {
+    window.previewAndCompress = function(event) {
         const file = event.target.files[0];
         if (!file) return;
         const reader = new FileReader();
@@ -157,14 +424,19 @@
                 compressedBase64Image = canvas.toDataURL('image/jpeg', 0.6);
                 const preview = document.getElementById('previewImg');
                 preview.src = compressedBase64Image;
-                preview.style.display = 'block';
+                preview.style.display = 'inline-block';
+                document.getElementById('uploadText').textContent = "تم إرفاق صورة البطاقة بنجاح (اضغط للتغيير)";
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
-    }
+    };
     window.compressedImageGetter = () => compressedBase64Image;
-    window.resetCompressedImage = () => { compressedBase64Image = ""; };
+    window.resetCompressedImage = () => {
+        compressedBase64Image = "";
+        document.getElementById('uploadText').textContent = "اضغط هنا لالتقاط صورة البطاقة أو رفعها";
+    };
+    window.renderOptionCardsGlobal = renderOptionCards;
 </script>
 
 <script type="module">
@@ -182,80 +454,69 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-
     let systemStatuses = [];
 
-    // تحميل القوائم المفعّلة والموافق عليها فقط من الإدارة
     async function syncSettingsFromCloud() {
         try {
             const settingsSnap = await getDoc(doc(db, "settings", "general"));
             if (settingsSnap.exists()) {
                 const data = settingsSnap.data();
-                const branchSelect = document.getElementById('branchSelect');
-                const purposeSelect = document.getElementById('purpose');
                 const urlBranch = new URLSearchParams(window.location.search).get('branch');
 
                 if (data.branches && !urlBranch) {
-                    const activeBranches = data.branches.filter(b => b.approved !== false);
+                    const activeBranches = data.branches.filter(b => b.approved !== false).map(b => typeof b === 'string' ? b : b.name);
                     if (activeBranches.length > 0) {
-                        branchSelect.innerHTML = activeBranches.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
-                        document.getElementById('branchDisplay').textContent = `Branch: ${branchSelect.value}`;
+                        window.renderOptionCardsGlobal(activeBranches, 'branchCardsGrid', 'selectedBranchInput', 'building-2', (val) => {
+                            document.getElementById('branchDisplay').textContent = `Branch: ${val}`;
+                        });
                     }
                 }
                 if (data.purposes) {
-                    const activePurposes = data.purposes.filter(p => p.approved !== false);
+                    const activePurposes = data.purposes.filter(p => p.approved !== false).map(p => typeof p === 'string' ? p : p.name);
                     if (activePurposes.length > 0) {
-                        purposeSelect.innerHTML = activePurposes.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+                        window.renderOptionCardsGlobal(activePurposes, 'purposeCardsGrid', 'selectedPurposeInput', 'briefcase');
                     }
                 }
-                if (data.statuses) {
-                    systemStatuses = data.statuses;
-                }
+                if (data.statuses) systemStatuses = data.statuses;
             }
-        } catch (e) { console.log("Using defaults:", e); }
+        } catch (e) { console.log(e); }
     }
     syncSettingsFromCloud();
 
     function showAlertHtml(htmlMsg, type) {
         const alertBox = document.getElementById('statusAlert');
         alertBox.innerHTML = htmlMsg;
-        alertBox.className = `alert alert-${type}`;
+        alertBox.className = `alert-box alert-${type}`;
         alertBox.style.display = 'block';
+        alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     document.getElementById('checkInForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('submitInBtn');
         btn.disabled = true;
-        btn.textContent = "جاري التحقق والتسجيل...";
+        btn.innerHTML = "جاري التحقق والتسجيل...";
 
         const idNumber = document.getElementById('idNumber').value.trim();
-        const branch = document.getElementById('branchSelect').value;
+        const branch = document.getElementById('selectedBranchInput').value;
+        const purpose = document.getElementById('selectedPurposeInput').value;
 
         try {
-            // فحص ملف الزائر وتصنيفه المسجل مسبقاً
             const profileSnap = await getDoc(doc(db, "visitor_profiles", idNumber));
-            let visitorStatus = { label: "زائر عادي", color: "#6c757d", blockEntry: false };
+            let visitorStatus = { label: "زائر عادي", color: "#64748b", blockEntry: false };
 
             if (profileSnap.exists()) {
                 const pData = profileSnap.data();
                 if (pData.statusLabel) {
-                    const matchedStatus = systemStatuses.find(s => s.label === pData.statusLabel && s.approved !== false);
-                    if (matchedStatus) {
-                        visitorStatus = matchedStatus;
-                    } else if (pData.isBlocked) {
-                        visitorStatus = { label: pData.statusLabel || "⛔ محظور من الدخول", color: "#d93025", blockEntry: true };
-                    } else {
-                        visitorStatus = { label: pData.statusLabel, color: pData.statusColor || "#188038", blockEntry: false };
-                    }
+                    const matched = systemStatuses.find(s => s.label === pData.statusLabel && s.approved !== false);
+                    visitorStatus = matched || { label: pData.statusLabel, color: pData.statusColor || "#10b981", blockEntry: pData.isBlocked || false };
                 }
             }
 
-            // إذا كان التصنيف يمنع الدخول
             if (visitorStatus.blockEntry) {
                 showAlertHtml(`⛔ تم رفض الدخول!<br>الحالة المسجلة: <span class="status-pill" style="background:${visitorStatus.color}">${visitorStatus.label}</span><br>يرجى مراجعة مشرف الأمن فوراً.`, "danger");
                 btn.disabled = false;
-                btn.textContent = "تأكيد تسجيل الدخول";
+                btn.innerHTML = "تأكيد تسجيل الدخول";
                 return;
             }
 
@@ -269,7 +530,7 @@
                 name: document.getElementById('visitorName').value.trim(),
                 phone: document.getElementById('phoneNumber').value.trim(),
                 idNumber: idNumber,
-                purpose: document.getElementById('purpose').value,
+                purpose: purpose,
                 company: document.getElementById('companyName').value.trim(),
                 securityOfficer: document.getElementById('securityName').value.trim(),
                 idImage: window.compressedImageGetter(),
@@ -279,7 +540,7 @@
                 timestamp: serverTimestamp()
             });
 
-            showAlertHtml(`✅ تم تسجيل الدخول بنجاح في فرع (${branch})<br>التوقيت: ${timeStr}<br>تصنيف الزائر: <span class="status-pill" style="background:${visitorStatus.color}">${visitorStatus.label}</span>`, "success");
+            showAlertHtml(`✅ تم تسجيل الدخول بنجاح في فرع (${branch})<br>التوقيت: ${timeStr} | الغرض: ${purpose}<br>التصنيف: <span class="status-pill" style="background:${visitorStatus.color}">${visitorStatus.label}</span>`, "success");
             document.getElementById('checkInForm').reset();
             document.getElementById('previewImg').style.display = 'none';
             window.resetCompressedImage();
@@ -287,14 +548,14 @@
             showAlertHtml("حدث خطأ في الاتصال: " + err.message, "danger");
         }
         btn.disabled = false;
-        btn.textContent = "تأكيد تسجيل الدخول";
+        btn.innerHTML = "تأكيد تسجيل الدخول";
     });
 
     document.getElementById('checkOutForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('submitOutBtn');
         btn.disabled = true;
-        btn.textContent = "جاري تسجيل الخروج...";
+        btn.innerHTML = "جاري تسجيل الخروج...";
 
         const idNumber = document.getElementById('outIdNumber').value.trim();
 
@@ -315,7 +576,7 @@
             showAlertHtml("حدث خطأ: " + err.message, "danger");
         }
         btn.disabled = false;
-        btn.textContent = "تأكيد تسجيل الخروج";
+        btn.innerHTML = "تأكيد تسجيل الخروج";
     });
 </script>
 </body>
