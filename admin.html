@@ -24,7 +24,6 @@
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
         body { background: var(--bg); margin: 0; padding: 16px; color: var(--text-main); }
 
-        /* شاشة الدخول */
         .login-wrapper {
             max-width: 400px;
             margin: 60px auto;
@@ -58,10 +57,8 @@
             cursor: pointer;
         }
 
-        /* الحاوية الرئيسية */
-        .dashboard-container { max-width: 1280px; margin: 0 auto; display: none; }
+        .dashboard-container { max-width: 1360px; margin: 0 auto; display: none; }
         
-        /* شريط التنقل العلوي الحديث */
         .topbar {
             background: var(--surface);
             padding: 14px 20px;
@@ -111,18 +108,19 @@
         }
         .panel-card.active { display: block; }
 
-        /* تبويبات فلترة الفروع الأفقية السريعة */
-        .branch-pills-bar {
+        /* أشرطة الفلترة الأفقية للفروع والشيفتات */
+        .filter-bar {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
-            margin-bottom: 16px;
-            padding-bottom: 14px;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
             border-bottom: 1px solid var(--border);
             align-items: center;
         }
-        .branch-tab {
-            padding: 8px 16px;
+        .filter-label { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-left: 6px; }
+        .branch-tab, .shift-tab {
+            padding: 7px 15px;
             border-radius: 99px;
             border: 1.5px solid var(--border);
             background: #fff;
@@ -137,8 +135,13 @@
             color: #fff;
             border-color: var(--primary);
         }
+        .shift-tab.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+        }
 
-        /* ترويسة الدفتر الرسمية */
         .sheet-banner {
             display: flex;
             justify-content: space-between;
@@ -153,19 +156,18 @@
         }
         .sheet-banner h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--primary); }
 
-        /* الجداول العصرية */
         table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
         th {
             background: #f1f5f9;
             color: var(--text-main);
             font-weight: 800;
-            padding: 12px 10px;
+            padding: 12px 8px;
             text-align: center;
             border-top: 1px solid var(--border);
             border-bottom: 2px solid var(--border);
         }
         td {
-            padding: 12px 8px;
+            padding: 11px 7px;
             text-align: center;
             border-bottom: 1px solid var(--border);
             vertical-align: middle;
@@ -174,6 +176,8 @@
         tr.blocked-row td { background: #fef2f2; }
 
         .status-badge { display: inline-block; padding: 3px 10px; border-radius: 99px; color: #fff; font-size: 11px; font-weight: 700; margin-top: 4px; }
+        .shift-pill { display: inline-block; padding: 2px 9px; border-radius: 8px; background: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 800; }
+        .email-tag { display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-family: monospace; direction: ltr; }
         .comment-box { display: block; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 4px 8px; border-radius: 8px; font-size: 11px; margin-top: 4px; text-align: right; }
 
         .btn-action {
@@ -189,7 +193,6 @@
             gap: 4px;
         }
 
-        /* بطاقات الإحصائيات */
         .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
         .kpi-card {
             background: #f8fafc;
@@ -221,7 +224,7 @@
         .modal-card { background: #fff; padding: 24px; border-radius: 20px; width: 92%; max-width: 460px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
 
         @media print {
-            .topbar, .branch-pills-bar, .no-print { display: none !important; }
+            .topbar, .filter-bar, .no-print { display: none !important; }
             .panel-card { box-shadow: none; border: none; padding: 0; }
             table, th, td { border: 1px solid #000 !important; }
         }
@@ -229,10 +232,9 @@
 </head>
 <body>
 
-<!-- شاشة تسجيل الدخول -->
 <div class="login-wrapper" id="loginBox">
     <h2>بوابة الإدارة والأمن</h2>
-    <p>سجل الدخول للوصول إلى سجل الزيارات والتقارير</p>
+    <p>سجل الدخول بإيميلك الشخصي لمتابعة حركة الوردية</p>
     <input type="email" id="emailInput" class="modern-input" placeholder="البريد الإلكتروني">
     <input type="password" id="passInput" class="modern-input" placeholder="كلمة المرور">
     <button class="btn-primary" onclick="login()">تسجيل الدخول</button>
@@ -240,7 +242,6 @@
 </div>
 
 <div class="dashboard-container" id="mainContainer">
-    <!-- الشريط العلوي -->
     <div class="topbar no-print">
         <button class="nav-pill active" onclick="switchTab('logTab', this)">
             <i data-lucide="clipboard-list" style="width:18px;height:18px;"></i> دفتر الزيارات
@@ -255,7 +256,8 @@
             <i data-lucide="settings" style="width:18px;height:18px;"></i> الإعدادات والـ QR
         </button>
 
-        <div style="margin-right:auto; display:flex; gap:10px; align-items:center;">
+        <div style="margin-right:auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="email-tag" id="loggedEmailChip"></span>
             <span class="role-chip" id="userRoleBadge"></span>
             <button class="btn-action" style="background:#475569;" onclick="logout()">خروج</button>
         </div>
@@ -263,13 +265,22 @@
 
     <!-- 1. دفتر الزيارات اليومي -->
     <div id="logTab" class="panel-card active">
-        <!-- تبويبات اختيار الفرع السريعة -->
-        <div class="branch-pills-bar no-print" id="branchTabsContainer"></div>
+        <!-- شريط تبويبات الفروع -->
+        <div class="filter-bar no-print" id="branchTabsContainer"></div>
+
+        <!-- شريط تبويبات الشيفتات (صباحي - بيتوين - مسائي) -->
+        <div class="filter-bar no-print">
+            <span class="filter-label">🕒 الوردية:</span>
+            <button class="shift-tab active" onclick="selectShiftFilter('ALL', this)">🌐 جميع الورديات</button>
+            <button class="shift-tab" onclick="selectShiftFilter('صباحي', this)">☀️ صباحي</button>
+            <button class="shift-tab" onclick="selectShiftFilter('بيتوين', this)">🌤️ بيتوين</button>
+            <button class="shift-tab" onclick="selectShiftFilter('مسائي', this)">🌙 مسائي</button>
+        </div>
 
         <div class="sheet-banner">
             <div>
-                <span style="font-size:12px; color:var(--text-muted); font-weight:700;">الفرع المحدد</span>
-                <div style="font-size:18px; font-weight:800; color:var(--accent);" id="headerBranchName">All</div>
+                <span style="font-size:12px; color:var(--text-muted); font-weight:700;">الفرع / الوردية</span>
+                <div style="font-size:17px; font-weight:800; color:var(--accent);" id="headerBranchName">جميع الفروع</div>
             </div>
             <div style="text-align:center;">
                 <h2>دفتر الزيارات الرسمي</h2>
@@ -287,12 +298,14 @@
                     <tr>
                         <th>الاسم والتصنيف</th>
                         <th>رقم الهاتف</th>
+                        <th>الوردية</th>
                         <th>وقت الدخول</th>
                         <th>وقت الخروج</th>
-                        <th>الغرض من الزيارة</th>
+                        <th>الغرض</th>
                         <th>رقم البطاقة</th>
-                        <th>اسم الشركة</th>
-                        <th>توقيع الأمن</th>
+                        <th>الشركة</th>
+                        <th>فرد الأمن</th>
+                        <th>إيميل الموظف المتابع</th>
                         <th class="no-print">تحكم</th>
                     </tr>
                 </thead>
@@ -304,11 +317,19 @@
     <!-- 2. التسجيل اليدوي -->
     <div id="manualTab" class="panel-card">
         <h2 style="margin-top:0; font-weight:800;">➕ تسجيل زيارة يدوياً (بديل QR)</h2>
-        <form id="manualCheckInForm" style="max-width:700px;">
+        <form id="manualCheckInForm" style="max-width:750px;">
             <div class="grid-2">
                 <div>
                     <label style="font-size:13px;font-weight:700;">الفرع *</label>
                     <select id="manualBranch" class="modern-input" required></select>
+                </div>
+                <div>
+                    <label style="font-size:13px;font-weight:700;">الوردية (الشيفت) *</label>
+                    <select id="manualShift" class="modern-input" required>
+                        <option value="صباحي">☀️ صباحي</option>
+                        <option value="بيتوين">🌤️ بيتوين</option>
+                        <option value="مسائي">🌙 مسائي</option>
+                    </select>
                 </div>
                 <div>
                     <label style="font-size:13px;font-weight:700;">الغرض من الزيارة *</label>
@@ -335,7 +356,7 @@
                     <input type="text" id="manualSecurity" class="modern-input" required>
                 </div>
             </div>
-            <button type="submit" class="btn-action" style="background:var(--success); padding:12px 24px; font-size:14px;">✅ تسجيل دخول الزائر الآن</button>
+            <button type="submit" class="btn-action" style="background:var(--success); padding:12px 24px; font-size:14px;">✅ تسجيل دخول الزائر الآن (باسم حسابك)</button>
         </form>
         <div id="manualAlert" style="margin-top:15px; font-weight:700;"></div>
     </div>
@@ -345,6 +366,12 @@
         <h2 style="margin-top:0; font-weight:800;">📊 التقارير وتصدير البيانات</h2>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; align-items:center;">
             <select id="repBranch" class="modern-input" style="width:auto;margin:0;"></select>
+            <select id="repShift" class="modern-input" style="width:auto;margin:0;">
+                <option value="ALL">جميع الورديات</option>
+                <option value="صباحي">صباحي</option>
+                <option value="بيتوين">بيتوين</option>
+                <option value="مسائي">مسائي</option>
+            </select>
             <input type="date" id="repFromDate" class="modern-input" style="width:auto;margin:0;">
             <input type="date" id="repToDate" class="modern-input" style="width:auto;margin:0;">
             <button class="btn-action" style="background:var(--accent); padding:11px 18px;" onclick="generateReport()">🔍 عرض التقرير</button>
@@ -361,8 +388,8 @@
             <table>
                 <thead>
                     <tr>
-                        <th>التاريخ</th><th>الفرع</th><th>الاسم</th><th>الحالة</th><th>الهاتف</th>
-                        <th>الدخول</th><th>الخروج</th><th>الغرض</th><th>البطاقة</th><th>الشركة</th><th>الأمن</th>
+                        <th>التاريخ</th><th>الفرع</th><th>الوردية</th><th>الاسم</th><th>الحالة</th><th>الهاتف</th>
+                        <th>الدخول</th><th>الخروج</th><th>الغرض</th><th>البطاقة</th><th>الشركة</th><th>الأمن</th><th>إيميل الموظف المتابع</th>
                     </tr>
                 </thead>
                 <tbody id="reportTableBody"></tbody>
@@ -374,7 +401,6 @@
     <div id="settingsTab" class="panel-card">
         <h2 style="margin-top:0; font-weight:800;">⚙️ إدارة القوائم، التصنيفات، وروابط QR</h2>
         <div class="grid-2">
-            <!-- التصنيفات -->
             <div class="sub-box">
                 <h3 style="margin-top:0;">🏷️ تصنيفات الزوار</h3>
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
@@ -391,16 +417,14 @@
                 <div id="statusesList"></div>
             </div>
 
-            <!-- صلاحيات الفروع -->
             <div class="sub-box">
-                <h3 style="margin-top:0;">🔐 تخصيص إيميل لكل فرع</h3>
-                <input type="email" id="assignEmailInput" class="modern-input" placeholder="إيميل الفرع (مثال: degla@degla-visits.com)">
+                <h3 style="margin-top:0;">🔐 ربط إيميلات الموظفين بالفروع</h3>
+                <input type="email" id="assignEmailInput" class="modern-input" placeholder="إيميل الموظف (مثال: ahmed.degla@degla-visits.com)">
                 <select id="assignBranchSelect" class="modern-input"></select>
-                <button class="btn-action" style="background:var(--accent); width:100%; justify-content:center; padding:10px;" onclick="assignUserToBranch()">+ ربط الإيميل بالفرع</button>
+                <button class="btn-action" style="background:var(--accent); width:100%; justify-content:center; padding:10px;" onclick="assignUserToBranch()">+ ربط إيميل الموظف بالفرع</button>
                 <div id="userMappingsList" style="margin-top:12px;"></div>
             </div>
 
-            <!-- الفروع -->
             <div class="sub-box">
                 <h3 style="margin-top:0;">🏢 الفروع</h3>
                 <div style="display:flex; gap:6px; margin-bottom:12px;">
@@ -410,7 +434,6 @@
                 <div id="branchesList"></div>
             </div>
 
-            <!-- أغراض الزيارة -->
             <div class="sub-box">
                 <h3 style="margin-top:0;">📝 أغراض الزيارة</h3>
                 <div style="display:flex; gap:6px; margin-bottom:12px;">
@@ -420,7 +443,6 @@
                 <div id="purposesList"></div>
             </div>
 
-            <!-- QR Code -->
             <div class="sub-box" style="grid-column: 1 / -1;">
                 <h3 style="margin-top:0;">📱 كود QR والرابط المباشر</h3>
                 <div class="grid-2" style="align-items:center;">
@@ -442,7 +464,6 @@
     </div>
 </div>
 
-<!-- نافذة تصنيف الزائر أو عرض البطاقة -->
 <div class="modal" id="actionModal">
     <div class="modal-card">
         <h3 id="modalTitle" style="margin-top:0;">إدارة الزائر</h3>
@@ -486,6 +507,7 @@
     let currentUserEmail = "";
     let assignedUserBranch = null;
     let activeBranchFilter = "ALL";
+    let activeShiftFilter = "ALL";
     let unsubscribe = null;
     let selectedVisit = null;
     let currentReportData = [];
@@ -510,6 +532,7 @@
     onAuthStateChanged(auth, async (user) => {
         if (user) {
             currentUserEmail = user.email.toLowerCase();
+            document.getElementById('loggedEmailChip').textContent = currentUserEmail;
             document.getElementById('loginBox').style.display = 'none';
             document.getElementById('mainContainer').style.display = 'block';
             await loadAdminSettings();
@@ -586,18 +609,24 @@
         listenToVisits();
     };
 
+    window.selectShiftFilter = (shiftName, btn) => {
+        activeShiftFilter = shiftName;
+        document.querySelectorAll('.shift-tab').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        listenToVisits();
+    };
+
     function renderAllSettingsUI() {
         const activeBranches = appSettings.branches.filter(b => b.approved);
         const activePurposes = appSettings.purposes.filter(p => p.approved);
         const activeStatuses = appSettings.statuses.filter(s => s.approved);
 
-        // بناء تبويبات الفروع السريعة في دفتر الزيارات
         const tabsContainer = document.getElementById('branchTabsContainer');
         if (assignedUserBranch) {
-            tabsContainer.innerHTML = `<button class="branch-tab active">🏢 فرع: ${assignedUserBranch}</button>`;
+            tabsContainer.innerHTML = `<span class="filter-label">🏢 الفرع:</span><button class="branch-tab active">${assignedUserBranch}</button>`;
         } else {
-            tabsContainer.innerHTML = `<button class="branch-tab ${activeBranchFilter === 'ALL' ? 'active' : ''}" onclick="selectBranchFilter('ALL', this)">🌐 جميع الفروع</button>` +
-                activeBranches.map(b => `<button class="branch-tab ${activeBranchFilter === b.name ? 'active' : ''}" onclick="selectBranchFilter('${b.name}', this)">🏢 ${b.name}</button>`).join('');
+            tabsContainer.innerHTML = `<span class="filter-label">🏢 الفرع:</span><button class="branch-tab ${activeBranchFilter === 'ALL' ? 'active' : ''}" onclick="selectBranchFilter('ALL', this)">🌐 جميع الفروع</button>` +
+                activeBranches.map(b => `<button class="branch-tab ${activeBranchFilter === b.name ? 'active' : ''}" onclick="selectBranchFilter('${b.name}', this)">${b.name}</button>`).join('');
         }
 
         const branchOpts = activeBranches.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
@@ -745,7 +774,9 @@
         if (unsubscribe) unsubscribe();
         const branch = assignedUserBranch ? assignedUserBranch : activeBranchFilter;
         const dateVal = document.getElementById('filterDate').value;
-        document.getElementById('headerBranchName').textContent = branch === "ALL" ? "جميع الفروع" : branch;
+        const branchLabel = branch === "ALL" ? "جميع الفروع" : branch;
+        const shiftLabel = activeShiftFilter === "ALL" ? "جميع الورديات" : `وردية ${activeShiftFilter}`;
+        document.getElementById('headerBranchName').textContent = `${branchLabel} — (${shiftLabel})`;
 
         let constraints = [];
         if (branch !== "ALL") constraints.push(where("branch", "==", branch));
@@ -757,8 +788,12 @@
 
             for (const docSnap of snapshot.docs) {
                 const data = docSnap.data();
-                const visitId = docSnap.id;
+                const visitShift = data.shift || "صباحي";
 
+                // تصفية حسب تبويب الوردية المختار
+                if (activeShiftFilter !== "ALL" && visitShift !== activeShiftFilter) continue;
+
+                const visitId = docSnap.id;
                 const profDoc = await getDoc(doc(db, "visitor_profiles", data.idNumber));
                 let statusObj = { label: data.statusAtEntry || "زائر عادي", color: "#64748b", blockEntry: false };
                 let visibleComment = "";
@@ -780,7 +815,9 @@
 
                 const checkOutCell = data.checkOut === "لم يخرج بعد" 
                     ? `<span style="color:var(--success);font-weight:700;">بالداخل</span> <button class="btn-action no-print" style="background:var(--warning);padding:3px 8px;font-size:11px;" onclick='quickCheckOut("${visitId}")'>خروج</button>`
-                    : data.checkOut;
+                    : `${data.checkOut}${data.checkOutByEmail ? `<br><span style="font-size:10px;color:#64748b;">(${data.checkOutByEmail})</span>` : ''}`;
+
+                const followerEmail = data.actionByEmail || "تسجيل ذاتي (QR)";
 
                 tr.innerHTML = `
                     <td>
@@ -789,12 +826,14 @@
                         ${visibleComment ? `<span class="comment-box">🔒 ${visibleComment}</span>` : ''}
                     </td>
                     <td dir="ltr">${data.phone || "-"}</td>
+                    <td><span class="shift-pill">${visitShift}</span></td>
                     <td>${data.checkIn}</td>
                     <td>${checkOutCell}</td>
                     <td>${data.purpose}</td>
                     <td>${data.idNumber}</td>
                     <td>${data.company}</td>
                     <td>${data.securityOfficer}</td>
+                    <td><span class="email-tag">${followerEmail}</span></td>
                     <td class="no-print">
                         ${data.idImage ? `<button class="btn-action" style="background:var(--accent);" onclick='viewImage("${data.idImage}")'>🪪</button>` : ''}
                         <button class="btn-action" style="background:var(--primary);" onclick='openControlModal("${visitId}", "${data.idNumber}", "${data.name}")'>🏷️ تصنيف</button>
@@ -808,7 +847,11 @@
     window.quickCheckOut = async (visitId) => {
         if (!confirm("تأكيد تسجيل خروج الزائر الآن؟")) return;
         const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-        await updateDoc(doc(db, "visits", visitId), { checkOut: timeStr });
+        await updateDoc(doc(db, "visits", visitId), { 
+            checkOut: timeStr,
+            checkOutByEmail: currentUserEmail,
+            actionByEmail: currentUserEmail
+        });
     };
 
     document.getElementById('manualCheckInForm').addEventListener('submit', async (e) => {
@@ -816,6 +859,7 @@
         const alertDiv = document.getElementById('manualAlert');
         const idNumber = document.getElementById('manualId').value.trim();
         const branch = assignedUserBranch ? assignedUserBranch : document.getElementById('manualBranch').value;
+        const shift = document.getElementById('manualShift').value;
 
         const profSnap = await getDoc(doc(db, "visitor_profiles", idNumber));
         let statusLabel = "زائر عادي";
@@ -836,6 +880,7 @@
 
         await addDoc(collection(db, "visits"), {
             branch: branch,
+            shift: shift,
             date: dateStr,
             name: document.getElementById('manualName').value.trim(),
             phone: document.getElementById('manualPhone').value.trim(),
@@ -843,6 +888,7 @@
             purpose: document.getElementById('manualPurpose').value,
             company: document.getElementById('manualCompany').value.trim(),
             securityOfficer: document.getElementById('manualSecurity').value.trim(),
+            actionByEmail: currentUserEmail,
             idImage: "",
             checkIn: timeStr,
             checkOut: "لم يخرج بعد",
@@ -851,12 +897,13 @@
         });
 
         alertDiv.style.color = "var(--success)";
-        alertDiv.textContent = `✅ تم تسجيل دخول الزائر بنجاح في فرع (${branch})`;
+        alertDiv.textContent = `✅ تم تسجيل دخول الزائر بنجاح في فرع (${branch}) - وردية (${shift}) بواسطة (${currentUserEmail})`;
         document.getElementById('manualCheckInForm').reset();
     });
 
     window.generateReport = async () => {
         const branch = assignedUserBranch ? assignedUserBranch : document.getElementById('repBranch').value;
+        const shiftFilter = document.getElementById('repShift').value;
         const fromDate = document.getElementById('repFromDate').value;
         const toDate = document.getElementById('repToDate').value;
 
@@ -874,18 +921,32 @@
 
         snap.forEach(docSnap => {
             const d = docSnap.data();
+            const vShift = d.shift || "صباحي";
+            if (shiftFilter !== "ALL" && vShift !== shiftFilter) return;
+
             if (d.checkOut === "لم يخرج بعد") insideCount++; else outCount++;
+            const followerEmail = d.actionByEmail || "تسجيل ذاتي (QR)";
 
             currentReportData.push({
-                "التاريخ": d.date, "الفرع": d.branch, "اسم الزائر": d.name, "تصنيف الزائر": d.statusAtEntry || "زائر عادي",
-                "رقم الهاتف": d.phone || "-", "وقت الدخول": d.checkIn, "وقت الخروج": d.checkOut,
-                "الغرض من الزيارة": d.purpose, "رقم البطاقة": d.idNumber, "اسم الشركة": d.company, "فرد الأمن": d.securityOfficer
+                "التاريخ": d.date,
+                "الفرع": d.branch,
+                "الوردية": vShift,
+                "اسم الزائر": d.name,
+                "تصنيف الزائر": d.statusAtEntry || "زائر عادي",
+                "رقم الهاتف": d.phone || "-",
+                "وقت الدخول": d.checkIn,
+                "وقت الخروج": d.checkOut,
+                "الغرض من الزيارة": d.purpose,
+                "رقم البطاقة": d.idNumber,
+                "اسم الشركة": d.company,
+                "فرد الأمن": d.securityOfficer,
+                "إيميل الموظف المتابع": followerEmail
             });
 
             tbody.innerHTML += `<tr>
-                <td>${d.date}</td><td>${d.branch}</td><td>${d.name}</td><td>${d.statusAtEntry || "زائر عادي"}</td>
+                <td>${d.date}</td><td>${d.branch}</td><td>${vShift}</td><td>${d.name}</td><td>${d.statusAtEntry || "زائر عادي"}</td>
                 <td dir="ltr">${d.phone || "-"}</td><td>${d.checkIn}</td><td>${d.checkOut}</td><td>${d.purpose}</td>
-                <td>${d.idNumber}</td><td>${d.company}</td><td>${d.securityOfficer}</td>
+                <td>${d.idNumber}</td><td>${d.company}</td><td>${d.securityOfficer}</td><td><span class="email-tag">${followerEmail}</span></td>
             </tr>`;
         });
 
@@ -952,6 +1013,12 @@
             allowedViewers: allowedViewers,
             createdBy: currentUserEmail
         });
+
+        await updateDoc(doc(db, "visits", selectedVisit.visitId), {
+            actionByEmail: currentUserEmail,
+            statusAtEntry: selectedLabel
+        });
+
         closeModal();
     };
 
