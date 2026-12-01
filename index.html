@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>بوابة تسجيل الزيارات الذكية | Smart Access</title>
-    <!-- خط Cairo العصري -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <!-- مكتبة أيقونات Lucide -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         :root {
@@ -44,7 +42,6 @@
             border: 1px solid rgba(255,255,255,0.8);
         }
 
-        /* الترويسة العلوية الاحترافية */
         .hero-header {
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
             color: #fff;
@@ -69,7 +66,6 @@
         .hero-header h1 { margin: 0; font-size: 24px; font-weight: 800; }
         .hero-header p { margin: 6px 0 0; font-size: 13px; color: #cbd5e1; }
 
-        /* تبويبات الدخول والخروج العائمة */
         .segmented-tabs {
             display: flex;
             background: #f1f5f9;
@@ -119,17 +115,22 @@
             gap: 6px;
         }
 
-        /* شبكة البطاقات التفاعلية للاختيار */
         .cards-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
             margin-bottom: 18px;
         }
+        .cards-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
         .option-card {
             border: 2px solid var(--border);
             border-radius: 14px;
-            padding: 12px 10px;
+            padding: 12px 8px;
             text-align: center;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -151,7 +152,6 @@
         }
         .option-card i { width: 20px; height: 20px; }
 
-        /* حقول الإدخال والقائمة المنسدلة العصرية */
         .input-group { margin-bottom: 16px; position: relative; }
         .input-wrapper { position: relative; display: flex; align-items: center; }
         .input-wrapper i.right-icon {
@@ -195,7 +195,6 @@
             box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
         }
 
-        /* منطقة رفع صورة البطاقة */
         .upload-zone {
             border: 2px dashed #cbd5e1;
             border-radius: 14px;
@@ -273,7 +272,6 @@
         <p>بوابة تسجيل دخول وخروج العارضين والموردين والموظفين</p>
     </div>
 
-    <!-- تبويبات التبديل السريع -->
     <div class="segmented-tabs">
         <button type="button" class="seg-btn active-in" id="tabIn" onclick="switchMode('in')">
             <i data-lucide="log-in" style="width:18px;height:18px;"></i> تسجيل دخول
@@ -284,9 +282,8 @@
     </div>
 
     <div class="form-body">
-        <!-- نموذج تسجيل الدخول -->
         <form id="checkInForm">
-            <!-- اختيار الفرع كقائمة منسدلة عصرية لاستيعاب عدد كبير من الفروع -->
+            <!-- اختيار الفرع -->
             <div class="input-group" id="branchSection">
                 <div class="section-label"><i data-lucide="building-2" style="width:16px;height:16px;color:var(--accent);"></i> اختر الفرع *</div>
                 <div class="input-wrapper">
@@ -300,7 +297,25 @@
                 </div>
             </div>
 
-            <!-- اختيار الغرض من الزيارة عبر تبويبات بطاقات -->
+            <!-- اختيار الوردية (الشيفت) -->
+            <div class="section-label"><i data-lucide="clock" style="width:16px;height:16px;color:var(--accent);"></i> الوردية (الشيفت)</div>
+            <div class="cards-grid-3" id="shiftCardsGrid">
+                <div class="option-card" data-val="صباحي" onclick="selectCard(this, 'صباحي', 'shiftCardsGrid', 'selectedShiftInput')">
+                    <i data-lucide="sunrise"></i>
+                    <span>صباحي</span>
+                </div>
+                <div class="option-card" data-val="بيتوين" onclick="selectCard(this, 'بيتوين', 'shiftCardsGrid', 'selectedShiftInput')">
+                    <i data-lucide="sun"></i>
+                    <span>بيتوين</span>
+                </div>
+                <div class="option-card" data-val="مسائي" onclick="selectCard(this, 'مسائي', 'shiftCardsGrid', 'selectedShiftInput')">
+                    <i data-lucide="moon"></i>
+                    <span>مسائي</span>
+                </div>
+            </div>
+            <input type="hidden" id="selectedShiftInput" value="صباحي">
+
+            <!-- الغرض من الزيارة -->
             <div class="section-label"><i data-lucide="briefcase" style="width:16px;height:16px;color:var(--accent);"></i> الغرض من الزيارة</div>
             <div class="cards-grid" id="purposeCardsGrid"></div>
             <input type="hidden" id="selectedPurposeInput" value="تنسيق عارضين">
@@ -358,7 +373,6 @@
             </button>
         </form>
 
-        <!-- نموذج تسجيل الخروج -->
         <form id="checkOutForm" style="display: none;">
             <div class="input-group">
                 <div class="section-label">رقم البطاقة / الكارنيه لتسجيل الخروج *</div>
@@ -405,7 +419,18 @@
         document.getElementById(hiddenInputId).value = value;
     };
 
-    // تهيئة القائمة المنسدلة للفروع
+    // تحديد الوردية التلقائية حسب الساعة الحالية
+    function autoSelectShift() {
+        const hour = new Date().getHours();
+        let defaultShift = "صباحي";
+        if (hour >= 12 && hour < 17) defaultShift = "بيتوين";
+        else if (hour >= 17 || hour < 6) defaultShift = "مسائي";
+
+        const targetCard = document.querySelector(`#shiftCardsGrid .option-card[data-val="${defaultShift}"]`);
+        if (targetCard) selectCard(targetCard, defaultShift, 'shiftCardsGrid', 'selectedShiftInput');
+    }
+    autoSelectShift();
+
     if (urlBranch) {
         if (![...branchSelect.options].some(o => o.value === urlBranch)) {
             branchSelect.add(new Option(urlBranch, urlBranch));
@@ -420,7 +445,6 @@
         });
     }
 
-    // تهيئة بطاقات أغراض الزيارة
     renderOptionCards(defaultPurposes, 'purposeCardsGrid', 'selectedPurposeInput', 'briefcase');
 
     window.switchMode = function(mode) {
@@ -469,13 +493,13 @@
     import { getFirestore, collection, addDoc, getDocs, query, where, updateDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     const firebaseConfig = {
-  apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
-  authDomain: "branch-access-system.firebaseapp.com",
-  projectId: "branch-access-system",
-  storageBucket: "branch-access-system.firebasestorage.app",
-  messagingSenderId: "884088369182",
-  appId: "1:884088369182:web:683631d427d99a526f3e0f"
-};
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -524,6 +548,7 @@
 
         const idNumber = document.getElementById('idNumber').value.trim();
         const branch = document.getElementById('branchSelect').value;
+        const shift = document.getElementById('selectedShiftInput').value;
         const purpose = document.getElementById('selectedPurposeInput').value;
 
         try {
@@ -551,6 +576,7 @@
 
             await addDoc(collection(db, "visits"), {
                 branch: branch,
+                shift: shift,
                 date: dateStr,
                 name: document.getElementById('visitorName').value.trim(),
                 phone: document.getElementById('phoneNumber').value.trim(),
@@ -558,6 +584,7 @@
                 purpose: purpose,
                 company: document.getElementById('companyName').value.trim(),
                 securityOfficer: document.getElementById('securityName').value.trim(),
+                actionByEmail: "تسجيل ذاتي (QR)",
                 idImage: window.compressedImageGetter(),
                 checkIn: timeStr,
                 checkOut: "لم يخرج بعد",
@@ -565,7 +592,7 @@
                 timestamp: serverTimestamp()
             });
 
-            showAlertHtml(`✅ تم تسجيل الدخول بنجاح في فرع (${branch})<br>التوقيت: ${timeStr} | الغرض: ${purpose}<br>التصنيف: <span class="status-pill" style="background:${visitorStatus.color}">${visitorStatus.label}</span>`, "success");
+            showAlertHtml(`✅ تم تسجيل الدخول بنجاح في فرع (${branch})<br>الوردية: ${shift} | التوقيت: ${timeStr}<br>التصنيف: <span class="status-pill" style="background:${visitorStatus.color}">${visitorStatus.label}</span>`, "success");
             document.getElementById('checkInForm').reset();
             document.getElementById('previewImg').style.display = 'none';
             window.resetCompressedImage();
@@ -593,7 +620,10 @@
             } else {
                 const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
                 const visitData = snap.docs[0].data();
-                await updateDoc(doc(db, "visits", snap.docs[0].id), { checkOut: timeStr });
+                await updateDoc(doc(db, "visits", snap.docs[0].id), { 
+                    checkOut: timeStr,
+                    checkOutByEmail: visitData.actionByEmail || "خروج ذاتي (QR)"
+                });
                 showAlertHtml(`✅ تم تسجيل خروج (${visitData.name}) بنجاح<br>توقيت الخروج: ${timeStr}`, "success");
                 document.getElementById('checkOutForm').reset();
             }
