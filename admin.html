@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم المتكاملة - إدارة الزوار والتصنيفات</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root { --primary: #004e9a; --danger: #d93025; --success: #188038; --bg: #eef1f5; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 15px; }
+        .login-box { max-width: 380px; margin: 60px auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .login-box input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .login-box button { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        
+        .container { max-width: 1250px; margin: 0 auto; display: none; }
+        .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; background: #fff; padding: 12px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); align-items: center; }
+        .nav-btn { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; background: #e9ecef; color: #333; transition: 0.2s; }
+        .nav-btn.active { background: var(--primary); color: #fff; }
+        .role-badge { background: #e8f0fe; color: var(--primary); padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+        
+        .section-box { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); display: none; }
+        .section-box.active { display: block; }
+
+        .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .sheet-title { text-align: center; flex: 1; }
+        .sheet-title h1 { margin: 0; font-size: 26px; text-decoration: underline; }
+        .sheet-title p { margin: 5px 0 0; font-size: 14px; color: #333; }
+        
+        .controls-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; background: #f8f9fa; padding: 12px; border-radius: 6px; align-items: center; }
+        .controls-bar select, .controls-bar input, .form-control { padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; background: #fff; }
+        select:disabled { background: #e9ecef; color: #333; font-weight: bold; cursor: not-allowed; }
+        .btn-sm { padding: 7px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: #fff; font-size: 12px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { border: 1px solid #000; padding: 9px 6px; text-align: center; }
+        th { background-color: #a6a6a6; color: #000; font-weight: bold; }
+        tr.blocked-row { background-color: #ffe6e6; }
+        .status-badge { display: inline-block; padding: 3px 8px; border-radius: 12px; color: #fff; font-size: 11px; font-weight: bold; margin-top: 3px; }
+        .comment-badge { display: block; background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 4px; border-radius: 4px; font-size: 12px; margin-top: 4px; text-align: right; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: #f8f9fa; border-right: 4px solid var(--primary); padding: 15px; border-radius: 6px; }
+        .stat-card h3 { margin: 0; font-size: 28px; color: var(--primary); }
+        .stat-card p { margin: 5px 0 0; color: #555; font-size: 14px; font-weight: bold; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .card-sub { border: 1px solid #ddd; padding: 15px; border-radius: 8px; background: #fafafa; }
+        .list-row { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 6px; gap: 5px; flex-wrap: wrap; }
+        .qr-box { text-align: center; padding: 15px; background: #fff; border: 1px dashed #999; border-radius: 8px; margin-top: 10px; }
+        #qrcodeContainer img { margin: 0 auto; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: #fff; padding: 20px; border-radius: 8px; width: 90%; max-width: 450px; }
+        .modal-content textarea, .modal-content input, .modal-content select { width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box; }
+        
+        @media print {
+            .nav-tabs, .controls-bar, .no-print { display: none !important; }
+            .section-box { box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-box" id="loginBox">
+    <h3 style="text-align:center; color:#004e9a;">دخول الإدارة والفروع</h3>
+    <input type="email" id="emailInput" placeholder="البريد الإلكتروني">
+    <input type="password" id="passInput" placeholder="كلمة المرور">
+    <button onclick="login()">تسجيل الدخول</button>
+    <p id="loginError" style="color:red; font-size:13px; text-align:center;"></p>
+</div>
+
+<div class="container" id="mainContainer">
+    <div class="nav-tabs no-print">
+        <button class="nav-btn active" onclick="switchTab('logTab', this)">📋 دفتر الزيارات اليومي</button>
+        <button class="nav-btn" onclick="switchTab('manualTab', this)">➕ تسجيل يدوي (بديل QR)</button>
+        <button class="nav-btn" onclick="switchTab('reportsTab', this)">📊 التقارير وتصدير Excel</button>
+        <button class="nav-btn" id="settingsNavBtn" onclick="switchTab('settingsTab', this)">⚙️ إدارة القوائم والتصنيفات والـ QR</button>
+        
+        <div style="margin-right:auto; display:flex; gap:8px; align-items:center;">
+            <span class="role-badge" id="userRoleBadge"></span>
+            <button class="btn-sm" style="background:#555;" onclick="logout()">خروج</button>
+        </div>
+    </div>
+
+    <!-- 1. دفتر الزيارات اليومي -->
+    <div id="logTab" class="section-box active">
+        <div class="controls-bar no-print">
+            <label>الفرع:</label>
+            <select id="filterBranch" onchange="listenToVisits()"></select>
+
+            <label>التاريخ:</label>
+            <input type="date" id="filterDate" onchange="listenToVisits()">
+
+            <button class="btn-sm" style="background:#004e9a;" onclick="window.print()">🖨️ طباعة الدفتر</button>
+        </div>
+
+        <div class="sheet-header">
+            <div style="font-weight:bold; font-size:18px;">Branch: <span id="headerBranchName">All</span></div>
+            <div class="sheet-title">
+                <h1>دفتر الزيارات</h1>
+                <p>للعارضين - موردين - حضور موظفين</p>
+            </div>
+            <div style="font-weight:bold; font-size:16px;">التاريخ: <span id="headerDateDisplay"></span></div>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الاسم والتصنيف</th>
+                        <th>رقم الهاتف</th>
+                        <th>وقت الدخول</th>
+                        <th>وقت الخروج</th>
+                        <th>الغرض من الزيارة</th>
+                        <th>رقم البطاقة</th>
+                        <th>اسم الشركة</th>
+                        <th>توقيع الأمن</th>
+                        <th class="no-print">إجراءات وتحكم</th>
+                    </tr>
+                </thead>
+                <tbody id="visitsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. التسجيل اليدوي -->
+    <div id="manualTab" class="section-box">
+        <h2 style="color:var(--primary); margin-top:0;">➕ تسجيل زيارة يدوياً من لوحة التحكم</h2>
+        <form id="manualCheckInForm" style="max-width:650px;">
+            <div class="grid-2">
+                <div>
+                    <label>الفرع *</label>
+                    <select id="manualBranch" class="form-control" style="width:100%;" required></select>
+                </div>
+                <div>
+                    <label>الغرض من الزيارة *</label>
+                    <select id="manualPurpose" class="form-control" style="width:100%;" required></select>
+                </div>
+                <div>
+                    <label>الاسم بالكامل *</label>
+                    <input type="text" id="manualName" class="form-control" style="width:100%;" required>
+                </div>
+                <div>
+                    <label>رقم الهاتف المحمول *</label>
+                    <input type="tel" id="manualPhone" class="form-control" style="width:100%;" placeholder="01xxxxxxxxx" required>
+                </div>
+                <div>
+                    <label>رقم البطاقة / الكارنيه *</label>
+                    <input type="text" id="manualId" class="form-control" style="width:100%;" required>
+                </div>
+                <div>
+                    <label>اسم الشركة *</label>
+                    <input type="text" id="manualCompany" class="form-control" style="width:100%;" required>
+                </div>
+                <div>
+                    <label>اسم فرد الأمن *</label>
+                    <input type="text" id="manualSecurity" class="form-control" style="width:100%;" required>
+                </div>
+            </div>
+            <button type="submit" class="btn-sm" style="background:var(--success); padding:12px 24px; font-size:15px; margin-top:15px;">✅ تسجيل دخول الزائر الآن</button>
+        </form>
+        <div id="manualAlert" style="margin-top:15px; font-weight:bold;"></div>
+    </div>
+
+    <!-- 3. التقارير وتصدير Excel -->
+    <div id="reportsTab" class="section-box">
+        <h2 style="color:var(--primary); margin-top:0;">📊 التقارير وتصدير البيانات (Excel)</h2>
+        <div class="controls-bar">
+            <label>الفرع:</label>
+            <select id="repBranch"></select>
+            <label>من تاريخ:</label>
+            <input type="date" id="repFromDate">
+            <label>إلى تاريخ:</label>
+            <input type="date" id="repToDate">
+            <button class="btn-sm" style="background:var(--primary);" onclick="generateReport()">🔍 عرض التقرير</button>
+            <button class="btn-sm" style="background:var(--success);" onclick="exportToExcel()">📥 تصدير إلى Excel (.xlsx)</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><h3 id="statTotal">0</h3><p>إجمالي الزيارات في الفترة</p></div>
+            <div class="stat-card" style="border-color: var(--success);"><h3 id="statInside" style="color: var(--success);">0</h3><p>متواجدون بالداخل حالياً</p></div>
+            <div class="stat-card" style="border-color: #666;"><h3 id="statOut" style="color: #666;">0</h3><p>تم تسجيل خروجهم</p></div>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table id="reportTable">
+                <thead>
+                    <tr>
+                        <th>التاريخ</th><th>الفرع</th><th>الاسم</th><th>الحالة</th><th>رقم الهاتف</th>
+                        <th>وقت الدخول</th><th>وقت الخروج</th><th>الغرض</th>
+                        <th>رقم البطاقة</th><th>الشركة</th><th>فرد الأمن</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 4. الإعدادات الشاملة (للمدير العام فقط) -->
+    <div id="settingsTab" class="section-box">
+        <h2 style="color:var(--primary); margin-top:0;">⚙️ الإدارة الشاملة للقوائم، التصنيفات، وصلاحيات الفروع</h2>
+        
+        <div class="grid-2">
+            <!-- إدارة تصنيفات الزوار (موثق - VIP - محظور) -->
+            <div class="card-sub">
+                <h3 style="margin-top:0;">🏷️ إدارة تصنيفات وحالات الزوار</h3>
+                <p style="font-size:12px; color:#555;">أضف، عدّل، أو فعّل التصنيفات التي تظهر للزوار وفي لوحة التحكم:</p>
+                
+                <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px;">
+                    <input type="text" id="newStatusLabel" class="form-control" style="flex:2;" placeholder="اسم التصنيف (مثال: ✅ زائر موثق)">
+                    <select id="newStatusColor" class="form-control" style="flex:1;">
+                        <option value="#188038">أخضر (موثق)</option>
+                        <option value="#004e9a">أزرق (VIP)</option>
+                        <option value="#e67e22">برتقالي (تنبيه)</option>
+                        <option value="#d93025">أحمر (حظر)</option>
+                    </select>
+                    <label style="font-size:12px; display:flex; align-items:center; gap:3px;">
+                        <input type="checkbox" id="newStatusBlock"> يمنع الدخول
+                    </label>
+                    <button class="btn-sm" style="background:var(--success);" onclick="addCustomStatus()">+ إضافة</button>
+                </div>
+                <div id="statusesList"></div>
+            </div>
+
+            <!-- ربط إيميل كل فرع -->
+            <div class="card-sub">
+                <h3 style="margin-top:0;">🔐 تخصيص إيميل لكل فرع</h3>
+                <input type="email" id="assignEmailInput" class="form-control" style="width:100%; margin-bottom:8px;" placeholder="إيميل الفرع (مثال: degla@degla-visits.com)">
+                <select id="assignBranchSelect" class="form-control" style="width:100%; margin-bottom:8px;"></select>
+                <button class="btn-sm" style="background:var(--primary); width:100%;" onclick="assignUserToBranch()">+ ربط الإيميل بالفرع</button>
+                <div id="userMappingsList" style="margin-top:12px;"></div>
+            </div>
+
+            <!-- التحكم الكامل في الفروع (إضافة / تعديل / موافقة / حذف) -->
+            <div class="card-sub">
+                <h3 style="margin-top:0;">🏢 إدارة الفروع (إضافة / تعديل / موافقة)</h3>
+                <div style="display:flex; gap:5px; margin-bottom:10px;">
+                    <input type="text" id="newBranchInput" class="form-control" style="flex:1;" placeholder="اسم الفرع الجديد">
+                    <button class="btn-sm" style="background:var(--success);" onclick="addListItem('branches', 'newBranchInput')">+ إضافة</button>
+                </div>
+                <div id="branchesList"></div>
+            </div>
+
+            <!-- التحكم الكامل في أغراض الزيارة -->
+            <div class="card-sub">
+                <h3 style="margin-top:0;">📝 إدارة أغراض الزيارة</h3>
+                <div style="display:flex; gap:5px; margin-bottom:10px;">
+                    <input type="text" id="newPurposeInput" class="form-control" style="flex:1;" placeholder="غرض جديد">
+                    <button class="btn-sm" style="background:var(--success);" onclick="addListItem('purposes', 'newPurposeInput')">+ إضافة</button>
+                </div>
+                <div id="purposesList"></div>
+            </div>
+
+            <!-- مولد QR والروابط المباشرة -->
+            <div class="card-sub" style="grid-column: 1 / -1;">
+                <h3 style="margin-top:0;">📱 كود QR والرابط المباشر للزوار</h3>
+                <div class="grid-2" style="align-items:center;">
+                    <div>
+                        <label>اختر الفرع المفعّل:</label>
+                        <select id="qrBranchSelect" class="form-control" style="width:100%; margin-bottom:10px;" onchange="updateQRAndLink()"></select>
+                        <div style="display:flex; gap:5px; margin-bottom:10px;">
+                            <input type="text" id="directLinkInput" class="form-control" style="flex:1; direction:ltr;" readonly>
+                            <button class="btn-sm" style="background:var(--primary);" onclick="copyDirectLink()">📋 نسخ الرابط</button>
+                        </div>
+                        <button class="btn-sm" style="background:#333;" onclick="printQR()">🖨️ طباعة ملصق QR</button>
+                    </div>
+                    <div class="qr-box">
+                        <div id="qrcodeContainer"></div>
+                        <p id="qrBranchLabel" style="font-weight:bold; margin:10px 0 0;"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة تصنيف الزائر أو عرض البطاقة -->
+<div class="modal" id="actionModal">
+    <div class="modal-content">
+        <h3 id="modalTitle">تصنيف وإدارة الزائر</h3>
+        <img id="modalIdImg" style="max-width:100%; border-radius:6px; display:none; margin-bottom:10px;">
+        <div id="adminControls">
+            <label><strong>اختر تصنيف / حالة الزائر (يُطبق تلقائياً مستقبلاً):</strong></label>
+            <select id="visitorStatusSelect"></select>
+
+            <label>إضافة تعليق / ملاحظة إدارية:</label>
+            <textarea id="commentText" rows="3" placeholder="اكتب ملاحظتك هنا..."></textarea>
+            
+            <label>الأشخاص المصرح لهم برؤية هذا التعليق (الإيميلات مفصولة بفاصلة):</label>
+            <input type="text" id="allowedEmails" placeholder="admin@degla-visits.com, degla@degla-visits.com">
+            <small style="color:#666;">اتركه فارغاً ليظهر لك أنت فقط.</small>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+            <button class="btn-sm" style="background:#188038; flex:1;" id="saveActionBtn" onclick="saveVisitorProfile()">حفظ التصنيف والتغييرات</button>
+            <button class="btn-sm" style="background:#666; flex:1;" onclick="closeModal()">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, collection, query, where, onSnapshot, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const SUPER_ADMIN_EMAIL = "admin@degla-visits.com";
+
+    let currentUserEmail = "";
+    let assignedUserBranch = null;
+    let unsubscribe = null;
+    let selectedVisit = null;
+    let currentReportData = [];
+
+    // الإعدادات الافتراضية المهيكلة لدعم التعديل والموافقة
+    let appSettings = {
+        branches: [
+            { name: "Degla", approved: true },
+            { name: "Maadi", approved: true },
+            { name: "Nasr City", approved: true }
+        ],
+        purposes: [
+            { name: "تنسيق عارضين", approved: true },
+            { name: "توريد بضاعة", approved: true },
+            { name: "حضور موظفين", approved: true },
+            { name: "صيانة / أخرى", approved: true }
+        ],
+        statuses: [
+            { label: "زائر عادي", color: "#6c757d", blockEntry: false, approved: true },
+            { label: "✅ زائر موثق", color: "#188038", blockEntry: false, approved: true },
+            { label: "⭐ VIP / معتمد", color: "#004e9a", blockEntry: false, approved: true },
+            { label: "⚠️ تحت المراقبة", color: "#e67e22", blockEntry: false, approved: true },
+            { label: "⛔ محظور من الدخول", color: "#d93025", blockEntry: true, approved: true }
+        ]
+    };
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('filterDate').value = todayStr;
+    document.getElementById('repFromDate').value = todayStr;
+    document.getElementById('repToDate').value = todayStr;
+
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            currentUserEmail = user.email.toLowerCase();
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'block';
+            
+            await loadAdminSettings();
+            await checkUserBranchPermission();
+            renderAllSettingsUI();
+            listenToVisits();
+        } else {
+            document.getElementById('loginBox').style.display = 'block';
+            document.getElementById('mainContainer').style.display = 'none';
+        }
+    });
+
+    async function checkUserBranchPermission() {
+        if (currentUserEmail === SUPER_ADMIN_EMAIL) {
+            assignedUserBranch = null;
+            document.getElementById('userRoleBadge').textContent = "👑 المدير العام (تحكم كامل)";
+            document.getElementById('settingsNavBtn').style.display = "inline-block";
+            await loadUserMappings();
+            return;
+        }
+
+        const userMapSnap = await getDoc(doc(db, "branch_users", currentUserEmail));
+        if (userMapSnap.exists()) {
+            assignedUserBranch = userMapSnap.data().branch;
+            document.getElementById('userRoleBadge').textContent = `🏢 مشرف فرع: ${assignedUserBranch}`;
+            document.getElementById('settingsNavBtn').style.display = "none";
+        } else {
+            assignedUserBranch = "UNASSIGNED";
+            document.getElementById('userRoleBadge').textContent = "⚠️ غير مربوط بفرع";
+            document.getElementById('settingsNavBtn').style.display = "none";
+        }
+    }
+
+    window.login = () => {
+        signInWithEmailAndPassword(auth, document.getElementById('emailInput').value.trim(), document.getElementById('passInput').value)
+            .catch(() => document.getElementById('loginError').textContent = "بيانات الدخول غير صحيحة");
+    };
+    window.logout = () => signOut(auth);
+
+    window.switchTab = (tabId, btn) => {
+        document.querySelectorAll('.section-box').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+        if (tabId === 'settingsTab') updateQRAndLink();
+        if (tabId === 'reportsTab') generateReport();
+    };
+
+    async function loadAdminSettings() {
+        try {
+            const snap = await getDoc(doc(db, "settings", "general"));
+            if (snap.exists()) {
+                const d = snap.data();
+                // تحويل الصيغة القديمة إن وجدت إلى الصيغة الجديدة المهيكلة
+                if (d.branches) appSettings.branches = d.branches.map(b => typeof b === 'string' ? { name: b, approved: true } : b);
+                if (d.purposes) appSettings.purposes = d.purposes.map(p => typeof p === 'string' ? { name: p, approved: true } : p);
+                if (d.statuses) appSettings.statuses = d.statuses;
+            } else {
+                await setDoc(doc(db, "settings", "general"), appSettings);
+            }
+        } catch (e) { console.log(e); }
+    }
+
+    async function saveSettingsToCloud() {
+        await setDoc(doc(db, "settings", "general"), appSettings);
+        renderAllSettingsUI();
+    }
+
+    function renderAllSettingsUI() {
+        const activeBranches = appSettings.branches.filter(b => b.approved);
+        const activePurposes = appSettings.purposes.filter(p => p.approved);
+        const activeStatuses = appSettings.statuses.filter(s => s.approved);
+
+        const branchOpts = activeBranches.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+        const purposeOpts = activePurposes.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+
+        const filterBranchEl = document.getElementById('filterBranch');
+        const repBranchEl = document.getElementById('repBranch');
+        const manualBranchEl = document.getElementById('manualBranch');
+
+        if (assignedUserBranch) {
+            const singleOpt = `<option value="${assignedUserBranch}">${assignedUserBranch}</option>`;
+            filterBranchEl.innerHTML = singleOpt;
+            repBranchEl.innerHTML = singleOpt;
+            manualBranchEl.innerHTML = singleOpt;
+            filterBranchEl.disabled = repBranchEl.disabled = manualBranchEl.disabled = true;
+        } else {
+            filterBranchEl.innerHTML = `<option value="ALL">جميع الفروع</option>` + branchOpts;
+            repBranchEl.innerHTML = `<option value="ALL">جميع الفروع</option>` + branchOpts;
+            manualBranchEl.innerHTML = branchOpts;
+            filterBranchEl.disabled = repBranchEl.disabled = manualBranchEl.disabled = false;
+        }
+
+        document.getElementById('qrBranchSelect').innerHTML = branchOpts;
+        document.getElementById('assignBranchSelect').innerHTML = branchOpts;
+        document.getElementById('manualPurpose').innerHTML = purposeOpts;
+        document.getElementById('visitorStatusSelect').innerHTML = activeStatuses.map(s => `<option value="${s.label}">${s.label}</option>`).join('');
+
+        // رسم قائمة الفروع مع أزرار الموافقة والتعديل والحذف
+        document.getElementById('branchesList').innerHTML = appSettings.branches.map((b, i) => `
+            <div class="list-row">
+                <span style="font-weight:bold; ${!b.approved ? 'text-decoration:line-through;color:#999;' : ''}">${b.name}</span>
+                <div>
+                    <button class="btn-sm" style="background:${b.approved ? '#188038' : '#f39c12'};" onclick="toggleApprove('branches', ${i})">${b.approved ? '✓ مفعّل' : '⏳ معلّق'}</button>
+                    <button class="btn-sm" style="background:#004e9a;" onclick="editListItem('branches', ${i})">✏️ تعديل</button>
+                    <button class="btn-sm" style="background:#d93025;" onclick="deleteListItem('branches', ${i})">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+
+        // رسم قائمة أغراض الزيارة
+        document.getElementById('purposesList').innerHTML = appSettings.purposes.map((p, i) => `
+            <div class="list-row">
+                <span style="font-weight:bold; ${!p.approved ? 'text-decoration:line-through;color:#999;' : ''}">${p.name}</span>
+                <div>
+                    <button class="btn-sm" style="background:${p.approved ? '#188038' : '#f39c12'};" onclick="toggleApprove('purposes', ${i})">${p.approved ? '✓ مفعّل' : '⏳ معلّق'}</button>
+                    <button class="btn-sm" style="background:#004e9a;" onclick="editListItem('purposes', ${i})">✏️ تعديل</button>
+                    <button class="btn-sm" style="background:#d93025;" onclick="deleteListItem('purposes', ${i})">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+
+        // رسم قائمة تصنيفات الزوار
+        document.getElementById('statusesList').innerHTML = appSettings.statuses.map((s, i) => `
+            <div class="list-row">
+                <div>
+                    <span class="status-badge" style="background:${s.color};">${s.label}</span>
+                    <small style="color:#555;">(${s.blockEntry ? 'يمنع الدخول' : 'يسمح بالدخول'})</small>
+                </div>
+                <div>
+                    <button class="btn-sm" style="background:${s.approved ? '#188038' : '#f39c12'};" onclick="toggleApprove('statuses', ${i})">${s.approved ? '✓ مفعّل' : '⏳ معلّق'}</button>
+                    <button class="btn-sm" style="background:#004e9a;" onclick="editStatusItem(${i})">✏️</button>
+                    <button class="btn-sm" style="background:#d93025;" onclick="deleteListItem('statuses', ${i})">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // دوال الإضافة، التعديل، الموافقة، والحذف للقوائم
+    window.addListItem = async (key, inputId) => {
+        const val = document.getElementById(inputId).value.trim();
+        if (!val) return;
+        appSettings[key].push({ name: val, approved: true });
+        document.getElementById(inputId).value = "";
+        await saveSettingsToCloud();
+    };
+
+    window.editListItem = async (key, index) => {
+        const currentName = appSettings[key][index].name;
+        const newName = prompt("تعديل الاسم:", currentName);
+        if (newName && newName.trim() !== "") {
+            appSettings[key][index].name = newName.trim();
+            await saveSettingsToCloud();
+        }
+    };
+
+    window.toggleApprove = async (key, index) => {
+        appSettings[key][index].approved = !appSettings[key][index].approved;
+        await saveSettingsToCloud();
+    };
+
+    window.deleteListItem = async (key, index) => {
+        if (appSettings[key].length <= 1) return alert("يجب إبقاء عنصر واحد على الأقل في القائمة.");
+        if (!confirm("هل أنت متأكد من الحذف نهائياً؟")) return;
+        appSettings[key].splice(index, 1);
+        await saveSettingsToCloud();
+    };
+
+    // دوال إدارة تصنيفات الزوار
+    window.addCustomStatus = async () => {
+        const label = document.getElementById('newStatusLabel').value.trim();
+        const color = document.getElementById('newStatusColor').value;
+        const blockEntry = document.getElementById('newStatusBlock').checked;
+        if (!label) return;
+        appSettings.statuses.push({ label, color, blockEntry, approved: true });
+        document.getElementById('newStatusLabel').value = "";
+        document.getElementById('newStatusBlock').checked = false;
+        await saveSettingsToCloud();
+    };
+
+    window.editStatusItem = async (index) => {
+        const item = appSettings.statuses[index];
+        const newLabel = prompt("تعديل مسمى التصنيف:", item.label);
+        if (newLabel && newLabel.trim() !== "") {
+            item.label = newLabel.trim();
+            item.blockEntry = confirm("هل هذا التصنيف يمنع الشخص من الدخول؟ (اضغط OK للمنع، أو Cancel للسماح بالدخول)");
+            await saveSettingsToCloud();
+        }
+    };
+
+    // ربط الإيميلات بالفروع
+    window.assignUserToBranch = async () => {
+        const email = document.getElementById('assignEmailInput').value.trim().toLowerCase();
+        const branch = document.getElementById('assignBranchSelect').value;
+        if (!email) return alert("يرجى إدخال الإيميل");
+        await setDoc(doc(db, "branch_users", email), { email, branch });
+        document.getElementById('assignEmailInput').value = "";
+        await loadUserMappings();
+    };
+
+    window.removeUserMapping = async (email) => {
+        if (!confirm(`إلغاء صلاحية ${email}؟`)) return;
+        await deleteDoc(doc(db, "branch_users", email));
+        await loadUserMappings();
+    };
+
+    async function loadUserMappings() {
+        const snap = await getDocs(collection(db, "branch_users"));
+        document.getElementById('userMappingsList').innerHTML = snap.docs.map(d => {
+            const data = d.data();
+            return `<div class="list-row"><span><strong>${data.email}</strong> ⬅️ ${data.branch}</span>
+                <button class="btn-sm" style="background:red;" onclick="removeUserMapping('${data.email}')">حذف</button></div>`;
+        }).join('');
+    }
+
+    // توليد QR Code
+    window.updateQRAndLink = () => {
+        const branch = document.getElementById('qrBranchSelect').value;
+        const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/')) + '/index.html';
+        const fullUrl = `${baseUrl}?branch=${encodeURIComponent(branch)}`;
+        document.getElementById('directLinkInput').value = fullUrl;
+        document.getElementById('qrBranchLabel').textContent = `بوابة تسجيل الزوار - فرع: ${branch}`;
+        const qrContainer = document.getElementById('qrcodeContainer');
+        qrContainer.innerHTML = "";
+        new QRCode(qrContainer, { text: fullUrl, width: 170, height: 170 });
+    };
+
+    window.copyDirectLink = () => {
+        const input = document.getElementById('directLinkInput');
+        input.select();
+        navigator.clipboard.writeText(input.value);
+        alert("تم نسخ الرابط المباشر!");
+    };
+
+    window.printQR = () => {
+        const qrHtml = document.getElementById('qrcodeContainer').innerHTML;
+        const label = document.getElementById('qrBranchLabel').textContent;
+        const win = window.open('', '', 'width=400,height=500');
+        win.document.write(`<html dir="rtl"><body style="text-align:center;font-family:sans-serif;padding:40px;">
+            <h2>دفتر الزيارات الرقمي</h2><p>امسح الكود بكاميرا الهاتف لتسجيل الدخول أو الخروج</p>
+            <div style="margin:20px auto;">${qrHtml}</div><h3>${label}</h3></body></html>`);
+        win.document.close();
+        win.print();
+    };
+
+    // المراقبة اللحظية لدفتر الزيارات اليومي
+    window.listenToVisits = function() {
+        if (unsubscribe) unsubscribe();
+        const branch = assignedUserBranch ? assignedUserBranch : document.getElementById('filterBranch').value;
+        const dateVal = document.getElementById('filterDate').value;
+
+        document.getElementById('headerBranchName').textContent = branch;
+        document.getElementById('headerDateDisplay').textContent = dateVal;
+
+        let constraints = [];
+        if (branch !== "ALL") constraints.push(where("branch", "==", branch));
+        if (dateVal) constraints.push(where("date", "==", dateVal));
+
+        unsubscribe = onSnapshot(query(collection(db, "visits"), ...constraints), async (snapshot) => {
+            const tbody = document.getElementById('visitsTableBody');
+            tbody.innerHTML = "";
+
+            for (const docSnap of snapshot.docs) {
+                const data = docSnap.data();
+                const visitId = docSnap.id;
+
+                // جلب ملف الزائر وتصنيفه اللحظي
+                const profDoc = await getDoc(doc(db, "visitor_profiles", data.idNumber));
+                let statusObj = { label: data.statusAtEntry || "زائر عادي", color: "#6c757d", blockEntry: false };
+                let visibleComment = "";
+
+                if (profDoc.exists()) {
+                    const pData = profDoc.data();
+                    if (pData.statusLabel) {
+                        const found = appSettings.statuses.find(s => s.label === pData.statusLabel);
+                        statusObj = found || { label: pData.statusLabel, color: pData.statusColor || "#188038", blockEntry: pData.isBlocked || false };
+                    }
+                    const allowedList = (pData.allowedViewers || []).map(e => e.trim().toLowerCase());
+                    if (pData.comment && (allowedList.includes(currentUserEmail) || pData.createdBy === currentUserEmail || currentUserEmail === SUPER_ADMIN_EMAIL)) {
+                        visibleComment = pData.comment;
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                if (statusObj.blockEntry) tr.className = "blocked-row";
+
+                const checkOutCell = data.checkOut === "لم يخرج بعد" 
+                    ? `<span style="color:green;font-weight:bold;">بالداخل</span> <button class="btn-sm no-print" style="background:#f39c12;padding:3px 7px;font-size:11px;" onclick='quickCheckOut("${visitId}")'>خروج</button>`
+                    : data.checkOut;
+
+                tr.innerHTML = `
+                    <td>
+                        <strong>${data.name}</strong><br>
+                        <span class="status-badge" style="background:${statusObj.color};">${statusObj.label}</span>
+                        ${visibleComment ? `<span class="comment-badge">🔒 ${visibleComment}</span>` : ''}
+                    </td>
+                    <td dir="ltr">${data.phone || "-"}</td>
+                    <td>${data.checkIn}</td>
+                    <td>${checkOutCell}</td>
+                    <td>${data.purpose}</td>
+                    <td>${data.idNumber}</td>
+                    <td>${data.company}</td>
+                    <td>${data.securityOfficer}</td>
+                    <td class="no-print">
+                        ${data.idImage ? `<button class="btn-sm" style="background:#004e9a;" onclick='viewImage("${data.idImage}")'>🪪</button>` : ''}
+                        <button class="btn-sm" style="background:#333;" onclick='openControlModal("${visitId}", "${data.idNumber}", "${data.name}")'>🏷️ تصنيف</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            }
+        });
+    };
+
+    window.quickCheckOut = async (visitId) => {
+        if (!confirm("تأكيد تسجيل خروج الزائر الآن؟")) return;
+        const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        await updateDoc(doc(db, "visits", visitId), { checkOut: timeStr });
+    };
+
+    // التسجيل اليدوي
+    document.getElementById('manualCheckInForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alertDiv = document.getElementById('manualAlert');
+        const idNumber = document.getElementById('manualId').value.trim();
+        const branch = assignedUserBranch ? assignedUserBranch : document.getElementById('manualBranch').value;
+
+        const profSnap = await getDoc(doc(db, "visitor_profiles", idNumber));
+        let statusLabel = "زائر عادي";
+        if (profSnap.exists()) {
+            const pData = profSnap.data();
+            statusLabel = pData.statusLabel || "زائر عادي";
+            const matched = appSettings.statuses.find(s => s.label === statusLabel);
+            if ((matched && matched.blockEntry) || pData.isBlocked) {
+                alertDiv.style.color = "red";
+                alertDiv.textContent = `⛔ تنبيه: هذا الشخص مصنف كـ (${statusLabel}) وممنوع من الدخول!`;
+                return;
+            }
+        }
+
+        const now = new Date();
+        const dateStr = now.toISOString().split('T')[0];
+        const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+        await addDoc(collection(db, "visits"), {
+            branch: branch,
+            date: dateStr,
+            name: document.getElementById('manualName').value.trim(),
+            phone: document.getElementById('manualPhone').value.trim(),
+            idNumber: idNumber,
+            purpose: document.getElementById('manualPurpose').value,
+            company: document.getElementById('manualCompany').value.trim(),
+            securityOfficer: document.getElementById('manualSecurity').value.trim(),
+            idImage: "",
+            checkIn: timeStr,
+            checkOut: "لم يخرج بعد",
+            statusAtEntry: statusLabel,
+            timestamp: serverTimestamp()
+        });
+
+        alertDiv.style.color = "green";
+        alertDiv.textContent = `✅ تم تسجيل دخول الزائر بنجاح في فرع (${branch}) — الحالة: ${statusLabel}`;
+        document.getElementById('manualCheckInForm').reset();
+    });
+
+    // التقارير وتصدير Excel
+    window.generateReport = async () => {
+        const branch = assignedUserBranch ? assignedUserBranch : document.getElementById('repBranch').value;
+        const fromDate = document.getElementById('repFromDate').value;
+        const toDate = document.getElementById('repToDate').value;
+
+        let constraints = [];
+        if (branch !== "ALL") constraints.push(where("branch", "==", branch));
+        if (fromDate) constraints.push(where("date", ">=", fromDate));
+        if (toDate) constraints.push(where("date", "<=", toDate));
+
+        const snap = await getDocs(query(collection(db, "visits"), ...constraints));
+        currentReportData = [];
+        let insideCount = 0, outCount = 0;
+
+        const tbody = document.getElementById('reportTableBody');
+        tbody.innerHTML = "";
+
+        snap.forEach(docSnap => {
+            const d = docSnap.data();
+            if (d.checkOut === "لم يخرج بعد") insideCount++; else outCount++;
+
+            currentReportData.push({
+                "التاريخ": d.date,
+                "الفرع": d.branch,
+                "اسم الزائر": d.name,
+                "تصنيف الزائر": d.statusAtEntry || "زائر عادي",
+                "رقم الهاتف": d.phone || "-",
+                "وقت الدخول": d.checkIn,
+                "وقت الخروج": d.checkOut,
+                "الغرض من الزيارة": d.purpose,
+                "رقم البطاقة": d.idNumber,
+                "اسم الشركة": d.company,
+                "فرد الأمن": d.securityOfficer
+            });
+
+            tbody.innerHTML += `<tr>
+                <td>${d.date}</td><td>${d.branch}</td><td>${d.name}</td>
+                <td>${d.statusAtEntry || "زائر عادي"}</td>
+                <td dir="ltr">${d.phone || "-"}</td>
+                <td>${d.checkIn}</td><td>${d.checkOut}</td><td>${d.purpose}</td>
+                <td>${d.idNumber}</td><td>${d.company}</td><td>${d.securityOfficer}</td>
+            </tr>`;
+        });
+
+        document.getElementById('statTotal').textContent = currentReportData.length;
+        document.getElementById('statInside').textContent = insideCount;
+        document.getElementById('statOut').textContent = outCount;
+    };
+
+    window.exportToExcel = () => {
+        if (currentReportData.length === 0) return alert("لا توجد بيانات لتصديرها في هذه الفترة");
+        const ws = XLSX.utils.json_to_sheet(currentReportData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "سجل الزيارات");
+        XLSX.writeFile(wb, `تقرير_الزيارات_${new Date().toISOString().split('T')[0]}.xlsx`);
+    };
+
+    // التحكم في تصنيف الزائر والتعليقات السرية
+    window.viewImage = (base64) => {
+        document.getElementById('modalTitle').textContent = "صورة البطاقة المسجلة";
+        const img = document.getElementById('modalIdImg');
+        img.src = base64;
+        img.style.display = 'block';
+        document.getElementById('adminControls').style.display = 'none';
+        document.getElementById('saveActionBtn').style.display = 'none';
+        document.getElementById('actionModal').style.display = 'flex';
+    };
+
+    window.openControlModal = async (visitId, idNumber, name) => {
+        selectedVisit = { visitId, idNumber, name };
+        document.getElementById('modalTitle').textContent = `تصنيف الزائر: ${name} (${idNumber})`;
+        document.getElementById('modalIdImg').style.display = 'none';
+        document.getElementById('adminControls').style.display = 'block';
+        document.getElementById('saveActionBtn').style.display = 'block';
+
+        const profDoc = await getDoc(doc(db, "visitor_profiles", idNumber));
+        if (profDoc.exists()) {
+            const d = profDoc.data();
+            document.getElementById('visitorStatusSelect').value = d.statusLabel || "زائر عادي";
+            document.getElementById('commentText').value = d.comment || "";
+            document.getElementById('allowedEmails').value = (d.allowedViewers || []).join(", ");
+        } else {
+            document.getElementById('visitorStatusSelect').value = "زائر عادي";
+            document.getElementById('commentText').value = "";
+            document.getElementById('allowedEmails').value = currentUserEmail;
+        }
+        document.getElementById('actionModal').style.display = 'flex';
+    };
+
+    window.saveVisitorProfile = async () => {
+        if (!selectedVisit) return;
+        const selectedLabel = document.getElementById('visitorStatusSelect').value;
+        const statusObj = appSettings.statuses.find(s => s.label === selectedLabel) || { color: "#6c757d", blockEntry: false };
+        const comment = document.getElementById('commentText').value.trim();
+        const allowedViewers = document.getElementById('allowedEmails').value.split(',').map(e => e.trim().toLowerCase()).filter(e => e !== "");
+
+        if (!allowedViewers.includes(currentUserEmail)) allowedViewers.push(currentUserEmail);
+
+        await setDoc(doc(db, "visitor_profiles", selectedVisit.idNumber), {
+            idNumber: selectedVisit.idNumber,
+            visitorName: selectedVisit.name,
+            statusLabel: selectedLabel,
+            statusColor: statusObj.color,
+            isBlocked: statusObj.blockEntry,
+            comment: comment,
+            allowedViewers: allowedViewers,
+            createdBy: currentUserEmail
+        });
+        closeModal();
+    };
+
+    window.closeModal = () => document.getElementById('actionModal').style.display = 'none';
+</script>
+</body>
+</html>
