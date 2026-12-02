@@ -25,7 +25,7 @@
         body { background: var(--bg); margin: 0; padding: 16px; color: var(--text-main); }
 
         .login-wrapper {
-            max-width: 400px;
+            max-width: 410px;
             margin: 60px auto;
             background: var(--surface);
             padding: 32px;
@@ -37,7 +37,7 @@
         .login-wrapper p { margin: 0 0 24px; color: var(--text-muted); font-size: 13px; }
         .modern-input {
             width: 100%;
-            padding: 12px 14px;
+            padding: 11px 14px;
             margin-bottom: 12px;
             border: 1.5px solid var(--border);
             border-radius: 12px;
@@ -45,6 +45,7 @@
             background: #f8fafc;
         }
         .modern-input:focus { outline: none; border-color: var(--accent); background: #fff; }
+        .modern-input[readonly] { background: #e2e8f0; color: #334155; font-weight: 700; cursor: not-allowed; }
         .btn-primary {
             width: 100%;
             padding: 13px;
@@ -57,7 +58,7 @@
             cursor: pointer;
         }
 
-        .dashboard-container { max-width: 1360px; margin: 0 auto; display: none; }
+        .dashboard-container { max-width: 1380px; margin: 0 auto; display: none; }
         
         .topbar {
             background: var(--surface);
@@ -108,7 +109,6 @@
         }
         .panel-card.active { display: block; }
 
-        /* أشرطة الفلترة الأفقية للفروع والشيفتات */
         .filter-bar {
             display: flex;
             gap: 8px;
@@ -130,17 +130,8 @@
             cursor: pointer;
             transition: 0.2s;
         }
-        .branch-tab.active {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-        }
-        .shift-tab.active {
-            background: var(--accent);
-            color: #fff;
-            border-color: var(--accent);
-            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
-        }
+        .branch-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .shift-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25); }
 
         .sheet-banner {
             display: flex;
@@ -181,7 +172,7 @@
         .comment-box { display: block; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 4px 8px; border-radius: 8px; font-size: 11px; margin-top: 4px; text-align: right; }
 
         .btn-action {
-            padding: 6px 12px;
+            padding: 7px 13px;
             border: none;
             border-radius: 8px;
             font-size: 12px;
@@ -190,7 +181,7 @@
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
 
         .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
@@ -206,8 +197,9 @@
         .kpi-card h3 { margin: 0; font-size: 28px; font-weight: 800; color: var(--primary); }
         .kpi-card p { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--text-muted); }
 
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
-        .sub-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; }
+        .sub-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+        .list-scroll { max-height: 310px; overflow-y: auto; padding-left: 4px; }
         .list-item {
             display: flex;
             justify-content: space-between;
@@ -219,6 +211,7 @@
             margin-bottom: 8px;
             gap: 8px;
         }
+        .field-lbl { display: block; font-size: 12px; font-weight: 800; color: var(--text-main); margin-bottom: 4px; }
 
         .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000; }
         .modal-card { background: #fff; padding: 24px; border-radius: 20px; width: 92%; max-width: 460px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
@@ -234,9 +227,9 @@
 
 <div class="login-wrapper" id="loginBox">
     <h2>بوابة الإدارة والأمن</h2>
-    <p>سجل الدخول بإيميلك الشخصي لمتابعة حركة الوردية</p>
-    <input type="email" id="emailInput" class="modern-input" placeholder="البريد الإلكتروني">
-    <input type="password" id="passInput" class="modern-input" placeholder="كلمة المرور">
+    <p>سجل الدخول بحسابك لمتابعة حركة الوردية وإدارة الفروع</p>
+    <input type="email" id="emailInput" class="modern-input" placeholder="البريد الإلكتروني (مثال: admin@branchaccess.com)" dir="ltr">
+    <input type="password" id="passInput" class="modern-input" placeholder="كلمة المرور" dir="ltr">
     <button class="btn-primary" onclick="login()">تسجيل الدخول</button>
     <p id="loginError" style="color:var(--danger); font-size:13px; margin-top:10px;"></p>
 </div>
@@ -253,7 +246,7 @@
             <i data-lucide="bar-chart-3" style="width:18px;height:18px;"></i> التقارير و Excel
         </button>
         <button class="nav-pill" id="settingsNavBtn" onclick="switchTab('settingsTab', this)">
-            <i data-lucide="settings" style="width:18px;height:18px;"></i> الإعدادات والـ QR
+            <i data-lucide="settings" style="width:18px;height:18px;"></i> التحكم بالفروع والـ QR
         </button>
 
         <div style="margin-right:auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -265,10 +258,8 @@
 
     <!-- 1. دفتر الزيارات اليومي -->
     <div id="logTab" class="panel-card active">
-        <!-- شريط تبويبات الفروع -->
         <div class="filter-bar no-print" id="branchTabsContainer"></div>
 
-        <!-- شريط تبويبات الشيفتات (صباحي - بيتوين - مسائي) -->
         <div class="filter-bar no-print">
             <span class="filter-label">🕒 الوردية:</span>
             <button class="shift-tab active" onclick="selectShiftFilter('ALL', this)">🌐 جميع الورديات</button>
@@ -304,7 +295,7 @@
                         <th>الغرض</th>
                         <th>رقم البطاقة</th>
                         <th>الشركة</th>
-                        <th>فرد الأمن</th>
+                        <th>فرد الأمن المناوب</th>
                         <th>إيميل الموظف المتابع</th>
                         <th class="no-print">تحكم</th>
                     </tr>
@@ -317,14 +308,14 @@
     <!-- 2. التسجيل اليدوي -->
     <div id="manualTab" class="panel-card">
         <h2 style="margin-top:0; font-weight:800;">➕ تسجيل زيارة يدوياً (بديل QR)</h2>
-        <form id="manualCheckInForm" style="max-width:750px;">
+        <form id="manualCheckInForm" style="max-width:780px;">
             <div class="grid-2">
                 <div>
-                    <label style="font-size:13px;font-weight:700;">الفرع *</label>
+                    <label class="field-lbl">الفرع *</label>
                     <select id="manualBranch" class="modern-input" required></select>
                 </div>
                 <div>
-                    <label style="font-size:13px;font-weight:700;">الوردية (الشيفت) *</label>
+                    <label class="field-lbl">الوردية (الشيفت) *</label>
                     <select id="manualShift" class="modern-input" required>
                         <option value="صباحي">☀️ صباحي</option>
                         <option value="بيتوين">🌤️ بيتوين</option>
@@ -332,31 +323,31 @@
                     </select>
                 </div>
                 <div>
-                    <label style="font-size:13px;font-weight:700;">الغرض من الزيارة *</label>
+                    <label class="field-lbl">الغرض من الزيارة *</label>
                     <select id="manualPurpose" class="modern-input" required></select>
                 </div>
                 <div>
-                    <label style="font-size:13px;font-weight:700;">الاسم بالكامل *</label>
+                    <label class="field-lbl">اسم الزائر بالكامل *</label>
                     <input type="text" id="manualName" class="modern-input" required>
                 </div>
                 <div>
-                    <label style="font-size:13px;font-weight:700;">رقم الهاتف *</label>
+                    <label class="field-lbl">رقم الهاتف *</label>
                     <input type="tel" id="manualPhone" class="modern-input" placeholder="01xxxxxxxxx" required>
                 </div>
                 <div>
-                    <label style="font-size:13px;font-weight:700;">رقم البطاقة / الكارنيه *</label>
+                    <label class="field-lbl">رقم البطاقة / الكارنيه *</label>
                     <input type="text" id="manualId" class="modern-input" required>
                 </div>
                 <div>
-                    <label style="font-size:13px;font-weight:700;">اسم الشركة *</label>
+                    <label class="field-lbl">اسم الشركة *</label>
                     <input type="text" id="manualCompany" class="modern-input" required>
                 </div>
                 <div>
-                    <label style="font-size:13px;font-weight:700;">اسم فرد الأمن *</label>
+                    <label class="field-lbl">اسم فرد الأمن المناوب (تلقائي من حسابك) *</label>
                     <input type="text" id="manualSecurity" class="modern-input" required>
                 </div>
             </div>
-            <button type="submit" class="btn-action" style="background:var(--success); padding:12px 24px; font-size:14px;">✅ تسجيل دخول الزائر الآن (باسم حسابك)</button>
+            <button type="submit" class="btn-action" style="background:var(--success); padding:12px 24px; font-size:14px;">✅ تسجيل دخول الزائر الآن</button>
         </form>
         <div id="manualAlert" style="margin-top:15px; font-weight:700;"></div>
     </div>
@@ -389,7 +380,7 @@
                 <thead>
                     <tr>
                         <th>التاريخ</th><th>الفرع</th><th>الوردية</th><th>الاسم</th><th>الحالة</th><th>الهاتف</th>
-                        <th>الدخول</th><th>الخروج</th><th>الغرض</th><th>البطاقة</th><th>الشركة</th><th>الأمن</th><th>إيميل الموظف المتابع</th>
+                        <th>الدخول</th><th>الخروج</th><th>الغرض</th><th>البطاقة</th><th>الشركة</th><th>فرد الأمن</th><th>إيميل الموظف المتابع</th>
                     </tr>
                 </thead>
                 <tbody id="reportTableBody"></tbody>
@@ -397,14 +388,72 @@
         </div>
     </div>
 
-    <!-- 4. الإعدادات والـ QR -->
+    <!-- 4. التحكم الكامل بالفروع والموظفين والـ QR -->
     <div id="settingsTab" class="panel-card">
-        <h2 style="margin-top:0; font-weight:800;">⚙️ إدارة القوائم، التصنيفات، وروابط QR</h2>
+        <h2 style="margin-top:0; font-weight:800;">⚙️ لوحة التحكم الكاملة: إدارة الفروع، الموظفين، ومولّد الـ QR</h2>
         <div class="grid-2">
+            <!-- إدارة الفروع يدوياً وجماعياً -->
             <div class="sub-box">
-                <h3 style="margin-top:0;">🏷️ تصنيفات الزوار</h3>
+                <h3 style="margin-top:0;">🏢 إدارة الفروع (إضافة، تعديل، حذف)</h3>
+                <div style="display:flex; gap:6px; margin-bottom:10px;">
+                    <input type="text" id="newBranchInput" class="modern-input" style="margin:0;" placeholder="اكتب اسم الفرع الجديد يدوياً">
+                    <button class="btn-action" style="background:var(--success);" onclick="addListItem('branches', 'newBranchInput')">+ إضافة</button>
+                </div>
+                <details style="margin-bottom:12px; background:#fff; padding:10px; border-radius:10px; border:1px solid var(--border);">
+                    <summary style="cursor:pointer; font-size:13px; font-weight:700; color:var(--accent);">📋 إضافة قائمة فروع دفعة واحدة (حتى 100 فرع)</summary>
+                    <textarea id="bulkBranchesInput" class="modern-input" rows="4" style="margin-top:8px;" placeholder="الصق أسماء الفروع هنا (كل فرع في سطر مستقل)..."></textarea>
+                    <button class="btn-action" style="background:var(--primary); width:100%; justify-content:center;" onclick="addBulkBranches()">+ اعتماد وإضافة جميع الفروع دفعة واحدة</button>
+                </details>
+                <div class="list-scroll" id="branchesList"></div>
+            </div>
+
+            <!-- مولّد الـ QR المخصص مع تحكم يدوي كامل بالاسم والرابط -->
+            <div class="sub-box">
+                <h3 style="margin-top:0;">📱 إصدار وتخصيص كود QR للفرع</h3>
+                
+                <label class="field-lbl">1. اختر فرعاً من القائمة (أو اكتب اسمه يدوياً بالأسفل):</label>
+                <select id="qrBranchSelect" class="modern-input" onchange="syncBranchToManualQR()"></select>
+
+                <label class="field-lbl">2. اسم الفرع المطبوع على الملصق والرابط (قابل للتعديل اليدوي):</label>
+                <input type="text" id="customQrBranchName" class="modern-input" placeholder="اكتب اسم الفرع كما تريد ظهوره" oninput="buildCustomQR()">
+
+                <label class="field-lbl">3. رابط بوابة الزوار الأساسي (قابل للتعديل اليدوي):</label>
+                <input type="text" id="customBaseUrlInput" class="modern-input" dir="ltr" oninput="buildCustomQR()">
+
+                <label class="field-lbl">4. الرابط النهائي المُدمج داخل الـ QR:</label>
+                <div style="display:flex; gap:6px; margin-bottom:12px;">
+                    <input type="text" id="directLinkInput" class="modern-input" style="margin:0;direction:ltr;background:#fff;" oninput="renderRawQRFromInput()">
+                    <button class="btn-action" style="background:var(--accent);" onclick="copyDirectLink()">نسخ</button>
+                </div>
+
+                <div style="text-align:center; background:#fff; padding:16px; border-radius:14px; border:1px dashed #cbd5e1;">
+                    <div id="qrcodeContainer" style="display:inline-block;"></div>
+                    <p id="qrBranchLabel" style="font-weight:800; margin:8px 0 10px; color:var(--primary);"></p>
+                    <button class="btn-action" style="background:var(--primary); padding:10px 18px; justify-content:center;" onclick="printQR()">🖨️ طباعة ملصق QR للفرع</button>
+                </div>
+            </div>
+
+            <!-- ربط إيميلات الموظفين وأسمائهم التلقائية بالفروع -->
+            <div class="sub-box">
+                <h3 style="margin-top:0;">🔐 ربط الموظف (الإيميل + الاسم التلقائي + الفرع)</h3>
+                <label class="field-lbl">إيميل الموظف:</label>
+                <input type="email" id="assignEmailInput" class="modern-input" placeholder="مثال: ahmed@branchaccess.com" dir="ltr">
+                
+                <label class="field-lbl">اسم فرد الأمن (ليظهر تلقائياً عند فتح الوردية):</label>
+                <input type="text" id="assignOfficerNameInput" class="modern-input" placeholder="الاسم الثلاثي لفرد الأمن">
+
+                <label class="field-lbl">الفرع التابع له:</label>
+                <select id="assignBranchSelect" class="modern-input"></select>
+                
+                <button class="btn-action" style="background:var(--accent); width:100%; justify-content:center; padding:10px;" onclick="assignUserToBranch()">+ حفظ وربط الموظف بالفرع</button>
+                <div class="list-scroll" id="userMappingsList" style="margin-top:12px;"></div>
+            </div>
+
+            <!-- تصنيفات الزوار وأغراض الزيارة -->
+            <div class="sub-box">
+                <h3 style="margin-top:0;">🏷️ تصنيفات الزوار وأغراض الزيارة</h3>
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
-                    <input type="text" id="newStatusLabel" class="modern-input" style="flex:2;margin:0;" placeholder="مثال: ✅ زائر موثق">
+                    <input type="text" id="newStatusLabel" class="modern-input" style="flex:2;margin:0;" placeholder="تصنيف جديد (مثال: ✅ زائر موثق)">
                     <select id="newStatusColor" class="modern-input" style="flex:1;margin:0;">
                         <option value="#10b981">أخضر</option>
                         <option value="#2563eb">أزرق</option>
@@ -414,51 +463,13 @@
                     <label style="font-size:12px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="newStatusBlock"> حظر</label>
                     <button class="btn-action" style="background:var(--success);" onclick="addCustomStatus()">+ إضافة</button>
                 </div>
-                <div id="statusesList"></div>
-            </div>
+                <div class="list-scroll" id="statusesList" style="max-height:140px; margin-bottom:14px;"></div>
 
-            <div class="sub-box">
-                <h3 style="margin-top:0;">🔐 ربط إيميلات الموظفين بالفروع</h3>
-                <input type="email" id="assignEmailInput" class="modern-input" placeholder="إيميل الموظف (مثال: ahmed.degla@degla-visits.com)">
-                <select id="assignBranchSelect" class="modern-input"></select>
-                <button class="btn-action" style="background:var(--accent); width:100%; justify-content:center; padding:10px;" onclick="assignUserToBranch()">+ ربط إيميل الموظف بالفرع</button>
-                <div id="userMappingsList" style="margin-top:12px;"></div>
-            </div>
-
-            <div class="sub-box">
-                <h3 style="margin-top:0;">🏢 الفروع</h3>
-                <div style="display:flex; gap:6px; margin-bottom:12px;">
-                    <input type="text" id="newBranchInput" class="modern-input" style="margin:0;" placeholder="اسم الفرع الجديد">
-                    <button class="btn-action" style="background:var(--success);" onclick="addListItem('branches', 'newBranchInput')">+ إضافة</button>
-                </div>
-                <div id="branchesList"></div>
-            </div>
-
-            <div class="sub-box">
-                <h3 style="margin-top:0;">📝 أغراض الزيارة</h3>
-                <div style="display:flex; gap:6px; margin-bottom:12px;">
-                    <input type="text" id="newPurposeInput" class="modern-input" style="margin:0;" placeholder="غرض جديد">
+                <div style="display:flex; gap:6px; margin-bottom:10px;">
+                    <input type="text" id="newPurposeInput" class="modern-input" style="margin:0;" placeholder="إضافة غرض زيارة جديد">
                     <button class="btn-action" style="background:var(--success);" onclick="addListItem('purposes', 'newPurposeInput')">+ إضافة</button>
                 </div>
-                <div id="purposesList"></div>
-            </div>
-
-            <div class="sub-box" style="grid-column: 1 / -1;">
-                <h3 style="margin-top:0;">📱 كود QR والرابط المباشر</h3>
-                <div class="grid-2" style="align-items:center;">
-                    <div>
-                        <select id="qrBranchSelect" class="modern-input" onchange="updateQRAndLink()"></select>
-                        <div style="display:flex; gap:6px; margin-bottom:10px;">
-                            <input type="text" id="directLinkInput" class="modern-input" style="margin:0;direction:ltr;" readonly>
-                            <button class="btn-action" style="background:var(--accent);" onclick="copyDirectLink()">نسخ</button>
-                        </div>
-                        <button class="btn-action" style="background:var(--primary); padding:10px 16px;" onclick="printQR()">🖨️ طباعة ملصق QR</button>
-                    </div>
-                    <div style="text-align:center; background:#fff; padding:16px; border-radius:14px; border:1px dashed #cbd5e1;">
-                        <div id="qrcodeContainer" style="display:inline-block;"></div>
-                        <p id="qrBranchLabel" style="font-weight:800; margin:8px 0 0;"></p>
-                    </div>
-                </div>
+                <div class="list-scroll" id="purposesList" style="max-height:140px;"></div>
             </div>
         </div>
     </div>
@@ -469,12 +480,12 @@
         <h3 id="modalTitle" style="margin-top:0;">إدارة الزائر</h3>
         <img id="modalIdImg" style="max-width:100%; border-radius:12px; display:none; margin-bottom:12px;">
         <div id="adminControls">
-            <label style="font-size:13px;font-weight:700;">تصنيف الزائر:</label>
+            <label class="field-lbl">تصنيف الزائر:</label>
             <select id="visitorStatusSelect" class="modern-input"></select>
-            <label style="font-size:13px;font-weight:700;">ملاحظة إدارية سرية:</label>
+            <label class="field-lbl">ملاحظة إدارية سرية:</label>
             <textarea id="commentText" class="modern-input" rows="3" placeholder="اكتب ملاحظتك هنا..."></textarea>
-            <label style="font-size:13px;font-weight:700;">الإيميلات المصرح لها برؤية الملاحظة:</label>
-            <input type="text" id="allowedEmails" class="modern-input" placeholder="admin@degla-visits.com">
+            <label class="field-lbl">الإيميلات المصرح لها برؤية الملاحظة:</label>
+            <input type="text" id="allowedEmails" class="modern-input" placeholder="admin@branchaccess.com">
         </div>
         <div style="display:flex; gap:10px; margin-top:12px;">
             <button class="btn-action" style="background:var(--success); flex:1; justify-content:center; padding:10px;" id="saveActionBtn" onclick="saveVisitorProfile()">حفظ</button>
@@ -491,20 +502,23 @@
     lucide.createIcons();
 
     const firebaseConfig = {
-  apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
-  authDomain: "branch-access-system.firebaseapp.com",
-  projectId: "branch-access-system",
-  storageBucket: "branch-access-system.firebasestorage.app",
-  messagingSenderId: "884088369182",
-  appId: "1:884088369182:web:683631d427d99a526f3e0f"
-};
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const SUPER_ADMIN_EMAIL = "admin@branchaccess.com";
+    // إيميل المدير العام (يدعم admin@branchaccess.com وأي إيميل تضيفه هنا)
+    const SUPER_ADMIN_EMAILS = ["admin@branchaccess.com", "branchaccess@branchaccess.com", "admin@degla-visits.com"];
+
     let currentUserEmail = "";
+    let currentOfficerName = "";
     let assignedUserBranch = null;
     let activeBranchFilter = "ALL";
     let activeShiftFilter = "ALL";
@@ -528,6 +542,7 @@
     document.getElementById('filterDate').value = todayStr;
     document.getElementById('repFromDate').value = todayStr;
     document.getElementById('repToDate').value = todayStr;
+    document.getElementById('customBaseUrlInput').value = window.location.href.substring(0, window.location.href.lastIndexOf('/')) + '/index.html';
 
     onAuthStateChanged(auth, async (user) => {
         if (user) {
@@ -538,6 +553,7 @@
             await loadAdminSettings();
             await checkUserBranchPermission();
             renderAllSettingsUI();
+            syncBranchToManualQR();
             listenToVisits();
         } else {
             document.getElementById('loginBox').style.display = 'block';
@@ -546,19 +562,33 @@
     });
 
     async function checkUserBranchPermission() {
-        if (currentUserEmail === SUPER_ADMIN_EMAIL) {
+        const isSuperAdmin = SUPER_ADMIN_EMAILS.includes(currentUserEmail) || currentUserEmail.startsWith("admin@");
+        const manualSecInput = document.getElementById('manualSecurity');
+
+        if (isSuperAdmin) {
             assignedUserBranch = null;
             activeBranchFilter = "ALL";
+            currentOfficerName = "الإدارة العامة";
             document.getElementById('userRoleBadge').textContent = "👑 المدير العام";
             document.getElementById('settingsNavBtn').style.display = "inline-flex";
+            manualSecInput.value = currentOfficerName;
+            manualSecInput.readOnly = false;
             await loadUserMappings();
             return;
         }
+
         const userMapSnap = await getDoc(doc(db, "branch_users", currentUserEmail));
         if (userMapSnap.exists()) {
-            assignedUserBranch = userMapSnap.data().branch;
+            const uData = userMapSnap.data();
+            assignedUserBranch = uData.branch;
             activeBranchFilter = assignedUserBranch;
-            document.getElementById('userRoleBadge').textContent = `🏢 فرع: ${assignedUserBranch}`;
+            currentOfficerName = uData.officerName || currentUserEmail.split('@')[0];
+
+            // تعبئة اسم فرد الأمن تلقائياً وقفله لضمان دقة السجل
+            manualSecInput.value = currentOfficerName;
+            manualSecInput.readOnly = true;
+
+            document.getElementById('userRoleBadge').textContent = `🏢 ${assignedUserBranch} | 👮 ${currentOfficerName}`;
             document.getElementById('settingsNavBtn').style.display = "none";
         } else {
             assignedUserBranch = "UNASSIGNED";
@@ -570,7 +600,7 @@
 
     window.login = () => {
         signInWithEmailAndPassword(auth, document.getElementById('emailInput').value.trim(), document.getElementById('passInput').value)
-            .catch(() => document.getElementById('loginError').textContent = "بيانات الدخول غير صحيحة");
+            .catch((err) => document.getElementById('loginError').textContent = "خطأ في الدخول: " + err.message);
     };
     window.logout = () => signOut(auth);
 
@@ -579,7 +609,7 @@
         document.querySelectorAll('.nav-pill').forEach(el => el.classList.remove('active'));
         document.getElementById(tabId).classList.add('active');
         btn.classList.add('active');
-        if (tabId === 'settingsTab') updateQRAndLink();
+        if (tabId === 'settingsTab') syncBranchToManualQR();
         if (tabId === 'reportsTab') generateReport();
     };
 
@@ -650,6 +680,7 @@
             <div class="list-item">
                 <span style="font-weight:700; ${!b.approved ? 'text-decoration:line-through;color:#94a3b8;' : ''}">${b.name}</span>
                 <div style="display:flex;gap:4px;">
+                    <button class="btn-action" style="background:#0f172a;" onclick="quickSelectBranchQR('${b.name}')">📱 QR</button>
                     <button class="btn-action" style="background:${b.approved ? '#10b981' : '#f59e0b'};" onclick="toggleApprove('branches', ${i})">${b.approved ? 'مفعّل' : 'معلّق'}</button>
                     <button class="btn-action" style="background:#2563eb;" onclick="editListItem('branches', ${i})">تعديل</button>
                     <button class="btn-action" style="background:#ef4444;" onclick="deleteListItem('branches', ${i})">حذف</button>
@@ -686,10 +717,35 @@
         appSettings[key].push({ name: val, approved: true });
         document.getElementById(inputId).value = "";
         await saveSettingsToCloud();
+        if (key === 'branches') quickSelectBranchQR(val);
     };
+
+    window.addBulkBranches = async () => {
+        const rawText = document.getElementById('bulkBranchesInput').value;
+        const lines = rawText.split('\n').map(l => l.trim()).filter(l => l !== "");
+        if (lines.length === 0) return alert("يرجى كتابة أو لصق أسماء الفروع أولاً.");
+        
+        const existingNames = new Set(appSettings.branches.map(b => b.name.toLowerCase()));
+        let addedCount = 0;
+        lines.forEach(name => {
+            if (!existingNames.has(name.toLowerCase())) {
+                appSettings.branches.push({ name, approved: true });
+                existingNames.add(name.toLowerCase());
+                addedCount++;
+            }
+        });
+        document.getElementById('bulkBranchesInput').value = "";
+        await saveSettingsToCloud();
+        alert(`تمت إضافة ${addedCount} فرع جديد بنجاح!`);
+    };
+
     window.editListItem = async (key, index) => {
         const newName = prompt("تعديل الاسم:", appSettings[key][index].name);
-        if (newName && newName.trim()) { appSettings[key][index].name = newName.trim(); await saveSettingsToCloud(); }
+        if (newName && newName.trim()) {
+            appSettings[key][index].name = newName.trim();
+            await saveSettingsToCloud();
+            if (key === 'branches') quickSelectBranchQR(newName.trim());
+        }
     };
     window.toggleApprove = async (key, index) => {
         appSettings[key][index].approved = !appSettings[key][index].approved;
@@ -697,7 +753,7 @@
     };
     window.deleteListItem = async (key, index) => {
         if (appSettings[key].length <= 1) return alert("يجب إبقاء عنصر واحد على الأقل.");
-        if (!confirm("تأكيد الحذف؟")) return;
+        if (!confirm("تأكيد الحذف النهائي؟")) return;
         appSettings[key].splice(index, 1);
         await saveSettingsToCloud();
     };
@@ -723,10 +779,12 @@
 
     window.assignUserToBranch = async () => {
         const email = document.getElementById('assignEmailInput').value.trim().toLowerCase();
+        const officerName = document.getElementById('assignOfficerNameInput').value.trim();
         const branch = document.getElementById('assignBranchSelect').value;
-        if (!email) return;
-        await setDoc(doc(db, "branch_users", email), { email, branch });
+        if (!email || !officerName) return alert("يرجى إدخال إيميل الموظف واسمه بالكامل.");
+        await setDoc(doc(db, "branch_users", email), { email, officerName, branch });
         document.getElementById('assignEmailInput').value = "";
+        document.getElementById('assignOfficerNameInput').value = "";
         await loadUserMappings();
     };
     window.removeUserMapping = async (email) => {
@@ -738,34 +796,64 @@
         const snap = await getDocs(collection(db, "branch_users"));
         document.getElementById('userMappingsList').innerHTML = snap.docs.map(d => {
             const data = d.data();
-            return `<div class="list-item"><span><strong>${data.email}</strong> ⬅️ ${data.branch}</span>
-                <button class="btn-action" style="background:var(--danger);" onclick="removeUserMapping('${data.email}')">حذف</button></div>`;
+            return `<div class="list-item">
+                <div><strong>${data.officerName || "موظف"}</strong> (${data.email}) ⬅️ <span style="color:var(--accent);font-weight:800;">${data.branch}</span></div>
+                <button class="btn-action" style="background:var(--danger);" onclick="removeUserMapping('${data.email}')">حذف</button>
+            </div>`;
         }).join('');
     }
 
-    window.updateQRAndLink = () => {
+    // دوال التحكم اليدوي الكامل بالـ QR والرابط واسم الفرع
+    window.quickSelectBranchQR = (branchName) => {
+        const sel = document.getElementById('qrBranchSelect');
+        if ([...sel.options].some(o => o.value === branchName)) sel.value = branchName;
+        document.getElementById('customQrBranchName').value = branchName;
+        buildCustomQR();
+    };
+
+    window.syncBranchToManualQR = () => {
         const branch = document.getElementById('qrBranchSelect').value;
-        const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/')) + '/index.html';
-        const fullUrl = `${baseUrl}?branch=${encodeURIComponent(branch)}`;
+        document.getElementById('customQrBranchName').value = branch;
+        buildCustomQR();
+    };
+
+    window.buildCustomQR = () => {
+        const customBranch = document.getElementById('customQrBranchName').value.trim();
+        const baseUrl = document.getElementById('customBaseUrlInput').value.trim();
+        const fullUrl = customBranch ? `${baseUrl}?branch=${encodeURIComponent(customBranch)}` : baseUrl;
         document.getElementById('directLinkInput').value = fullUrl;
-        document.getElementById('qrBranchLabel').textContent = `بوابة تسجيل الزوار - فرع: ${branch}`;
+        document.getElementById('qrBranchLabel').textContent = customBranch ? `بوابة تسجيل الزوار - فرع: ${customBranch}` : "بوابة تسجيل الزوار العامة";
+        drawQRCode(fullUrl);
+    };
+
+    window.renderRawQRFromInput = () => {
+        const rawUrl = document.getElementById('directLinkInput').value.trim();
+        drawQRCode(rawUrl);
+    };
+
+    function drawQRCode(textUrl) {
         const qrContainer = document.getElementById('qrcodeContainer');
         qrContainer.innerHTML = "";
-        new QRCode(qrContainer, { text: fullUrl, width: 170, height: 170 });
-    };
+        if (!textUrl) return;
+        new QRCode(qrContainer, { text: textUrl, width: 175, height: 175 });
+    }
+
     window.copyDirectLink = () => {
         const input = document.getElementById('directLinkInput');
         input.select();
         navigator.clipboard.writeText(input.value);
-        alert("تم نسخ الرابط المباشر!");
+        alert("تم نسخ الرابط المباشر بنجاح!");
     };
+
     window.printQR = () => {
         const qrHtml = document.getElementById('qrcodeContainer').innerHTML;
         const label = document.getElementById('qrBranchLabel').textContent;
-        const win = window.open('', '', 'width=400,height=500');
+        const linkText = document.getElementById('directLinkInput').value;
+        const win = window.open('', '', 'width=420,height=540');
         win.document.write(`<html dir="rtl"><body style="text-align:center;font-family:sans-serif;padding:40px;">
             <h2>دفتر الزيارات الذكي</h2><p>امسح الكود بكاميرا الهاتف لتسجيل الدخول أو الخروج</p>
-            <div style="margin:20px auto;">${qrHtml}</div><h3>${label}</h3></body></html>`);
+            <div style="margin:20px auto;">${qrHtml}</div><h3>${label}</h3>
+            <p style="font-size:11px;color:#555;direction:ltr;">${linkText}</p></body></html>`);
         win.document.close();
         win.print();
     };
@@ -789,8 +877,6 @@
             for (const docSnap of snapshot.docs) {
                 const data = docSnap.data();
                 const visitShift = data.shift || "صباحي";
-
-                // تصفية حسب تبويب الوردية المختار
                 if (activeShiftFilter !== "ALL" && visitShift !== activeShiftFilter) continue;
 
                 const visitId = docSnap.id;
@@ -805,7 +891,7 @@
                         statusObj = found || { label: pData.statusLabel, color: pData.statusColor || "#10b981", blockEntry: pData.isBlocked || false };
                     }
                     const allowedList = (pData.allowedViewers || []).map(e => e.trim().toLowerCase());
-                    if (pData.comment && (allowedList.includes(currentUserEmail) || pData.createdBy === currentUserEmail || currentUserEmail === SUPER_ADMIN_EMAIL)) {
+                    if (pData.comment && (allowedList.includes(currentUserEmail) || pData.createdBy === currentUserEmail || SUPER_ADMIN_EMAILS.includes(currentUserEmail))) {
                         visibleComment = pData.comment;
                     }
                 }
@@ -832,7 +918,7 @@
                     <td>${data.purpose}</td>
                     <td>${data.idNumber}</td>
                     <td>${data.company}</td>
-                    <td>${data.securityOfficer}</td>
+                    <td><strong>${data.securityOfficer}</strong></td>
                     <td><span class="email-tag">${followerEmail}</span></td>
                     <td class="no-print">
                         ${data.idImage ? `<button class="btn-action" style="background:var(--accent);" onclick='viewImage("${data.idImage}")'>🪪</button>` : ''}
@@ -860,6 +946,7 @@
         const idNumber = document.getElementById('manualId').value.trim();
         const branch = assignedUserBranch ? assignedUserBranch : document.getElementById('manualBranch').value;
         const shift = document.getElementById('manualShift').value;
+        const secOfficer = document.getElementById('manualSecurity').value.trim();
 
         const profSnap = await getDoc(doc(db, "visitor_profiles", idNumber));
         let statusLabel = "زائر عادي";
@@ -887,7 +974,7 @@
             idNumber: idNumber,
             purpose: document.getElementById('manualPurpose').value,
             company: document.getElementById('manualCompany').value.trim(),
-            securityOfficer: document.getElementById('manualSecurity').value.trim(),
+            securityOfficer: secOfficer,
             actionByEmail: currentUserEmail,
             idImage: "",
             checkIn: timeStr,
@@ -897,8 +984,9 @@
         });
 
         alertDiv.style.color = "var(--success)";
-        alertDiv.textContent = `✅ تم تسجيل دخول الزائر بنجاح في فرع (${branch}) - وردية (${shift}) بواسطة (${currentUserEmail})`;
+        alertDiv.textContent = `✅ تم تسجيل دخول الزائر بنجاح في فرع (${branch}) بواسطة (${secOfficer})`;
         document.getElementById('manualCheckInForm').reset();
+        if (currentOfficerName) document.getElementById('manualSecurity').value = currentOfficerName;
     });
 
     window.generateReport = async () => {
@@ -939,7 +1027,7 @@
                 "الغرض من الزيارة": d.purpose,
                 "رقم البطاقة": d.idNumber,
                 "اسم الشركة": d.company,
-                "فرد الأمن": d.securityOfficer,
+                "فرد الأمن المناوب": d.securityOfficer,
                 "إيميل الموظف المتابع": followerEmail
             });
 
