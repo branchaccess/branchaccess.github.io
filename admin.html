@@ -1917,4 +1917,109 @@
                 "موظف الاستلام": d.receivedByName || d.receivedByEmail || "-"
             });
 
-            tbody.innerHTML += `<tr>
+tbody.innerHTML += `<tr>
+                <td>${d.date}</td>
+                <td>${d.branch}</td>
+                <td><strong style="color:var(--accent);font-family:monospace;">${d.bookingCode}</strong></td>
+                <td><strong>${d.supplierCode}</strong></td>
+                <td>${d.company}</td>
+                <td style="font-family:monospace;">${d.poNumber}</td>
+                <td>${d.confirmedVehicleType || d.vehicleType}</td>
+                <td>${d.deptName} (${d.sectionCode})</td>
+                <td>${statusAr}</td>
+                <td><strong>${durMins}</strong></td>
+                <td>${d.receivedByName || d.receivedByEmail || "-"}</td>
+            </tr>`;
+        });
+
+        document.getElementById('supStatTotal').textContent = currentSuppliersReportData.length;
+        document.getElementById('supStatCompleted').textContent = compCount;
+        document.getElementById('supStatExpired').textContent = expCount;
+    };
+
+    window.exportSuppliersExcel = () => {
+        if (currentSuppliersReportData.length === 0) return alert("لا توجد بيانات موردين لتصديرها");
+        const ws = XLSX.utils.json_to_sheet(currentSuppliersReportData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "تقرير استلام الموردين");
+        XLSX.writeFile(wb, `تقرير_الموردين_والاستلام_${new Date().toISOString().split('T')[0]}.xlsx`);
+    };
+
+    // =========================================================
+    // 4. نافذة عرض صورة البطاقة وتصنيف الزائر
+    // =========================================================
+    window.viewImage = (base64) => {
+        document.getElementById('modalTitle').textContent = "صورة البطاقة المسجلة";
+        const img = document.getElementById('modalIdImg');
+        img.src = base64;
+        img.style.display = 'block';
+        document.getElementById('adminControls').style.display = 'none';
+        document.getElementById('saveActionBtn').style.display = 'none';
+        document.getElementById('actionModal').style.display = 'flex';
+    };
+
+    window.openControlModal = async (visitId, idNumber, name, visitBranch) => {
+        selectedVisit = { visitId, idNumber, name, branch: visitBranch };
+        document.getElementById('modalTitle').textContent = `تصنيف الزائر: ${name} (${visitBranch})`;
+        document.getElementById('modalIdImg').style.display = 'none';
+        document.getElementById('adminControls').style.display = 'block';
+        document.getElementById('saveActionBtn').style.display = 'inline-flex';
+
+        await loadUserMappings();
+        const defaultBranchAllowed = getAuthorizedEmailsForBranch(visitBranch);
+        const allowedInput = document.getElementById('allowedEmails');
+        allowedInput.readOnly = !isSuperAdminUser(currentUserEmail);
+
+        const profDoc = await getDoc(doc(db, "visitor_profiles", idNumber));
+        if (profDoc.exists()) {
+            const d = profDoc.data();
+            document.getElementById('visitorStatusSelect').value = d.statusLabel || "زائر عادي";
+            document.getElementById('commentText').value = d.comment || "";
+            const mergedList = Array.from(new Set([...defaultBranchAllowed, ...(d.allowedViewers || [])]));
+            allowedInput.value = mergedList.join(", ");
+        } else {
+            document.getElementById('visitorStatusSelect').value = "زائر عادي";
+            document.getElementById('commentText').value = "";
+            allowedInput.value = defaultBranchAllowed.join(", ");
+        }
+        document.getElementById('actionModal').style.display = 'flex';
+    };
+
+    window.saveVisitorProfile = async () => {
+        if (!selectedVisit) return;
+        const selectedLabel = document.getElementById('visitorStatusSelect').value;
+        const statusObj = appSettings.statuses.find(s => s.label === selectedLabel) || { color: "#64748b", blockEntry: false };
+        const comment = document.getElementById('commentText').value.trim();
+
+        const manualEmails = document.getElementById('allowedEmails').value
+            .split(',')
+            .map(e => e.trim().toLowerCase())
+            .filter(e => e !== "");
+
+        const branchAuthorized = getAuthorizedEmailsForBranch(selectedVisit.branch);
+        const allowedViewers = Array.from(new Set([...branchAuthorized, ...manualEmails]));
+
+        await setDoc(doc(db, "visitor_profiles", selectedVisit.idNumber), {
+            idNumber: selectedVisit.idNumber,
+            visitorName: selectedVisit.name,
+            branch: selectedVisit.branch,
+            statusLabel: selectedLabel,
+            statusColor: statusObj.color,
+            isBlocked: statusObj.blockEntry,
+            comment: comment,
+            allowedViewers: allowedViewers,
+            createdBy: currentUserEmail
+        });
+
+        await updateDoc(doc(db, "visits", selectedVisit.visitId), {
+            actionByEmail: currentUserEmail,
+            statusAtEntry: selectedLabel
+        });
+
+        closeModal();
+    };
+
+    window.closeModal = () => document.getElementById('actionModal').style.display = 'none';
+</script>
+</body>
+</html>
