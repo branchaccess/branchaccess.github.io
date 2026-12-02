@@ -133,7 +133,6 @@
         .branch-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
         .shift-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25); }
 
-        /* شريط عدادات الحالة الحية وزر تصفير الوردية */
         .live-status-strip {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -167,7 +166,6 @@
         .counter-title { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-top: 2px; }
         .counter-hint { font-size: 11px; font-weight: 700; color: var(--accent); }
 
-        /* شريط البحث الفوري الاحترافي */
         .instant-search-box {
             display: flex;
             align-items: center;
@@ -359,7 +357,7 @@
         .field-lbl { display: block; font-size: 12px; font-weight: 800; color: var(--text-main); margin-bottom: 4px; }
 
         .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000; }
-        .modal-card { background: #fff; padding: 24px; border-radius: 20px; width: 92%; max-width: 460px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .modal-card { background: #fff; padding: 24px; border-radius: 20px; width: 92%; max-width: 480px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
 
         @media print {
             .topbar, .filter-bar, .live-status-strip, .instant-search-box, .no-print { display: none !important; }
@@ -428,7 +426,7 @@
             </div>
         </div>
 
-        <!-- شريط عدادات الحالة الحية وزر الفلترة السريع لتصفير الوردية -->
+        <!-- شريط عدادات الحالة الحية وزر الفلترة السريع -->
         <div class="live-status-strip no-print">
             <div class="status-counter-card active-filter" id="cardFilterAll" onclick="setPresenceFilter('ALL')">
                 <div>
@@ -666,8 +664,8 @@
             <select id="visitorStatusSelect" class="modern-input"></select>
             <label class="field-lbl">ملاحظة إدارية سرية:</label>
             <textarea id="commentText" class="modern-input" rows="3" placeholder="اكتب ملاحظتك هنا..."></textarea>
-            <label class="field-lbl">الإيميلات المصرح لها برؤية الملاحظة:</label>
-            <input type="text" id="allowedEmails" class="modern-input" placeholder="admin@branchaccess.com">
+            <label class="field-lbl">الإيميلات المصرح لها برؤية الملاحظة (الأدمن والمدير العام + أمن الفرع):</label>
+            <textarea id="allowedEmails" class="modern-input" rows="2" dir="ltr" placeholder="يتم إدراج الإدارة وأفراد أمن الفرع تلقائياً..."></textarea>
         </div>
         <div style="display:flex; gap:10px; margin-top:12px;">
             <button class="btn-action" style="background:var(--success); flex:1; justify-content:center; padding:10px;" id="saveActionBtn" onclick="saveVisitorProfile()">حفظ</button>
@@ -684,13 +682,13 @@
     lucide.createIcons();
 
     const firebaseConfig = {
-  apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
-  authDomain: "branch-access-system.firebaseapp.com",
-  projectId: "branch-access-system",
-  storageBucket: "branch-access-system.firebasestorage.app",
-  messagingSenderId: "884088369182",
-  appId: "1:884088369182:web:683631d427d99a526f3e0f"
-};
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -703,10 +701,11 @@
     let assignedUserBranch = null;
     let activeBranchFilter = "ALL";
     let activeShiftFilter = "ALL";
-    let activePresenceFilter = "ALL"; // ALL | INSIDE | OUT
+    let activePresenceFilter = "ALL";
     let unsubscribe = null;
     let selectedVisit = null;
     let currentReportData = [];
+    let allBranchUsersCache = []; // تخزين إيميلات أفراد الأمن وربطهم بالفروع
 
     let appSettings = {
         branches: [{ name: "Degla", approved: true }, { name: "Maadi", approved: true }, { name: "Nasr City", approved: true }],
@@ -726,7 +725,42 @@
     document.getElementById('repToDate').value = todayStr;
     document.getElementById('customBaseUrlInput').value = window.location.href.substring(0, window.location.href.lastIndexOf('/')) + '/index.html';
 
-    // فلترة سريعة لحالة التواجد (الكل / متواجد بالداخل فقط / مغادر)
+    function isSuperAdminUser(email) {
+        if (!email) return false;
+        const clean = email.toLowerCase().trim();
+        return SUPER_ADMIN_EMAILS.includes(clean) || clean.startsWith("admin@") || clean.includes("-mgr@");
+    }
+
+    // جلب جميع إيميلات أفراد الأمن المسجلين بالنظام حسب الفروع
+    async function loadUserMappings() {
+        const snap = await getDocs(collection(db, "branch_users"));
+        allBranchUsersCache = snap.docs.map(d => d.data());
+        const listEl = document.getElementById('userMappingsList');
+        if (listEl) {
+            listEl.innerHTML = allBranchUsersCache.map(data => `
+                <div class="list-item">
+                    <div><strong>${data.officerName || "موظف"}</strong> (${data.email}) ⬅️ <span style="color:var(--accent);font-weight:800;">${data.branch}</span></div>
+                    <button class="btn-action" style="background:var(--danger);" onclick="removeUserMapping('${data.email}')">حذف</button>
+                </div>
+            `).join('');
+        }
+    }
+
+    // دالة ترجع كل الإيميلات المصرح لها لفرع معين (الأدمن + المدير العام + أفراد أمن هذا الفرع فقط)
+    function getAuthorizedEmailsForBranch(branchName) {
+        const branchOfficers = allBranchUsersCache
+            .filter(u => u.branch === branchName)
+            .map(u => u.email.toLowerCase().trim());
+
+        const combined = new Set([
+            ...SUPER_ADMIN_EMAILS.map(e => e.toLowerCase().trim()),
+            ...branchOfficers,
+            currentUserEmail
+        ]);
+
+        return Array.from(combined).filter(Boolean);
+    }
+
     window.setPresenceFilter = (mode) => {
         activePresenceFilter = mode;
         document.getElementById('cardFilterAll').classList.toggle('active-filter', mode === 'ALL');
@@ -735,7 +769,6 @@
         applyTableFilters();
     };
 
-    // دمج البحث الفوري (الاسم، رقم البطاقة، رقم الهاتف، الشركة) مع فلتر حالة التواجد
     window.applyTableFilters = () => {
         const input = document.getElementById('instantSearchInput');
         const clearBtn = document.getElementById('clearSearchBtn');
@@ -778,6 +811,7 @@
             document.getElementById('loginBox').style.display = 'none';
             document.getElementById('mainContainer').style.display = 'block';
             await loadAdminSettings();
+            await loadUserMappings();
             await checkUserBranchPermission();
             renderAllSettingsUI();
             syncBranchToManualQR();
@@ -789,10 +823,10 @@
     });
 
     async function checkUserBranchPermission() {
-        const isSuperAdmin = SUPER_ADMIN_EMAILS.includes(currentUserEmail) || currentUserEmail.startsWith("admin@");
+        const isAdmin = isSuperAdminUser(currentUserEmail);
         const manualSecInput = document.getElementById('manualSecurity');
 
-        if (isSuperAdmin) {
+        if (isAdmin) {
             assignedUserBranch = null;
             activeBranchFilter = "ALL";
             currentOfficerName = "الإدارة العامة";
@@ -800,7 +834,6 @@
             document.getElementById('settingsNavBtn').style.display = "inline-flex";
             manualSecInput.value = currentOfficerName;
             manualSecInput.readOnly = false;
-            await loadUserMappings();
             return;
         }
 
@@ -1018,16 +1051,6 @@
         await deleteDoc(doc(db, "branch_users", email));
         await loadUserMappings();
     };
-    async function loadUserMappings() {
-        const snap = await getDocs(collection(db, "branch_users"));
-        document.getElementById('userMappingsList').innerHTML = snap.docs.map(d => {
-            const data = d.data();
-            return `<div class="list-item">
-                <div><strong>${data.officerName || "موظف"}</strong> (${data.email}) ⬅️ <span style="color:var(--accent);font-weight:800;">${data.branch}</span></div>
-                <button class="btn-action" style="background:var(--danger);" onclick="removeUserMapping('${data.email}')">حذف</button>
-            </div>`;
-        }).join('');
-    }
 
     window.quickSelectBranchQR = (branchName) => {
         const sel = document.getElementById('qrBranchSelect');
@@ -1123,8 +1146,18 @@
                         const found = appSettings.statuses.find(s => s.label === pData.statusLabel);
                         statusObj = found || { label: pData.statusLabel, color: pData.statusColor || "#10b981", blockEntry: pData.isBlocked || false };
                     }
+                    
+                    // التحقق من صلاحية رؤية الملاحظة: الأدمن/المدير العام + أفراد أمن نفس الفرع + الإيميلات المحددة
                     const allowedList = (pData.allowedViewers || []).map(e => e.trim().toLowerCase());
-                    if (pData.comment && (allowedList.includes(currentUserEmail) || pData.createdBy === currentUserEmail || SUPER_ADMIN_EMAILS.includes(currentUserEmail))) {
+                    const isSameBranchOfficer = (assignedUserBranch && assignedUserBranch === data.branch) || 
+                                                allBranchUsersCache.some(u => u.email.toLowerCase() === currentUserEmail && u.branch === data.branch);
+
+                    if (pData.comment && (
+                        isSuperAdminUser(currentUserEmail) ||
+                        isSameBranchOfficer ||
+                        allowedList.includes(currentUserEmail) ||
+                        pData.createdBy === currentUserEmail
+                    )) {
                         visibleComment = pData.comment;
                     }
                 }
@@ -1159,7 +1192,7 @@
                             🔴 خروج
                         </button>
                         ${data.idImage ? `<button class="btn-action" style="background:var(--accent);padding:6px 9px;" title="عرض البطاقة" onclick='viewImage("${data.idImage}")'>🪪</button>` : ''}
-                        <button class="btn-action" style="background:var(--primary);padding:6px 9px;" title="تصنيف وملاحظات" onclick='openControlModal("${visitId}", "${data.idNumber}", "${data.name}")'>🏷️</button>
+                        <button class="btn-action" style="background:var(--primary);padding:6px 9px;" title="تصنيف وملاحظات" onclick='openControlModal("${visitId}", "${data.idNumber}", "${data.name}", "${data.branch}")'>🏷️</button>
                     </div>
                 `;
 
@@ -1183,7 +1216,6 @@
                 tbody.appendChild(tr);
             }
 
-            // تحديث العدادات الحية وتطبيق الفلاتر النشطة
             document.getElementById('liveTotalCount').textContent = totalCount;
             document.getElementById('liveInsideCount').textContent = insideCount;
             document.getElementById('liveOutCount').textContent = outCount;
@@ -1333,23 +1365,31 @@
         document.getElementById('actionModal').style.display = 'flex';
     };
 
-    window.openControlModal = async (visitId, idNumber, name) => {
-        selectedVisit = { visitId, idNumber, name };
-        document.getElementById('modalTitle').textContent = `تصنيف الزائر: ${name}`;
+    window.openControlModal = async (visitId, idNumber, name, visitBranch) => {
+        selectedVisit = { visitId, idNumber, name, branch: visitBranch };
+        document.getElementById('modalTitle').textContent = `تصنيف الزائر: ${name} (${visitBranch})`;
         document.getElementById('modalIdImg').style.display = 'none';
         document.getElementById('adminControls').style.display = 'block';
         document.getElementById('saveActionBtn').style.display = 'inline-flex';
+
+        await loadUserMappings(); // تحديث قائمة أمن الفروع
+        const defaultBranchAllowed = getAuthorizedEmailsForBranch(visitBranch);
+        const allowedInput = document.getElementById('allowedEmails');
+
+        // السماح للأدمن والمدير العام بالتعديل اليدوي، بينما يظهر لأفراد الأمن للقراءة فقط
+        allowedInput.readOnly = !isSuperAdminUser(currentUserEmail);
 
         const profDoc = await getDoc(doc(db, "visitor_profiles", idNumber));
         if (profDoc.exists()) {
             const d = profDoc.data();
             document.getElementById('visitorStatusSelect').value = d.statusLabel || "زائر عادي";
             document.getElementById('commentText').value = d.comment || "";
-            document.getElementById('allowedEmails').value = (d.allowedViewers || []).join(", ");
+            const mergedList = Array.from(new Set([...defaultBranchAllowed, ...(d.allowedViewers || [])]));
+            allowedInput.value = mergedList.join(", ");
         } else {
             document.getElementById('visitorStatusSelect').value = "زائر عادي";
             document.getElementById('commentText').value = "";
-            document.getElementById('allowedEmails').value = currentUserEmail;
+            allowedInput.value = defaultBranchAllowed.join(", ");
         }
         document.getElementById('actionModal').style.display = 'flex';
     };
@@ -1359,13 +1399,19 @@
         const selectedLabel = document.getElementById('visitorStatusSelect').value;
         const statusObj = appSettings.statuses.find(s => s.label === selectedLabel) || { color: "#64748b", blockEntry: false };
         const comment = document.getElementById('commentText').value.trim();
-        const allowedViewers = document.getElementById('allowedEmails').value.split(',').map(e => e.trim().toLowerCase()).filter(e => e !== "");
+        
+        const manualEmails = document.getElementById('allowedEmails').value
+            .split(',')
+            .map(e => e.trim().toLowerCase())
+            .filter(e => e !== "");
 
-        if (!allowedViewers.includes(currentUserEmail)) allowedViewers.push(currentUserEmail);
+        const branchAuthorized = getAuthorizedEmailsForBranch(selectedVisit.branch);
+        const allowedViewers = Array.from(new Set([...branchAuthorized, ...manualEmails]));
 
         await setDoc(doc(db, "visitor_profiles", selectedVisit.idNumber), {
             idNumber: selectedVisit.idNumber,
             visitorName: selectedVisit.name,
+            branch: selectedVisit.branch,
             statusLabel: selectedLabel,
             statusColor: statusObj.color,
             isBlocked: statusObj.blockEntry,
