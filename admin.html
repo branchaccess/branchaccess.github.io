@@ -133,6 +133,40 @@
         .branch-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
         .shift-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25); }
 
+        /* شريط عدادات الحالة الحية وزر تصفير الوردية */
+        .live-status-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .status-counter-card {
+            background: #f8fafc;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .status-counter-card:hover { border-color: #94a3b8; transform: translateY(-1px); }
+        .status-counter-card.active-filter {
+            border-color: var(--accent);
+            background: #eff6ff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
+        }
+        .status-counter-card.inside-card { border-color: #a7f3d0; background: #ecfdf5; }
+        .status-counter-card.inside-card.active-filter {
+            border-color: var(--success);
+            background: #d1fae5;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+        }
+        .counter-num { font-size: 24px; font-weight: 800; line-height: 1.1; }
+        .counter-title { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-top: 2px; }
+        .counter-hint { font-size: 11px; font-weight: 700; color: var(--accent); }
+
         /* شريط البحث الفوري الاحترافي */
         .instant-search-box {
             display: flex;
@@ -328,7 +362,7 @@
         .modal-card { background: #fff; padding: 24px; border-radius: 20px; width: 92%; max-width: 460px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
 
         @media print {
-            .topbar, .filter-bar, .instant-search-box, .no-print { display: none !important; }
+            .topbar, .filter-bar, .live-status-strip, .instant-search-box, .no-print { display: none !important; }
             .panel-card { box-shadow: none; border: none; padding: 0; }
             table, th, td { border: 1px solid #000 !important; }
         }
@@ -394,13 +428,43 @@
             </div>
         </div>
 
+        <!-- شريط عدادات الحالة الحية وزر الفلترة السريع لتصفير الوردية -->
+        <div class="live-status-strip no-print">
+            <div class="status-counter-card active-filter" id="cardFilterAll" onclick="setPresenceFilter('ALL')">
+                <div>
+                    <div class="counter-num" id="liveTotalCount" style="color:var(--primary);">0</div>
+                    <div class="counter-title">إجمالي حركة اليوم</div>
+                    <div class="counter-hint">اضغط لعرض الجميع</div>
+                </div>
+                <i data-lucide="users" style="width:28px;height:28px;color:var(--accent);"></i>
+            </div>
+
+            <div class="status-counter-card inside-card" id="cardFilterInside" onclick="setPresenceFilter('INSIDE')">
+                <div>
+                    <div class="counter-num" id="liveInsideCount" style="color:var(--success);">0</div>
+                    <div class="counter-title">🟢 المتواجدون بالداخل حالياً</div>
+                    <div class="counter-hint" style="color:#059669;">اضغط لفرزهم قبل تسليم الوردية</div>
+                </div>
+                <i data-lucide="user-check" style="width:28px;height:28px;color:var(--success);"></i>
+            </div>
+
+            <div class="status-counter-card" id="cardFilterOut" onclick="setPresenceFilter('OUT')">
+                <div>
+                    <div class="counter-num" id="liveOutCount" style="color:var(--danger);">0</div>
+                    <div class="counter-title">🔴 تم تسجيل خروجهم</div>
+                    <div class="counter-hint" style="color:#64748b;">اضغط لعرض المغادرين فقط</div>
+                </div>
+                <i data-lucide="log-out" style="width:28px;height:28px;color:var(--danger);"></i>
+            </div>
+        </div>
+
         <!-- شريط البحث الفوري الذكي -->
         <div class="instant-search-box no-print">
             <div class="search-input-wrap">
                 <i data-lucide="search"></i>
                 <input type="text" id="instantSearchInput" class="search-input-field" 
                        placeholder="🔍 بحث فوري: اكتب الاسم، رقم البطاقة، رقم الهاتف، أو اسم الشركة..." 
-                       oninput="applyInstantSearch()">
+                       oninput="applyTableFilters()">
                 <button type="button" id="clearSearchBtn" class="clear-search-btn" title="مسح البحث" onclick="clearInstantSearch()">✕</button>
             </div>
             <div class="search-counter" id="searchResultCounter">عدد السجلات المعروضة: 0</div>
@@ -615,7 +679,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-    import { getFirestore, collection, query, where, onSnapshot, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { initializeFirestore, collection, query, where, onSnapshot, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     lucide.createIcons();
 
@@ -630,7 +694,7 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
     const SUPER_ADMIN_EMAILS = ["admin@branchaccess.com", "branchaccess@branchaccess.com", "admin@degla-visits.com"];
 
@@ -639,6 +703,7 @@
     let assignedUserBranch = null;
     let activeBranchFilter = "ALL";
     let activeShiftFilter = "ALL";
+    let activePresenceFilter = "ALL"; // ALL | INSIDE | OUT
     let unsubscribe = null;
     let selectedVisit = null;
     let currentReportData = [];
@@ -661,8 +726,17 @@
     document.getElementById('repToDate').value = todayStr;
     document.getElementById('customBaseUrlInput').value = window.location.href.substring(0, window.location.href.lastIndexOf('/')) + '/index.html';
 
-    // دالة البحث الفوري في الجدول (الاسم - رقم البطاقة - رقم الهاتف - الشركة)
-    window.applyInstantSearch = () => {
+    // فلترة سريعة لحالة التواجد (الكل / متواجد بالداخل فقط / مغادر)
+    window.setPresenceFilter = (mode) => {
+        activePresenceFilter = mode;
+        document.getElementById('cardFilterAll').classList.toggle('active-filter', mode === 'ALL');
+        document.getElementById('cardFilterInside').classList.toggle('active-filter', mode === 'INSIDE');
+        document.getElementById('cardFilterOut').classList.toggle('active-filter', mode === 'OUT');
+        applyTableFilters();
+    };
+
+    // دمج البحث الفوري (الاسم، رقم البطاقة، رقم الهاتف، الشركة) مع فلتر حالة التواجد
+    window.applyTableFilters = () => {
         const input = document.getElementById('instantSearchInput');
         const clearBtn = document.getElementById('clearSearchBtn');
         const term = input.value.trim().toLowerCase();
@@ -674,7 +748,12 @@
 
         rows.forEach(row => {
             const searchableText = row.getAttribute('data-search') || "";
-            if (!term || searchableText.includes(term)) {
+            const rowPresence = row.getAttribute('data-presence') || "INSIDE";
+
+            const matchesSearch = !term || searchableText.includes(term);
+            const matchesPresence = (activePresenceFilter === "ALL") || (rowPresence === activePresenceFilter);
+
+            if (matchesSearch && matchesPresence) {
                 row.style.display = "";
                 visibleCount++;
             } else {
@@ -688,7 +767,7 @@
     window.clearInstantSearch = () => {
         const input = document.getElementById('instantSearchInput');
         input.value = "";
-        applyInstantSearch();
+        applyTableFilters();
         input.focus();
     };
 
@@ -1020,10 +1099,18 @@
             const tbody = document.getElementById('visitsTableBody');
             tbody.innerHTML = "";
 
+            let totalCount = 0;
+            let insideCount = 0;
+            let outCount = 0;
+
             for (const docSnap of snapshot.docs) {
                 const data = docSnap.data();
                 const visitShift = data.shift || "صباحي";
                 if (activeShiftFilter !== "ALL" && visitShift !== activeShiftFilter) continue;
+
+                totalCount++;
+                const isInside = data.checkOut === "لم يخرج بعد";
+                if (isInside) insideCount++; else outCount++;
 
                 const visitId = docSnap.id;
                 const profDoc = await getDoc(doc(db, "visitor_profiles", data.idNumber));
@@ -1045,11 +1132,10 @@
                 const tr = document.createElement('tr');
                 if (statusObj.blockEntry) tr.className = "blocked-row";
 
-                // تخزين بيانات البحث الفوري (الاسم + رقم البطاقة + رقم الهاتف + الشركة) في سمة الصف
                 const searchIndex = `${data.name || ""} ${data.idNumber || ""} ${data.phone || ""} ${data.company || ""}`.toLowerCase();
                 tr.setAttribute('data-search', searchIndex);
+                tr.setAttribute('data-presence', isInside ? "INSIDE" : "OUT");
 
-                const isInside = data.checkOut === "لم يخرج بعد";
                 const checkInCell = data.checkIn
                     ? `<strong style="color:var(--success);">${data.checkIn}</strong>`
                     : `<span style="color:var(--warning);font-weight:700;">بانتظار الدخول</span>`;
@@ -1097,8 +1183,11 @@
                 tbody.appendChild(tr);
             }
 
-            // تطبيق فلتر البحث الفوري تلقائياً عند تحديث البيانات الحية
-            applyInstantSearch();
+            // تحديث العدادات الحية وتطبيق الفلاتر النشطة
+            document.getElementById('liveTotalCount').textContent = totalCount;
+            document.getElementById('liveInsideCount').textContent = insideCount;
+            document.getElementById('liveOutCount').textContent = outCount;
+            applyTableFilters();
         });
     };
 
