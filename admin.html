@@ -58,7 +58,7 @@
             cursor: pointer;
         }
 
-        .dashboard-container { max-width: 1380px; margin: 0 auto; display: none; }
+        .dashboard-container { max-width: 1420px; margin: 0 auto; display: none; }
         
         .topbar {
             background: var(--surface);
@@ -171,8 +171,53 @@
         .email-tag { display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-family: monospace; direction: ltr; }
         .comment-box { display: block; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 4px 8px; border-radius: 8px; font-size: 11px; margin-top: 4px; text-align: right; }
 
+        /* أزرار التحكم الاحترافية للدخول والخروج */
+        .control-group {
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn-in-ctrl {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
+            transition: transform 0.15s, opacity 0.2s;
+        }
+        .btn-out-ctrl {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.28);
+            transition: transform 0.15s, opacity 0.2s;
+        }
+        .btn-in-ctrl:hover, .btn-out-ctrl:hover { transform: translateY(-1px); opacity: 0.92; }
+        .btn-in-ctrl.dimmed, .btn-out-ctrl.dimmed {
+            opacity: 0.48;
+            box-shadow: none;
+        }
+        .btn-in-ctrl.dimmed:hover, .btn-out-ctrl.dimmed:hover { opacity: 1; }
+
         .btn-action {
-            padding: 7px 13px;
+            padding: 7px 12px;
             border: none;
             border-radius: 8px;
             font-size: 12px;
@@ -275,7 +320,7 @@
             </div>
             <div style="text-align:center;">
                 <h2>دفتر الزيارات الرسمي</h2>
-                <span style="font-size:12px; color:var(--text-muted);">للعارضين - موردين - حضور موظفين</span>
+                <span style="font-size:12px; color:var(--text-muted);">تحكم فوري مزدوج (تلقائي عبر QR + يدوي من الإدارة)</span>
             </div>
             <div style="display:flex; gap:8px; align-items:center;" class="no-print">
                 <input type="date" id="filterDate" class="modern-input" style="margin:0; width:auto;" onchange="listenToVisits()">
@@ -297,7 +342,7 @@
                         <th>الشركة</th>
                         <th>فرد الأمن المناوب</th>
                         <th>إيميل الموظف المتابع</th>
-                        <th class="no-print">تحكم</th>
+                        <th class="no-print">تحكم يدوي (دخول / خروج)</th>
                     </tr>
                 </thead>
                 <tbody id="visitsTableBody"></tbody>
@@ -392,7 +437,6 @@
     <div id="settingsTab" class="panel-card">
         <h2 style="margin-top:0; font-weight:800;">⚙️ لوحة التحكم الكاملة: إدارة الفروع، الموظفين، ومولّد الـ QR</h2>
         <div class="grid-2">
-            <!-- إدارة الفروع يدوياً وجماعياً -->
             <div class="sub-box">
                 <h3 style="margin-top:0;">🏢 إدارة الفروع (إضافة، تعديل، حذف)</h3>
                 <div style="display:flex; gap:6px; margin-bottom:10px;">
@@ -407,10 +451,8 @@
                 <div class="list-scroll" id="branchesList"></div>
             </div>
 
-            <!-- مولّد الـ QR المخصص مع تحكم يدوي كامل بالاسم والرابط -->
             <div class="sub-box">
                 <h3 style="margin-top:0;">📱 إصدار وتخصيص كود QR للفرع</h3>
-                
                 <label class="field-lbl">1. اختر فرعاً من القائمة (أو اكتب اسمه يدوياً بالأسفل):</label>
                 <select id="qrBranchSelect" class="modern-input" onchange="syncBranchToManualQR()"></select>
 
@@ -433,7 +475,6 @@
                 </div>
             </div>
 
-            <!-- ربط إيميلات الموظفين وأسمائهم التلقائية بالفروع -->
             <div class="sub-box">
                 <h3 style="margin-top:0;">🔐 ربط الموظف (الإيميل + الاسم التلقائي + الفرع)</h3>
                 <label class="field-lbl">إيميل الموظف:</label>
@@ -449,7 +490,6 @@
                 <div class="list-scroll" id="userMappingsList" style="margin-top:12px;"></div>
             </div>
 
-            <!-- تصنيفات الزوار وأغراض الزيارة -->
             <div class="sub-box">
                 <h3 style="margin-top:0;">🏷️ تصنيفات الزوار وأغراض الزيارة</h3>
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
@@ -514,7 +554,6 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // إيميل المدير العام (يدعم admin@branchaccess.com وأي إيميل تضيفه هنا)
     const SUPER_ADMIN_EMAILS = ["admin@branchaccess.com", "branchaccess@branchaccess.com", "admin@degla-visits.com"];
 
     let currentUserEmail = "";
@@ -584,7 +623,6 @@
             activeBranchFilter = assignedUserBranch;
             currentOfficerName = uData.officerName || currentUserEmail.split('@')[0];
 
-            // تعبئة اسم فرد الأمن تلقائياً وقفله لضمان دقة السجل
             manualSecInput.value = currentOfficerName;
             manualSecInput.readOnly = true;
 
@@ -803,7 +841,6 @@
         }).join('');
     }
 
-    // دوال التحكم اليدوي الكامل بالـ QR والرابط واسم الفرع
     window.quickSelectBranchQR = (branchName) => {
         const sel = document.getElementById('qrBranchSelect');
         if ([...sel.options].some(o => o.value === branchName)) sel.value = branchName;
@@ -899,11 +936,34 @@
                 const tr = document.createElement('tr');
                 if (statusObj.blockEntry) tr.className = "blocked-row";
 
-                const checkOutCell = data.checkOut === "لم يخرج بعد" 
-                    ? `<span style="color:var(--success);font-weight:700;">بالداخل</span> <button class="btn-action no-print" style="background:var(--warning);padding:3px 8px;font-size:11px;" onclick='quickCheckOut("${visitId}")'>خروج</button>`
-                    : `${data.checkOut}${data.checkOutByEmail ? `<br><span style="font-size:10px;color:#64748b;">(${data.checkOutByEmail})</span>` : ''}`;
+                const isInside = data.checkOut === "لم يخرج بعد";
+                const checkInCell = data.checkIn
+                    ? `<strong style="color:var(--success);">${data.checkIn}</strong>`
+                    : `<span style="color:var(--warning);font-weight:700;">بانتظار الدخول</span>`;
+
+                const checkOutCell = isInside
+                    ? `<span style="color:var(--success);font-weight:800;">🟢 متواجد بالداخل</span>`
+                    : `<strong style="color:var(--danger);">${data.checkOut}</strong>${data.checkOutByEmail ? `<br><span style="font-size:10px;color:#64748b;">(${data.checkOutByEmail})</span>` : ''}`;
 
                 const followerEmail = data.actionByEmail || "تسجيل ذاتي (QR)";
+
+                // أزرار التحكم اليدوي المزدوجة: دخول باللون الأخضر وخروج باللون الأحمر بجانب كل شخص
+                const manualDualButtons = `
+                    <div class="control-group">
+                        <button class="btn-in-ctrl ${isInside && data.checkIn ? 'dimmed' : ''}" 
+                                title="تأكيد / تحديث وقت الدخول يدوياً" 
+                                onclick='manualCheckInRow("${visitId}", "${data.name}")'>
+                            🟢 دخول
+                        </button>
+                        <button class="btn-out-ctrl ${!isInside ? 'dimmed' : ''}" 
+                                title="تسجيل الخروج يدوياً الآن" 
+                                onclick='quickCheckOut("${visitId}", "${data.name}")'>
+                            🔴 خروج
+                        </button>
+                        ${data.idImage ? `<button class="btn-action" style="background:var(--accent);padding:6px 9px;" title="عرض البطاقة" onclick='viewImage("${data.idImage}")'>🪪</button>` : ''}
+                        <button class="btn-action" style="background:var(--primary);padding:6px 9px;" title="تصنيف وملاحظات" onclick='openControlModal("${visitId}", "${data.idNumber}", "${data.name}")'>🏷️</button>
+                    </div>
+                `;
 
                 tr.innerHTML = `
                     <td>
@@ -913,25 +973,35 @@
                     </td>
                     <td dir="ltr">${data.phone || "-"}</td>
                     <td><span class="shift-pill">${visitShift}</span></td>
-                    <td>${data.checkIn}</td>
+                    <td>${checkInCell}</td>
                     <td>${checkOutCell}</td>
                     <td>${data.purpose}</td>
                     <td>${data.idNumber}</td>
                     <td>${data.company}</td>
                     <td><strong>${data.securityOfficer}</strong></td>
                     <td><span class="email-tag">${followerEmail}</span></td>
-                    <td class="no-print">
-                        ${data.idImage ? `<button class="btn-action" style="background:var(--accent);" onclick='viewImage("${data.idImage}")'>🪪</button>` : ''}
-                        <button class="btn-action" style="background:var(--primary);" onclick='openControlModal("${visitId}", "${data.idNumber}", "${data.name}")'>🏷️ تصنيف</button>
-                    </td>
+                    <td class="no-print">${manualDualButtons}</td>
                 `;
                 tbody.appendChild(tr);
             }
         });
     };
 
-    window.quickCheckOut = async (visitId) => {
-        if (!confirm("تأكيد تسجيل خروج الزائر الآن؟")) return;
+    // دالة تأكيد/تحديث الدخول اليدوي باللون الأخضر من الجدول مباشرة
+    window.manualCheckInRow = async (visitId, visitorName) => {
+        if (!confirm(`تأكيد تسجيل / تفعيل دخول (${visitorName}) يدوياً الآن؟`)) return;
+        const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        await updateDoc(doc(db, "visits", visitId), {
+            checkIn: timeStr,
+            checkOut: "لم يخرج بعد",
+            actionByEmail: currentUserEmail,
+            securityOfficer: currentOfficerName || "إدارة النظام"
+        });
+    };
+
+    // دالة تسجيل الخروج اليدوي باللون الأحمر من الجدول مباشرة
+    window.quickCheckOut = async (visitId, visitorName) => {
+        if (!confirm(`تأكيد تسجيل خروج (${visitorName}) يدوياً الآن؟`)) return;
         const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
         await updateDoc(doc(db, "visits", visitId), { 
             checkOut: timeStr,
