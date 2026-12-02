@@ -133,6 +133,76 @@
         .branch-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
         .shift-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25); }
 
+        /* شريط البحث الفوري الاحترافي */
+        .instant-search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #eff6ff;
+            border: 1.5px solid #bfdbfe;
+            padding: 10px 16px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 260px;
+            display: flex;
+            align-items: center;
+        }
+        .search-input-wrap i {
+            position: absolute;
+            right: 14px;
+            color: var(--accent);
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+        }
+        .search-input-field {
+            width: 100%;
+            padding: 10px 42px 10px 38px;
+            border: 1.5px solid #93c5fd;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            background: #fff;
+            transition: 0.2s;
+        }
+        .search-input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .clear-search-btn {
+            position: absolute;
+            left: 10px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #475569;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .clear-search-btn:hover { background: var(--danger); color: #fff; }
+        .search-counter {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary);
+            background: #fff;
+            padding: 7px 14px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+        }
+
         .sheet-banner {
             display: flex;
             justify-content: space-between;
@@ -141,7 +211,7 @@
             padding: 16px 20px;
             border-radius: 14px;
             border: 1px solid var(--border);
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
             gap: 10px;
         }
@@ -171,7 +241,6 @@
         .email-tag { display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-family: monospace; direction: ltr; }
         .comment-box { display: block; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 4px 8px; border-radius: 8px; font-size: 11px; margin-top: 4px; text-align: right; }
 
-        /* أزرار التحكم الاحترافية للدخول والخروج */
         .control-group {
             display: inline-flex;
             gap: 6px;
@@ -210,10 +279,7 @@
             transition: transform 0.15s, opacity 0.2s;
         }
         .btn-in-ctrl:hover, .btn-out-ctrl:hover { transform: translateY(-1px); opacity: 0.92; }
-        .btn-in-ctrl.dimmed, .btn-out-ctrl.dimmed {
-            opacity: 0.48;
-            box-shadow: none;
-        }
+        .btn-in-ctrl.dimmed, .btn-out-ctrl.dimmed { opacity: 0.48; box-shadow: none; }
         .btn-in-ctrl.dimmed:hover, .btn-out-ctrl.dimmed:hover { opacity: 1; }
 
         .btn-action {
@@ -262,7 +328,7 @@
         .modal-card { background: #fff; padding: 24px; border-radius: 20px; width: 92%; max-width: 460px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
 
         @media print {
-            .topbar, .filter-bar, .no-print { display: none !important; }
+            .topbar, .filter-bar, .instant-search-box, .no-print { display: none !important; }
             .panel-card { box-shadow: none; border: none; padding: 0; }
             table, th, td { border: 1px solid #000 !important; }
         }
@@ -326,6 +392,18 @@
                 <input type="date" id="filterDate" class="modern-input" style="margin:0; width:auto;" onchange="listenToVisits()">
                 <button class="btn-action" style="background:var(--primary); padding:10px 16px;" onclick="window.print()">🖨️ طباعة</button>
             </div>
+        </div>
+
+        <!-- شريط البحث الفوري الذكي -->
+        <div class="instant-search-box no-print">
+            <div class="search-input-wrap">
+                <i data-lucide="search"></i>
+                <input type="text" id="instantSearchInput" class="search-input-field" 
+                       placeholder="🔍 بحث فوري: اكتب الاسم، رقم البطاقة، رقم الهاتف، أو اسم الشركة..." 
+                       oninput="applyInstantSearch()">
+                <button type="button" id="clearSearchBtn" class="clear-search-btn" title="مسح البحث" onclick="clearInstantSearch()">✕</button>
+            </div>
+            <div class="search-counter" id="searchResultCounter">عدد السجلات المعروضة: 0</div>
         </div>
 
         <div style="overflow-x:auto;">
@@ -542,13 +620,13 @@
     lucide.createIcons();
 
     const firebaseConfig = {
-        apiKey: "YOUR_API_KEY",
-        authDomain: "YOUR_PROJECT.firebaseapp.com",
-        projectId: "YOUR_PROJECT_ID",
-        storageBucket: "YOUR_PROJECT.appspot.com",
-        messagingSenderId: "YOUR_SENDER_ID",
-        appId: "YOUR_APP_ID"
-    };
+  apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
+  authDomain: "branch-access-system.firebaseapp.com",
+  projectId: "branch-access-system",
+  storageBucket: "branch-access-system.firebasestorage.app",
+  messagingSenderId: "884088369182",
+  appId: "1:884088369182:web:683631d427d99a526f3e0f"
+};
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -582,6 +660,37 @@
     document.getElementById('repFromDate').value = todayStr;
     document.getElementById('repToDate').value = todayStr;
     document.getElementById('customBaseUrlInput').value = window.location.href.substring(0, window.location.href.lastIndexOf('/')) + '/index.html';
+
+    // دالة البحث الفوري في الجدول (الاسم - رقم البطاقة - رقم الهاتف - الشركة)
+    window.applyInstantSearch = () => {
+        const input = document.getElementById('instantSearchInput');
+        const clearBtn = document.getElementById('clearSearchBtn');
+        const term = input.value.trim().toLowerCase();
+
+        clearBtn.style.display = term.length > 0 ? "flex" : "none";
+
+        const rows = document.querySelectorAll('#visitsTableBody tr');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const searchableText = row.getAttribute('data-search') || "";
+            if (!term || searchableText.includes(term)) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        document.getElementById('searchResultCounter').textContent = `عدد السجلات المعروضة: ${visibleCount}`;
+    };
+
+    window.clearInstantSearch = () => {
+        const input = document.getElementById('instantSearchInput');
+        input.value = "";
+        applyInstantSearch();
+        input.focus();
+    };
 
     onAuthStateChanged(auth, async (user) => {
         if (user) {
@@ -936,6 +1045,10 @@
                 const tr = document.createElement('tr');
                 if (statusObj.blockEntry) tr.className = "blocked-row";
 
+                // تخزين بيانات البحث الفوري (الاسم + رقم البطاقة + رقم الهاتف + الشركة) في سمة الصف
+                const searchIndex = `${data.name || ""} ${data.idNumber || ""} ${data.phone || ""} ${data.company || ""}`.toLowerCase();
+                tr.setAttribute('data-search', searchIndex);
+
                 const isInside = data.checkOut === "لم يخرج بعد";
                 const checkInCell = data.checkIn
                     ? `<strong style="color:var(--success);">${data.checkIn}</strong>`
@@ -947,7 +1060,6 @@
 
                 const followerEmail = data.actionByEmail || "تسجيل ذاتي (QR)";
 
-                // أزرار التحكم اليدوي المزدوجة: دخول باللون الأخضر وخروج باللون الأحمر بجانب كل شخص
                 const manualDualButtons = `
                     <div class="control-group">
                         <button class="btn-in-ctrl ${isInside && data.checkIn ? 'dimmed' : ''}" 
@@ -984,10 +1096,12 @@
                 `;
                 tbody.appendChild(tr);
             }
+
+            // تطبيق فلتر البحث الفوري تلقائياً عند تحديث البيانات الحية
+            applyInstantSearch();
         });
     };
 
-    // دالة تأكيد/تحديث الدخول اليدوي باللون الأخضر من الجدول مباشرة
     window.manualCheckInRow = async (visitId, visitorName) => {
         if (!confirm(`تأكيد تسجيل / تفعيل دخول (${visitorName}) يدوياً الآن؟`)) return;
         const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
@@ -999,7 +1113,6 @@
         });
     };
 
-    // دالة تسجيل الخروج اليدوي باللون الأحمر من الجدول مباشرة
     window.quickCheckOut = async (visitId, visitorName) => {
         if (!confirm(`تأكيد تسجيل خروج (${visitorName}) يدوياً الآن؟`)) return;
         const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
