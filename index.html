@@ -10,11 +10,9 @@
         :root {
             --primary: #0f172a;
             --accent: #2563eb;
-            --accent-hover: #1d4ed8;
             --success: #10b981;
             --danger: #ef4444;
             --surface: #ffffff;
-            --bg: #f1f5f9;
             --border: #e2e8f0;
             --text-main: #1e293b;
             --text-muted: #64748b;
@@ -37,7 +35,7 @@
             max-width: 540px;
             background: var(--surface);
             border-radius: 24px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08);
             overflow: hidden;
             border: 1px solid rgba(255,255,255,0.8);
         }
@@ -47,19 +45,16 @@
             color: #fff;
             padding: 28px 24px 36px;
             text-align: center;
-            position: relative;
         }
         .brand-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
             background: rgba(255,255,255,0.12);
-            backdrop-filter: blur(8px);
             padding: 5px 14px;
             border-radius: 99px;
             font-size: 12px;
             font-weight: 700;
-            letter-spacing: 0.5px;
             margin-bottom: 10px;
             border: 1px solid rgba(255,255,255,0.2);
         }
@@ -91,18 +86,9 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: all 0.25s ease;
         }
-        .seg-btn.active-in {
-            background: var(--surface);
-            color: var(--success);
-            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.18);
-        }
-        .seg-btn.active-out {
-            background: var(--surface);
-            color: var(--danger);
-            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.18);
-        }
+        .seg-btn.active-in { background: var(--surface); color: var(--success); box-shadow: 0 2px 8px rgba(16, 185, 129, 0.18); }
+        .seg-btn.active-out { background: var(--surface); color: var(--danger); box-shadow: 0 2px 8px rgba(239, 68, 68, 0.18); }
 
         .form-body { padding: 5px 24px 28px; }
         .section-label {
@@ -112,28 +98,17 @@
             margin-bottom: 8px;
             display: flex;
             align-items: center;
-            gap: 6px;
+            justify-content: space-between;
         }
 
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 18px;
-        }
-        .cards-grid-3 {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 18px;
-        }
+        .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+        .cards-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
         .option-card {
             border: 2px solid var(--border);
             border-radius: 14px;
             padding: 12px 8px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.2s ease;
             background: #fff;
             display: flex;
             flex-direction: column;
@@ -141,35 +116,14 @@
             gap: 6px;
             font-size: 13px;
             font-weight: 700;
-            color: var(--text-main);
         }
-        .option-card:hover { border-color: #93c5fd; background: #f8fafc; }
-        .option-card.selected {
-            border-color: var(--accent);
-            background: #eff6ff;
-            color: var(--accent);
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
-        }
+        .option-card.selected { border-color: var(--accent); background: #eff6ff; color: var(--accent); }
         .option-card i { width: 20px; height: 20px; }
 
         .input-group { margin-bottom: 16px; position: relative; }
         .input-wrapper { position: relative; display: flex; align-items: center; }
-        .input-wrapper i.right-icon {
-            position: absolute;
-            right: 14px;
-            color: var(--text-muted);
-            width: 18px;
-            height: 18px;
-            pointer-events: none;
-        }
-        .input-wrapper i.left-chevron {
-            position: absolute;
-            left: 14px;
-            color: var(--text-muted);
-            width: 18px;
-            height: 18px;
-            pointer-events: none;
-        }
+        .input-wrapper i.right-icon { position: absolute; right: 14px; color: var(--text-muted); width: 18px; height: 18px; pointer-events: none; }
+        .input-wrapper i.left-chevron { position: absolute; left: 14px; color: var(--text-muted); width: 18px; height: 18px; pointer-events: none; }
         .modern-input, .modern-select {
             width: 100%;
             padding: 13px 42px 13px 14px;
@@ -179,20 +133,20 @@
             font-weight: 600;
             color: var(--text-main);
             background: #f8fafc;
-            transition: all 0.2s;
         }
-        .modern-select {
-            appearance: none;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            padding-left: 38px;
+        .modern-select { appearance: none; padding-left: 38px; cursor: pointer; }
+        .modern-input:focus, .modern-select:focus { outline: none; border-color: var(--accent); background: #fff; }
+        .modern-input[readonly] { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+
+        .change-sec-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 8px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #334155;
             cursor: pointer;
-        }
-        .modern-input:focus, .modern-select:focus {
-            outline: none;
-            border-color: var(--accent);
-            background: #fff;
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
         }
 
         .upload-zone {
@@ -202,19 +156,10 @@
             text-align: center;
             background: #f8fafc;
             cursor: pointer;
-            transition: 0.2s;
             margin-bottom: 18px;
         }
-        .upload-zone:hover { border-color: var(--accent); background: #eff6ff; }
         .upload-zone p { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); font-weight: 600; }
-        #previewImg {
-            max-width: 100%;
-            max-height: 160px;
-            border-radius: 10px;
-            margin-top: 10px;
-            display: none;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
+        #previewImg { max-width: 100%; max-height: 160px; border-radius: 10px; margin-top: 10px; display: none; }
 
         .submit-btn {
             width: 100%;
@@ -229,35 +174,15 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: transform 0.15s, box-shadow 0.2s;
         }
-        .submit-btn:active { transform: scale(0.98); }
-        .btn-in { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 8px 16px -4px rgba(16, 185, 129, 0.4); }
-        .btn-out { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); box-shadow: 0 8px 16px -4px rgba(239, 68, 68, 0.4); }
+        .btn-in { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .btn-out { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
         .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .alert-box {
-            margin-top: 18px;
-            padding: 16px;
-            border-radius: 14px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: 700;
-            display: none;
-            line-height: 1.7;
-            animation: fadeIn 0.3s ease;
-        }
+        .alert-box { margin-top: 18px; padding: 16px; border-radius: 14px; text-align: center; font-size: 14px; font-weight: 700; display: none; line-height: 1.7; }
         .alert-success { background: #ecfdf5; color: #065f46; border: 1.5px solid #a7f3d0; }
         .alert-danger { background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca; }
-        .status-pill {
-            display: inline-block;
-            padding: 3px 12px;
-            border-radius: 99px;
-            color: #fff;
-            font-size: 12px;
-            margin: 4px 0;
-        }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .status-pill { display: inline-block; padding: 3px 12px; border-radius: 99px; color: #fff; font-size: 12px; margin: 4px 0; }
     </style>
 </head>
 <body>
@@ -283,45 +208,37 @@
 
     <div class="form-body">
         <form id="checkInForm">
-            <!-- اختيار الفرع -->
             <div class="input-group" id="branchSection">
-                <div class="section-label"><i data-lucide="building-2" style="width:16px;height:16px;color:var(--accent);"></i> اختر الفرع *</div>
+                <div class="section-label"><span>اختر الفرع *</span></div>
                 <div class="input-wrapper">
                     <i data-lucide="building-2" class="right-icon"></i>
                     <select id="branchSelect" class="modern-select" required>
                         <option value="Degla">Degla</option>
-                        <option value="Maadi">Maadi</option>
-                        <option value="Nasr City">Nasr City</option>
                     </select>
                     <i data-lucide="chevron-down" class="left-chevron"></i>
                 </div>
             </div>
 
-            <!-- اختيار الوردية (الشيفت) -->
-            <div class="section-label"><i data-lucide="clock" style="width:16px;height:16px;color:var(--accent);"></i> الوردية (الشيفت)</div>
+            <div class="section-label"><span>الوردية (الشيفت)</span></div>
             <div class="cards-grid-3" id="shiftCardsGrid">
                 <div class="option-card" data-val="صباحي" onclick="selectCard(this, 'صباحي', 'shiftCardsGrid', 'selectedShiftInput')">
-                    <i data-lucide="sunrise"></i>
-                    <span>صباحي</span>
+                    <i data-lucide="sunrise"></i><span>صباحي</span>
                 </div>
                 <div class="option-card" data-val="بيتوين" onclick="selectCard(this, 'بيتوين', 'shiftCardsGrid', 'selectedShiftInput')">
-                    <i data-lucide="sun"></i>
-                    <span>بيتوين</span>
+                    <i data-lucide="sun"></i><span>بيتوين</span>
                 </div>
                 <div class="option-card" data-val="مسائي" onclick="selectCard(this, 'مسائي', 'shiftCardsGrid', 'selectedShiftInput')">
-                    <i data-lucide="moon"></i>
-                    <span>مسائي</span>
+                    <i data-lucide="moon"></i><span>مسائي</span>
                 </div>
             </div>
             <input type="hidden" id="selectedShiftInput" value="صباحي">
 
-            <!-- الغرض من الزيارة -->
-            <div class="section-label"><i data-lucide="briefcase" style="width:16px;height:16px;color:var(--accent);"></i> الغرض من الزيارة</div>
+            <div class="section-label"><span>الغرض من الزيارة</span></div>
             <div class="cards-grid" id="purposeCardsGrid"></div>
             <input type="hidden" id="selectedPurposeInput" value="تنسيق عارضين">
 
             <div class="input-group">
-                <div class="section-label">الاسم بالكامل *</div>
+                <div class="section-label"><span>الاسم بالكامل *</span></div>
                 <div class="input-wrapper">
                     <i data-lucide="user" class="right-icon"></i>
                     <input type="text" id="visitorName" class="modern-input" required placeholder="أدخل الاسم الثلاثي">
@@ -329,7 +246,7 @@
             </div>
 
             <div class="input-group">
-                <div class="section-label">رقم الهاتف المحمول *</div>
+                <div class="section-label"><span>رقم الهاتف المحمول *</span></div>
                 <div class="input-wrapper">
                     <i data-lucide="phone" class="right-icon"></i>
                     <input type="tel" id="phoneNumber" class="modern-input" required placeholder="01xxxxxxxxx" dir="ltr" style="text-align: right;">
@@ -337,7 +254,7 @@
             </div>
 
             <div class="input-group">
-                <div class="section-label">رقم البطاقة / الكارنيه *</div>
+                <div class="section-label"><span>رقم البطاقة / الكارنيه *</span></div>
                 <div class="input-wrapper">
                     <i data-lucide="credit-card" class="right-icon"></i>
                     <input type="text" id="idNumber" class="modern-input" required placeholder="الرقم القومي أو رقم الكارنيه">
@@ -345,14 +262,14 @@
             </div>
 
             <div class="input-group">
-                <div class="section-label">اسم الشركة *</div>
+                <div class="section-label"><span>اسم الشركة *</span></div>
                 <div class="input-wrapper">
                     <i data-lucide="building" class="right-icon"></i>
                     <input type="text" id="companyName" class="modern-input" required placeholder="اسم الشركة أو الجهة التابع لها">
                 </div>
             </div>
 
-            <div class="section-label">صورة البطاقة / الكارنيه (اختياري)</div>
+            <div class="section-label"><span>صورة البطاقة / الكارنيه (اختياري)</span></div>
             <div class="upload-zone" onclick="document.getElementById('idImage').click()">
                 <i data-lucide="camera" style="width:28px;height:28px;color:var(--accent);"></i>
                 <p id="uploadText">اضغط هنا لالتقاط صورة البطاقة أو رفعها</p>
@@ -361,10 +278,13 @@
             </div>
 
             <div class="input-group">
-                <div class="section-label">اسم فرد الأمن المناوب *</div>
+                <div class="section-label">
+                    <span>اسم فرد الأمن المناوب *</span>
+                    <button type="button" class="change-sec-btn" onclick="unlockSecurityOfficer()">تغيير فرد الأمن (وردية جديدة)</button>
+                </div>
                 <div class="input-wrapper">
                     <i data-lucide="shield-check" class="right-icon"></i>
-                    <input type="text" id="securityName" class="modern-input" required placeholder="يُكتب بمعرفة فرد الأمن">
+                    <input type="text" id="securityName" class="modern-input" required placeholder="اكتب اسمك مرة واحدة وسيُحفظ طوال الوردية">
                 </div>
             </div>
 
@@ -375,7 +295,7 @@
 
         <form id="checkOutForm" style="display: none;">
             <div class="input-group">
-                <div class="section-label">رقم البطاقة / الكارنيه لتسجيل الخروج *</div>
+                <div class="section-label"><span>رقم البطاقة / الكارنيه لتسجيل الخروج *</span></div>
                 <div class="input-wrapper">
                     <i data-lucide="credit-card" class="right-icon"></i>
                     <input type="text" id="outIdNumber" class="modern-input" required placeholder="أدخل نفس الرقم المسجل عند الدخول">
@@ -398,6 +318,31 @@
     const branchSelect = document.getElementById('branchSelect');
     const branchDisplay = document.getElementById('branchDisplay');
 
+    // حفظ واستدعاء اسم فرد الأمن تلقائياً طوال الوردية
+    const secInput = document.getElementById('securityName');
+    function initSecurityOfficer() {
+        const savedSec = localStorage.getItem('activeSecurityOfficer');
+        if (savedSec) {
+            secInput.value = savedSec;
+            secInput.readOnly = true;
+        }
+    }
+    initSecurityOfficer();
+
+    secInput.addEventListener('blur', () => {
+        if (secInput.value.trim()) {
+            localStorage.setItem('activeSecurityOfficer', secInput.value.trim());
+            secInput.readOnly = true;
+        }
+    });
+
+    window.unlockSecurityOfficer = function() {
+        localStorage.removeItem('activeSecurityOfficer');
+        secInput.readOnly = false;
+        secInput.value = "";
+        secInput.focus();
+    };
+
     let defaultPurposes = ["تنسيق عارضين", "توريد بضاعة", "حضور موظفين", "صيانة / أخرى"];
 
     function renderOptionCards(items, containerId, hiddenInputId, iconName) {
@@ -419,13 +364,11 @@
         document.getElementById(hiddenInputId).value = value;
     };
 
-    // تحديد الوردية التلقائية حسب الساعة الحالية
     function autoSelectShift() {
         const hour = new Date().getHours();
         let defaultShift = "صباحي";
         if (hour >= 12 && hour < 17) defaultShift = "بيتوين";
         else if (hour >= 17 || hour < 6) defaultShift = "مسائي";
-
         const targetCard = document.querySelector(`#shiftCardsGrid .option-card[data-val="${defaultShift}"]`);
         if (targetCard) selectCard(targetCard, defaultShift, 'shiftCardsGrid', 'selectedShiftInput');
     }
@@ -486,6 +429,7 @@
         document.getElementById('uploadText').textContent = "اضغط هنا لالتقاط صورة البطاقة أو رفعها";
     };
     window.renderOptionCardsGlobal = renderOptionCards;
+    window.restoreSecurityOfficer = initSecurityOfficer;
 </script>
 
 <script type="module">
@@ -550,6 +494,9 @@
         const branch = document.getElementById('branchSelect').value;
         const shift = document.getElementById('selectedShiftInput').value;
         const purpose = document.getElementById('selectedPurposeInput').value;
+        const secOfficer = document.getElementById('securityName').value.trim();
+
+        localStorage.setItem('activeSecurityOfficer', secOfficer);
 
         try {
             const profileSnap = await getDoc(doc(db, "visitor_profiles", idNumber));
@@ -583,7 +530,7 @@
                 idNumber: idNumber,
                 purpose: purpose,
                 company: document.getElementById('companyName').value.trim(),
-                securityOfficer: document.getElementById('securityName').value.trim(),
+                securityOfficer: secOfficer,
                 actionByEmail: "تسجيل ذاتي (QR)",
                 idImage: window.compressedImageGetter(),
                 checkIn: timeStr,
@@ -596,6 +543,7 @@
             document.getElementById('checkInForm').reset();
             document.getElementById('previewImg').style.display = 'none';
             window.resetCompressedImage();
+            window.restoreSecurityOfficer();
         } catch (err) {
             showAlertHtml("حدث خطأ في الاتصال: " + err.message, "danger");
         }
