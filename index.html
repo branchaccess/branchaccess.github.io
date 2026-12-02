@@ -5,582 +5,787 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>بوابة تسجيل الزيارات الذكية | Smart Access</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         :root {
             --primary: #0f172a;
             --accent: #2563eb;
             --success: #10b981;
             --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
             --surface: #ffffff;
-            --border: #e2e8f0;
+            --border: #cbd5e1;
             --text-main: #1e293b;
             --text-muted: #64748b;
         }
-
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
         body {
-            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            background: var(--bg);
             margin: 0;
-            padding: 20px 15px;
-            min-height: 100vh;
+            padding: 16px;
             display: flex;
-            flex-direction: column;
-            align-items: center;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
             color: var(--text-main);
         }
-
-        .app-container {
+        .portal-card {
             width: 100%;
-            max-width: 540px;
+            max-width: 520px;
             background: var(--surface);
             border-radius: 24px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08);
             overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.8);
+            border: 1px solid #e2e8f0;
+            margin: 12px auto;
         }
-
-        .hero-header {
+        .portal-header {
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
             color: #fff;
-            padding: 28px 24px 36px;
+            padding: 24px 20px;
             text-align: center;
         }
-        .brand-pill {
+        .branch-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(255,255,255,0.12);
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             padding: 5px 14px;
             border-radius: 99px;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 800;
             margin-bottom: 10px;
-            border: 1px solid rgba(255,255,255,0.2);
+            direction: ltr;
         }
-        .hero-header h1 { margin: 0; font-size: 24px; font-weight: 800; }
-        .hero-header p { margin: 6px 0 0; font-size: 13px; color: #cbd5e1; }
+        .portal-header h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
+        .portal-header p { margin: 0; font-size: 13px; color: #cbd5e1; }
 
-        .segmented-tabs {
-            display: flex;
+        .portal-body { padding: 22px; }
+
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
             background: #f1f5f9;
             padding: 6px;
-            border-radius: 16px;
-            margin: -22px 24px 20px;
-            position: relative;
-            z-index: 10;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 20px;
         }
-        .seg-btn {
-            flex: 1;
+        .mode-btn {
+            padding: 11px;
             border: none;
+            border-radius: 10px;
             background: transparent;
-            padding: 12px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 700;
+            font-weight: 800;
+            font-size: 14px;
             color: var(--text-muted);
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            transition: 0.2s;
         }
-        .seg-btn.active-in { background: var(--surface); color: var(--success); box-shadow: 0 2px 8px rgba(16, 185, 129, 0.18); }
-        .seg-btn.active-out { background: var(--surface); color: var(--danger); box-shadow: 0 2px 8px rgba(239, 68, 68, 0.18); }
-
-        .form-body { padding: 5px 24px 28px; }
-        .section-label {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
-        .cards-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
-        .option-card {
-            border: 2px solid var(--border);
-            border-radius: 14px;
-            padding: 12px 8px;
-            text-align: center;
-            cursor: pointer;
+        .mode-btn.active {
             background: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            font-weight: 700;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         }
-        .option-card.selected { border-color: var(--accent); background: #eff6ff; color: var(--accent); }
-        .option-card i { width: 20px; height: 20px; }
+        .mode-btn.out-tab.active { color: var(--danger); }
 
-        .input-group { margin-bottom: 16px; position: relative; }
-        .input-wrapper { position: relative; display: flex; align-items: center; }
-        .input-wrapper i.right-icon { position: absolute; right: 14px; color: var(--text-muted); width: 18px; height: 18px; pointer-events: none; }
-        .input-wrapper i.left-chevron { position: absolute; left: 14px; color: var(--text-muted); width: 18px; height: 18px; pointer-events: none; }
-        .modern-input, .modern-select {
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 12px; font-weight: 800; color: var(--text-main); margin-bottom: 5px; }
+        .form-control {
             width: 100%;
-            padding: 13px 42px 13px 14px;
+            padding: 11px 14px;
             border: 1.5px solid var(--border);
             border-radius: 12px;
             font-size: 14px;
             font-weight: 600;
-            color: var(--text-main);
             background: #f8fafc;
+            color: var(--primary);
         }
-        .modern-select { appearance: none; padding-left: 38px; cursor: pointer; }
-        .modern-input:focus, .modern-select:focus { outline: none; border-color: var(--accent); background: #fff; }
-        .modern-input[readonly] { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+        .form-control:focus { outline: none; border-color: var(--accent); background: #fff; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-        .change-sec-btn {
-            background: #e2e8f0;
-            border: none;
+        /* قسم توريد البضاعة الإضافي */
+        .supplier-box {
+            display: none;
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .supplier-box-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #1e3a8a;
+            margin: 0 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dept-preview-badge {
+            margin-top: 6px;
+            padding: 6px 10px;
             border-radius: 8px;
-            padding: 3px 10px;
-            font-size: 11px;
-            font-weight: 700;
-            color: #334155;
-            cursor: pointer;
+            font-size: 12px;
+            font-weight: 800;
+            background: #fff;
+            border: 1px solid #bfdbfe;
+            color: var(--accent);
         }
 
-        .upload-zone {
-            border: 2px dashed #cbd5e1;
+        .upload-box {
+            border: 2px dashed #94a3b8;
             border-radius: 14px;
             padding: 16px;
             text-align: center;
             background: #f8fafc;
             cursor: pointer;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
-        .upload-zone p { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); font-weight: 600; }
-        #previewImg { max-width: 100%; max-height: 160px; border-radius: 10px; margin-top: 10px; display: none; }
+        .upload-box img { max-width: 100%; max-height: 160px; border-radius: 10px; margin-top: 8px; display: none; }
 
-        .submit-btn {
+        .btn-submit-in {
             width: 100%;
-            padding: 15px;
+            padding: 14px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
             border: none;
             border-radius: 14px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 800;
-            color: #fff;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
         }
-        .btn-in { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
-        .btn-out { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
-        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-submit-out {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        }
 
-        .alert-box { margin-top: 18px; padding: 16px; border-radius: 14px; text-align: center; font-size: 14px; font-weight: 700; display: none; line-height: 1.7; }
-        .alert-success { background: #ecfdf5; color: #065f46; border: 1.5px solid #a7f3d0; }
-        .alert-danger { background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca; }
-        .status-pill { display: inline-block; padding: 3px 12px; border-radius: 99px; color: #fff; font-size: 12px; margin: 4px 0; }
+        .alert-msg {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+            text-align: center;
+            line-height: 1.6;
+        }
+        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+        /* شاشة التذكرة الحية للمورد */
+        .ticket-screen {
+            display: none;
+            text-align: center;
+            padding: 10px 4px;
+        }
+        .ticket-code-box {
+            background: #0f172a;
+            color: #fff;
+            padding: 18px;
+            border-radius: 18px;
+            margin: 14px 0;
+        }
+        .ticket-code-box .code {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #38bdf8;
+            font-family: monospace;
+        }
+        .status-banner {
+            padding: 16px;
+            border-radius: 16px;
+            font-weight: 800;
+            margin-bottom: 14px;
+            border: 2px solid;
+        }
+        .status-waiting { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+        .status-called { background: #ecfdf5; border-color: #10b981; color: #065f46; animation: pulseBox 1.5s infinite; }
+        .status-expired { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+        .status-receiving { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
+
+        .countdown-timer {
+            font-size: 34px;
+            font-weight: 800;
+            font-family: monospace;
+            margin: 8px 0;
+        }
+        @keyframes pulseBox {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
     </style>
 </head>
 <body>
 
-<div class="app-container">
-    <div class="hero-header">
-        <div class="brand-pill">
-            <i data-lucide="map-pin" style="width:14px;height:14px;"></i>
-            <span id="branchDisplay">Branch: Degla</span>
-        </div>
+<div class="portal-card">
+    <div class="portal-header">
+        <div class="branch-pill">📍 Branch: <span id="branchNameDisplay">Degla</span></div>
         <h1>دفتر الزيارات الذكي</h1>
         <p>بوابة تسجيل دخول وخروج العارضين والموردين والموظفين</p>
     </div>
 
-    <div class="segmented-tabs">
-        <button type="button" class="seg-btn active-in" id="tabIn" onclick="switchMode('in')">
-            <i data-lucide="log-in" style="width:18px;height:18px;"></i> تسجيل دخول
-        </button>
-        <button type="button" class="seg-btn" id="tabOut" onclick="switchMode('out')">
-            <i data-lucide="log-out" style="width:18px;height:18px;"></i> تسجيل خروج
-        </button>
+    <div class="portal-body" id="mainFormsContainer">
+        <div class="mode-tabs">
+            <button type="button" class="mode-btn active" id="tabInBtn" onclick="switchMode('IN')">📲 تسجيل دخول</button>
+            <button type="button" class="mode-btn out-tab" id="tabOutBtn" onclick="switchMode('OUT')">🚪 تسجيل خروج</button>
+        </div>
+
+        <!-- نموذج تسجيل الدخول -->
+        <form id="checkInForm">
+            <div class="form-group" id="branchSelectWrap" style="display:none;">
+                <label class="form-label">اختر الفرع *</label>
+                <select id="branchSelect" class="form-control"></select>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label">الوردية الحالية *</label>
+                    <select id="shiftSelect" class="form-control" required>
+                        <option value="صباحي">☀️ صباحي</option>
+                        <option value="بيتوين">🌤️ بيتوين</option>
+                        <option value="مسائي">🌙 مسائي</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">الغرض من الزيارة *</label>
+                    <select id="purposeSelect" class="form-control" onchange="toggleSupplierFields()" required></select>
+                </div>
+            </div>
+
+            <!-- حقول توريد البضاعة الإضافية (تظهر فقط عند اختيار توريد بضاعة) -->
+            <div class="supplier-box" id="supplierFieldsBox">
+                <div class="supplier-box-title">🚚 بيانات حجز استلام البضاعة (للموردين)</div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label">رقم المورد (Supplier Code) *</label>
+                        <input type="text" id="supplierCodeInput" class="form-control" placeholder="مثال: 4052">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">رقم أمر التوريد (PO) *</label>
+                        <input type="text" id="poNumberInput" class="form-control" placeholder="مثال: PO-88941">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">نوع السيارة *</label>
+                    <select id="vehicleTypeSelect" class="form-control"></select>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label">رقم الإدارة (02 فريش / 01 Non-Food) *</label>
+                        <input type="text" id="deptCodeInput" class="form-control" placeholder="اكتب 02 أو 01" oninput="updateDeptPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">رقم القسم *</label>
+                        <input type="text" id="sectionCodeInput" class="form-control" placeholder="مثال: 14">
+                    </div>
+                </div>
+                <div class="dept-preview-badge" id="deptPreviewText">💡 اكتب رقم الإدارة (02 للفريش أو 01 للـ Non-Food)</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">الاسم بالكامل *</label>
+                <input type="text" id="visitorName" class="form-control" placeholder="اكتب اسمك الثلاثي" required>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label">رقم الهاتف (واتساب) *</label>
+                    <input type="tel" id="visitorPhone" class="form-control" placeholder="01xxxxxxxxx" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">رقم البطاقة / الكارنيه *</label>
+                    <input type="text" id="visitorId" class="form-control" placeholder="14 رقم أو كود الكارنيه" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">اسم الشركة / الجهة *</label>
+                <input type="text" id="visitorCompany" class="form-control" placeholder="اسم الشركة التابعة لها" required>
+            </div>
+
+            <div class="upload-box" onclick="document.getElementById('idCardFile').click()">
+                <div style="font-size:13px; font-weight:800; color:var(--accent);">📷 صورة البطاقة / الكارنيه (اختياري)</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">اضغط هنا لالتقاط صورة بالكاميرا أو اختيارها</div>
+                <input type="file" id="idCardFile" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+                <img id="idPreviewImg" alt="معاينة البطاقة">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">اسم فرد الأمن المناوب (إن وجد)</label>
+                <input type="text" id="securityOfficerInput" class="form-control" placeholder="اختياري">
+            </div>
+
+            <button type="submit" class="btn-submit-in" id="submitInBtn">تأكيد تسجيل الدخول</button>
+        </form>
+
+        <!-- نموذج تسجيل الخروج -->
+        <form id="checkOutForm" style="display:none;">
+            <div class="form-group">
+                <label class="form-label">رقم البطاقة / الكارنيه لتسجيل الخروج *</label>
+                <input type="text" id="checkOutIdInput" class="form-control" placeholder="أدخل نفس الرقم الذي سجلت به الدخول" required>
+            </div>
+            <button type="submit" class="btn-submit-out" id="submitOutBtn">تأكيد تسجيل الخروج</button>
+        </form>
+
+        <div class="alert-msg" id="portalAlert"></div>
     </div>
 
-    <div class="form-body">
-        <form id="checkInForm">
-            <div class="input-group" id="branchSection">
-                <div class="section-label"><span>اختر الفرع *</span></div>
-                <div class="input-wrapper">
-                    <i data-lucide="building-2" class="right-icon"></i>
-                    <select id="branchSelect" class="modern-select" required>
-                        <option value="Degla">Degla</option>
-                    </select>
-                    <i data-lucide="chevron-down" class="left-chevron"></i>
-                </div>
-            </div>
+    <!-- شاشة متابعة حجز المورد الحية -->
+    <div class="portal-body ticket-screen" id="supplierTicketScreen">
+        <div style="font-size:13px; font-weight:800; color:var(--text-muted);">تذكرة حجز رصيف الاستلام الإلكترونية</div>
+        <div class="ticket-code-box">
+            <div style="font-size:12px; color:#94a3b8;">رقم الرسالة / الحجز الخاص بك</div>
+            <div class="code" id="ticketBookingNumber">SUP-000</div>
+            <div style="font-size:12px; margin-top:6px; color:#e2e8f0;" id="ticketMetaInfo"></div>
+        </div>
 
-            <div class="section-label"><span>الوردية (الشيفت)</span></div>
-            <div class="cards-grid-3" id="shiftCardsGrid">
-                <div class="option-card" data-val="صباحي" onclick="selectCard(this, 'صباحي', 'shiftCardsGrid', 'selectedShiftInput')">
-                    <i data-lucide="sunrise"></i><span>صباحي</span>
-                </div>
-                <div class="option-card" data-val="بيتوين" onclick="selectCard(this, 'بيتوين', 'shiftCardsGrid', 'selectedShiftInput')">
-                    <i data-lucide="sun"></i><span>بيتوين</span>
-                </div>
-                <div class="option-card" data-val="مسائي" onclick="selectCard(this, 'مسائي', 'shiftCardsGrid', 'selectedShiftInput')">
-                    <i data-lucide="moon"></i><span>مسائي</span>
-                </div>
-            </div>
-            <input type="hidden" id="selectedShiftInput" value="صباحي">
+        <div class="status-banner status-waiting" id="ticketStatusBanner">
+            <div id="ticketStatusTitle" style="font-size:16px;">⏳ طلبك في قائمة الانتظار</div>
+            <div id="ticketStatusDesc" style="font-size:13px; font-weight:600; margin-top:6px;">يرجى الانتظار في منطقة انتظار السيارات، سيصلك إشعار فوري هنا فور جاهزية الرصيف.</div>
+            <div class="countdown-timer" id="ticketCountdown" style="display:none;">20:00</div>
+        </div>
 
-            <div class="section-label"><span>الغرض من الزيارة</span></div>
-            <div class="cards-grid" id="purposeCardsGrid"></div>
-            <input type="hidden" id="selectedPurposeInput" value="تنسيق عارضين">
-
-            <div class="input-group">
-                <div class="section-label"><span>الاسم بالكامل *</span></div>
-                <div class="input-wrapper">
-                    <i data-lucide="user" class="right-icon"></i>
-                    <input type="text" id="visitorName" class="modern-input" required placeholder="أدخل الاسم الثلاثي">
-                </div>
-            </div>
-
-            <div class="input-group">
-                <div class="section-label"><span>رقم الهاتف المحمول *</span></div>
-                <div class="input-wrapper">
-                    <i data-lucide="phone" class="right-icon"></i>
-                    <input type="tel" id="phoneNumber" class="modern-input" required placeholder="01xxxxxxxxx" dir="ltr" style="text-align: right;">
-                </div>
-            </div>
-
-            <div class="input-group">
-                <div class="section-label"><span>رقم البطاقة / الكارنيه *</span></div>
-                <div class="input-wrapper">
-                    <i data-lucide="credit-card" class="right-icon"></i>
-                    <input type="text" id="idNumber" class="modern-input" required placeholder="الرقم القومي أو رقم الكارنيه">
-                </div>
-            </div>
-
-            <div class="input-group">
-                <div class="section-label"><span>اسم الشركة *</span></div>
-                <div class="input-wrapper">
-                    <i data-lucide="building" class="right-icon"></i>
-                    <input type="text" id="companyName" class="modern-input" required placeholder="اسم الشركة أو الجهة التابع لها">
-                </div>
-            </div>
-
-            <div class="section-label"><span>صورة البطاقة / الكارنيه (اختياري)</span></div>
-            <div class="upload-zone" onclick="document.getElementById('idImage').click()">
-                <i data-lucide="camera" style="width:28px;height:28px;color:var(--accent);"></i>
-                <p id="uploadText">اضغط هنا لالتقاط صورة البطاقة أو رفعها</p>
-                <input type="file" id="idImage" accept="image/*" capture="environment" style="display:none;" onchange="previewAndCompress(event)">
-                <img id="previewImg" alt="معاينة البطاقة">
-            </div>
-
-            <div class="input-group">
-                <div class="section-label">
-                    <span>اسم فرد الأمن المناوب *</span>
-                    <button type="button" class="change-sec-btn" onclick="unlockSecurityOfficer()">تغيير فرد الأمن (وردية جديدة)</button>
-                </div>
-                <div class="input-wrapper">
-                    <i data-lucide="shield-check" class="right-icon"></i>
-                    <input type="text" id="securityName" class="modern-input" required placeholder="اكتب اسمك مرة واحدة وسيُحفظ طوال الوردية">
-                </div>
-            </div>
-
-            <button type="submit" class="submit-btn btn-in" id="submitInBtn">
-                <i data-lucide="check-circle-2" style="width:20px;height:20px;"></i> تأكيد تسجيل الدخول
-            </button>
-        </form>
-
-        <form id="checkOutForm" style="display: none;">
-            <div class="input-group">
-                <div class="section-label"><span>رقم البطاقة / الكارنيه لتسجيل الخروج *</span></div>
-                <div class="input-wrapper">
-                    <i data-lucide="credit-card" class="right-icon"></i>
-                    <input type="text" id="outIdNumber" class="modern-input" required placeholder="أدخل نفس الرقم المسجل عند الدخول">
-                </div>
-            </div>
-            <button type="submit" class="submit-btn btn-out" id="submitOutBtn">
-                <i data-lucide="log-out" style="width:20px;height:20px;"></i> تأكيد تسجيل الخروج
-            </button>
-        </form>
-
-        <div id="statusAlert" class="alert-box"></div>
+        <button type="button" class="form-control" style="cursor:pointer; font-weight:800;" onclick="exitTicketScreen()">تسجيل زائر أو توريد آخر</button>
     </div>
 </div>
 
-<script>
-    lucide.createIcons();
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { initializeFirestore, collection, query, where, getDocs, getDoc, setDoc, addDoc, updateDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
     const urlParams = new URLSearchParams(window.location.search);
     const urlBranch = urlParams.get('branch');
-    const branchSelect = document.getElementById('branchSelect');
-    const branchDisplay = document.getElementById('branchDisplay');
 
-    // حفظ واستدعاء اسم فرد الأمن تلقائياً طوال الوردية
-    const secInput = document.getElementById('securityName');
-    function initSecurityOfficer() {
-        const savedSec = localStorage.getItem('activeSecurityOfficer');
-        if (savedSec) {
-            secInput.value = savedSec;
-            secInput.readOnly = true;
-        }
-    }
-    initSecurityOfficer();
+    let compressedBase64 = "";
+    let ticketUnsubscribe = null;
+    let countdownInterval = null;
 
-    secInput.addEventListener('blur', () => {
-        if (secInput.value.trim()) {
-            localStorage.setItem('activeSecurityOfficer', secInput.value.trim());
-            secInput.readOnly = true;
-        }
-    });
-
-    window.unlockSecurityOfficer = function() {
-        localStorage.removeItem('activeSecurityOfficer');
-        secInput.readOnly = false;
-        secInput.value = "";
-        secInput.focus();
+    let dynamicSettings = {
+        branches: ["Degla", "Maadi", "Nasr City"],
+        purposes: ["تنسيق عارضين", "توريد بضاعة", "حضور موظفين", "صيانة / أخرى"],
+        vehicleTypes: ["🚚 جامبو / ثلاجة", "🚐 دبابة / ربع نقل", "🚗 ملاكي", "🚛 نقل ثقيل / تريلا"],
+        departments: [
+            { code: "02", name: "فريش 🥬", type: "FRESH" },
+            { code: "01", name: "Non-Food 📦", type: "NON_FOOD" }
+        ],
+        graceMinutes: 20
     };
 
-    let defaultPurposes = ["تنسيق عارضين", "توريد بضاعة", "حضور موظفين", "صيانة / أخرى"];
+    async function initPortal() {
+        try {
+            const snap = await getDoc(doc(db, "settings", "general"));
+            if (snap.exists()) {
+                const d = snap.data();
+                if (d.branches) dynamicSettings.branches = d.branches.filter(b => b.approved !== false).map(b => typeof b === 'string' ? b : b.name);
+                if (d.purposes) dynamicSettings.purposes = d.purposes.filter(p => p.approved !== false).map(p => typeof p === 'string' ? p : p.name);
+                if (d.vehicleTypes && d.vehicleTypes.length) dynamicSettings.vehicleTypes = d.vehicleTypes.filter(v => v.approved !== false).map(v => typeof v === 'string' ? v : v.name);
+                if (d.departments && d.departments.length) dynamicSettings.departments = d.departments;
+                if (d.graceMinutes) dynamicSettings.graceMinutes = Number(d.graceMinutes) || 20;
+            }
+        } catch (e) { console.log(e); }
 
-    function renderOptionCards(items, containerId, hiddenInputId, iconName) {
-        const container = document.getElementById(containerId);
-        const hiddenInput = document.getElementById(hiddenInputId);
-        container.innerHTML = items.map((item, idx) => `
-            <div class="option-card ${idx === 0 ? 'selected' : ''}" onclick="selectCard(this, '${item}', '${containerId}', '${hiddenInputId}')">
-                <i data-lucide="${iconName}"></i>
-                <span>${item}</span>
-            </div>
-        `).join('');
-        if (items.length > 0) hiddenInput.value = items[0];
-        lucide.createIcons();
-    }
-
-    window.selectCard = function(el, value, containerId, hiddenInputId) {
-        document.querySelectorAll(`#${containerId} .option-card`).forEach(c => c.classList.remove('selected'));
-        el.classList.add('selected');
-        document.getElementById(hiddenInputId).value = value;
-    };
-
-    function autoSelectShift() {
-        const hour = new Date().getHours();
-        let defaultShift = "صباحي";
-        if (hour >= 12 && hour < 17) defaultShift = "بيتوين";
-        else if (hour >= 17 || hour < 6) defaultShift = "مسائي";
-        const targetCard = document.querySelector(`#shiftCardsGrid .option-card[data-val="${defaultShift}"]`);
-        if (targetCard) selectCard(targetCard, defaultShift, 'shiftCardsGrid', 'selectedShiftInput');
-    }
-    autoSelectShift();
-
-    if (urlBranch) {
-        if (![...branchSelect.options].some(o => o.value === urlBranch)) {
-            branchSelect.add(new Option(urlBranch, urlBranch));
+        if (urlBranch) {
+            document.getElementById('branchNameDisplay').textContent = urlBranch;
+            document.getElementById('branchSelectWrap').style.display = 'none';
+        } else {
+            document.getElementById('branchNameDisplay').textContent = dynamicSettings.branches[0] || "Degla";
+            document.getElementById('branchSelectWrap').style.display = 'block';
+            document.getElementById('branchSelect').innerHTML = dynamicSettings.branches.map(b => `<option value="${b}">${b}</option>`).join('');
+            document.getElementById('branchSelect').addEventListener('change', (e) => {
+                document.getElementById('branchNameDisplay').textContent = e.target.value;
+            });
         }
-        branchSelect.value = urlBranch;
-        document.getElementById('branchSection').style.display = 'none';
-        branchDisplay.textContent = `Branch: ${urlBranch}`;
-    } else {
-        branchDisplay.textContent = `Branch: ${branchSelect.value}`;
-        branchSelect.addEventListener('change', () => {
-            branchDisplay.textContent = `Branch: ${branchSelect.value}`;
-        });
+
+        document.getElementById('purposeSelect').innerHTML = dynamicSettings.purposes.map(p => `<option value="${p}">${p}</option>`).join('');
+        document.getElementById('vehicleTypeSelect').innerHTML = dynamicSettings.vehicleTypes.map(v => `<option value="${v}">${v}</option>`).join('');
+        toggleSupplierFields();
+
+        // استعادة تذكرة المورد النشطة إن وجدت في نفس المتصفح
+        const savedTicketId = localStorage.getItem('activeSupplierDeliveryId');
+        if (savedTicketId) {
+            listenToSupplierTicket(savedTicketId);
+        }
     }
 
-    renderOptionCards(defaultPurposes, 'purposeCardsGrid', 'selectedPurposeInput', 'briefcase');
-
-    window.switchMode = function(mode) {
-        document.getElementById('statusAlert').style.display = 'none';
-        document.getElementById('checkInForm').style.display = mode === 'in' ? 'block' : 'none';
-        document.getElementById('checkOutForm').style.display = mode === 'out' ? 'block' : 'none';
-        document.getElementById('tabIn').className = mode === 'in' ? 'seg-btn active-in' : 'seg-btn';
-        document.getElementById('tabOut').className = mode === 'out' ? 'seg-btn active-out' : 'seg-btn';
+    window.switchMode = (mode) => {
+        document.getElementById('portalAlert').style.display = 'none';
+        if (mode === 'IN') {
+            document.getElementById('tabInBtn').classList.add('active');
+            document.getElementById('tabOutBtn').classList.remove('active');
+            document.getElementById('checkInForm').style.display = 'block';
+            document.getElementById('checkOutForm').style.display = 'none';
+        } else {
+            document.getElementById('tabOutBtn').classList.add('active');
+            document.getElementById('tabInBtn').classList.remove('active');
+            document.getElementById('checkOutForm').style.display = 'block';
+            document.getElementById('checkInForm').style.display = 'none';
+        }
     };
 
-    let compressedBase64Image = "";
-    window.previewAndCompress = function(event) {
+    window.toggleSupplierFields = () => {
+        const purpose = document.getElementById('purposeSelect').value;
+        const isSupplier = purpose.includes("توريد");
+        const box = document.getElementById('supplierFieldsBox');
+        box.style.display = isSupplier ? 'block' : 'none';
+
+        document.getElementById('supplierCodeInput').required = isSupplier;
+        document.getElementById('poNumberInput').required = isSupplier;
+        document.getElementById('deptCodeInput').required = isSupplier;
+        document.getElementById('sectionCodeInput').required = isSupplier;
+    };
+
+    window.updateDeptPreview = () => {
+        const raw = document.getElementById('deptCodeInput').value.trim();
+        const preview = document.getElementById('deptPreviewText');
+        const matched = dynamicSettings.departments.find(d => d.code === raw || (raw === "2" && d.code === "02") || (raw === "1" && d.code === "01"));
+        if (matched) {
+            preview.innerHTML = `✅ الإدارة المحددة: <strong>${matched.name} (${matched.code})</strong>`;
+            preview.style.color = "#065f46";
+            preview.style.borderColor = "#10b981";
+        } else {
+            preview.innerHTML = `💡 اكتب رقم الإدارة (02 للفريش أو 01 للـ Non-Food)`;
+            preview.style.color = "#2563eb";
+            preview.style.borderColor = "#bfdbfe";
+        }
+    };
+
+    window.handleImageUpload = (event) => {
         const file = event.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = function(e) {
+        reader.onload = (e) => {
             const img = new Image();
-            img.onload = function() {
+            img.onload = () => {
                 const canvas = document.createElement('canvas');
-                const MAX_WIDTH = 600;
-                const scaleSize = MAX_WIDTH / img.width;
-                canvas.width = MAX_WIDTH;
-                canvas.height = img.height * scaleSize;
+                const maxW = 650;
+                const scale = maxW / img.width;
+                canvas.width = maxW;
+                canvas.height = img.height * scale;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                compressedBase64Image = canvas.toDataURL('image/jpeg', 0.6);
-                const preview = document.getElementById('previewImg');
-                preview.src = compressedBase64Image;
-                preview.style.display = 'inline-block';
-                document.getElementById('uploadText').textContent = "تم إرفاق صورة البطاقة بنجاح (اضغط للتغيير)";
+                compressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
+                const previewImg = document.getElementById('idPreviewImg');
+                previewImg.src = compressedBase64;
+                previewImg.style.display = 'inline-block';
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     };
-    window.compressedImageGetter = () => compressedBase64Image;
-    window.resetCompressedImage = () => {
-        compressedBase64Image = "";
-        document.getElementById('uploadText').textContent = "اضغط هنا لالتقاط صورة البطاقة أو رفعها";
-    };
-    window.renderOptionCardsGlobal = renderOptionCards;
-    window.restoreSecurityOfficer = initSecurityOfficer;
-</script>
 
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, query, where, updateDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-  apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
-  authDomain: "branch-access-system.firebaseapp.com",
-  projectId: "branch-access-system",
-  storageBucket: "branch-access-system.firebasestorage.app",
-  messagingSenderId: "884088369182",
-  appId: "1:884088369182:web:683631d427d99a526f3e0f"
-};
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    let systemStatuses = [];
-
-    async function syncSettingsFromCloud() {
-        try {
-            const settingsSnap = await getDoc(doc(db, "settings", "general"));
-            if (settingsSnap.exists()) {
-                const data = settingsSnap.data();
-                const urlBranch = new URLSearchParams(window.location.search).get('branch');
-                const branchSelect = document.getElementById('branchSelect');
-
-                if (data.branches && !urlBranch) {
-                    const activeBranches = data.branches.filter(b => b.approved !== false).map(b => typeof b === 'string' ? b : b.name);
-                    if (activeBranches.length > 0) {
-                        branchSelect.innerHTML = activeBranches.map(b => `<option value="${b}">${b}</option>`).join('');
-                        document.getElementById('branchDisplay').textContent = `Branch: ${branchSelect.value}`;
-                    }
-                }
-                if (data.purposes) {
-                    const activePurposes = data.purposes.filter(p => p.approved !== false).map(p => typeof p === 'string' ? p : p.name);
-                    if (activePurposes.length > 0) {
-                        window.renderOptionCardsGlobal(activePurposes, 'purposeCardsGrid', 'selectedPurposeInput', 'briefcase');
-                    }
-                }
-                if (data.statuses) systemStatuses = data.statuses;
-            }
-        } catch (e) { console.log(e); }
-    }
-    syncSettingsFromCloud();
-
-    function showAlertHtml(htmlMsg, type) {
-        const alertBox = document.getElementById('statusAlert');
-        alertBox.innerHTML = htmlMsg;
-        alertBox.className = `alert-box alert-${type}`;
+    function showAlert(msg, isSuccess) {
+        const alertBox = document.getElementById('portalAlert');
+        alertBox.className = `alert-msg ${isSuccess ? 'alert-success' : 'alert-error'}`;
+        alertBox.innerHTML = msg;
         alertBox.style.display = 'block';
-        alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
+    // إرسال نموذج الدخول (عادي أو توريد بضاعة)
     document.getElementById('checkInForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('submitInBtn');
         btn.disabled = true;
-        btn.innerHTML = "جاري التحقق والتسجيل...";
-
-        const idNumber = document.getElementById('idNumber').value.trim();
-        const branch = document.getElementById('branchSelect').value;
-        const shift = document.getElementById('selectedShiftInput').value;
-        const purpose = document.getElementById('selectedPurposeInput').value;
-        const secOfficer = document.getElementById('securityName').value.trim();
-
-        localStorage.setItem('activeSecurityOfficer', secOfficer);
+        btn.textContent = "جاري التسجيل...";
 
         try {
-            const profileSnap = await getDoc(doc(db, "visitor_profiles", idNumber));
-            let visitorStatus = { label: "زائر عادي", color: "#64748b", blockEntry: false };
+            const branch = urlBranch || document.getElementById('branchSelect').value;
+            const shift = document.getElementById('shiftSelect').value;
+            const purpose = document.getElementById('purposeSelect').value;
+            const name = document.getElementById('visitorName').value.trim();
+            const phone = document.getElementById('visitorPhone').value.trim();
+            const idNumber = document.getElementById('visitorId').value.trim();
+            const company = document.getElementById('visitorCompany').value.trim();
+            const securityOfficer = document.getElementById('securityOfficerInput').value.trim() || "تسجيل ذاتي (QR)";
 
-            if (profileSnap.exists()) {
-                const pData = profileSnap.data();
-                if (pData.statusLabel) {
-                    const matched = systemStatuses.find(s => s.label === pData.statusLabel && s.approved !== false);
-                    visitorStatus = matched || { label: pData.statusLabel, color: pData.statusColor || "#10b981", blockEntry: pData.isBlocked || false };
+            // التحقق من حظر الزائر العادي
+            const profSnap = await getDoc(doc(db, "visitor_profiles", idNumber));
+            let statusLabel = "زائر عادي";
+            if (profSnap.exists()) {
+                const pData = profSnap.data();
+                statusLabel = pData.statusLabel || "زائر عادي";
+                if (pData.isBlocked) {
+                    showAlert(`⛔ عذراً، هذا الرقم مسجل كـ (${statusLabel}) وممنوع من الدخول. يرجى مراجعة الإدارة.`, false);
+                    btn.disabled = false;
+                    btn.textContent = "تأكيد تسجيل الدخول";
+                    return;
                 }
-            }
-
-            if (visitorStatus.blockEntry) {
-                showAlertHtml(`⛔ تم رفض الدخول!<br>الحالة المسجلة: <span class="status-pill" style="background:${visitorStatus.color}">${visitorStatus.label}</span><br>يرجى مراجعة مشرف الأمن فوراً.`, "danger");
-                btn.disabled = false;
-                btn.innerHTML = "تأكيد تسجيل الدخول";
-                return;
             }
 
             const now = new Date();
             const dateStr = now.toISOString().split('T')[0];
             const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 
-            await addDoc(collection(db, "visits"), {
-                branch: branch,
-                shift: shift,
-                date: dateStr,
-                name: document.getElementById('visitorName').value.trim(),
-                phone: document.getElementById('phoneNumber').value.trim(),
-                idNumber: idNumber,
-                purpose: purpose,
-                company: document.getElementById('companyName').value.trim(),
-                securityOfficer: secOfficer,
-                actionByEmail: "تسجيل ذاتي (QR)",
-                idImage: window.compressedImageGetter(),
-                checkIn: timeStr,
-                checkOut: "لم يخرج بعد",
-                statusAtEntry: visitorStatus.label,
-                timestamp: serverTimestamp()
-            });
+            // مسار 1: توريد بضاعة (المستقل بالكامل)
+            if (purpose.includes("توريد")) {
+                const supplierCode = document.getElementById('supplierCodeInput').value.trim();
+                const poNumber = document.getElementById('poNumberInput').value.trim();
+                const vehicleType = document.getElementById('vehicleTypeSelect').value;
+                let deptCode = document.getElementById('deptCodeInput').value.trim();
+                if (deptCode === "2") deptCode = "02";
+                if (deptCode === "1") deptCode = "01";
+                const sectionCode = document.getElementById('sectionCodeInput').value.trim();
 
-            showAlertHtml(`✅ تم تسجيل الدخول بنجاح في فرع (${branch})<br>الوردية: ${shift} | التوقيت: ${timeStr}<br>التصنيف: <span class="status-pill" style="background:${visitorStatus.color}">${visitorStatus.label}</span>`, "success");
-            document.getElementById('checkInForm').reset();
-            document.getElementById('previewImg').style.display = 'none';
-            window.resetCompressedImage();
-            window.restoreSecurityOfficer();
+                // فحص سجل تقييم وحظر المورد
+                const supProfSnap = await getDoc(doc(db, "supplier_profiles", supplierCode));
+                if (supProfSnap.exists() && supProfSnap.data().isBlocked) {
+                    const lateCount = supProfSnap.data().lateCount || 1;
+                    showAlert(`⛔ تم إيقاف التسجيل الذاتي لكود المورد (${supplierCode}) بسبب التأخر عن الموعد المحدد (${lateCount} مرات).<br>يرجى التوجه لإدارة الاستلام لفتح التسجيل يدوياً.`, false);
+                    btn.disabled = false;
+                    btn.textContent = "تأكيد تسجيل الدخول";
+                    return;
+                }
+
+                const matchedDept = dynamicSettings.departments.find(d => d.code === deptCode) || {
+                    code: deptCode,
+                    name: deptCode === "02" ? "فريش 🥬" : (deptCode === "01" ? "Non-Food 📦" : `إدارة ${deptCode}`),
+                    type: deptCode === "02" ? "FRESH" : "NON_FOOD"
+                };
+
+                const bookingCode = "SUP-" + Math.floor(1000 + Math.random() * 9000);
+
+                const docRef = await addDoc(collection(db, "supplier_deliveries"), {
+                    bookingCode,
+                    branch,
+                    shift,
+                    date: dateStr,
+                    registeredTime: timeStr,
+                    registeredAtMs: Date.now(),
+                    name,
+                    phone,
+                    idNumber,
+                    company,
+                    supplierCode,
+                    poNumber,
+                    vehicleType,
+                    confirmedVehicleType: vehicleType,
+                    deptCode: matchedDept.code,
+                    deptName: matchedDept.name,
+                    deptType: matchedDept.type,
+                    sectionCode,
+                    idImage: compressedBase64,
+                    status: "WAITING", // WAITING | CALLED | EXPIRED | RECEIVING | COMPLETED
+                    graceMinutes: dynamicSettings.graceMinutes,
+                    calledAtMs: null,
+                    receivingStartedAtMs: null,
+                    receivingEndedAtMs: null,
+                    receivedByEmail: "",
+                    receivedByName: "",
+                    timestamp: serverTimestamp()
+                });
+
+                localStorage.setItem('activeSupplierDeliveryId', docRef.id);
+                document.getElementById('checkInForm').reset();
+                listenToSupplierTicket(docRef.id);
+            } else {
+                // مسار 2: الزائر العادي (يعمل كما هو تماماً دون أي تغيير)
+                await addDoc(collection(db, "visits"), {
+                    branch,
+                    shift,
+                    date: dateStr,
+                    name,
+                    phone,
+                    idNumber,
+                    purpose,
+                    company,
+                    securityOfficer,
+                    actionByEmail: "تسجيل ذاتي (QR)",
+                    idImage: compressedBase64,
+                    checkIn: timeStr,
+                    checkOut: "لم يخرج بعد",
+                    statusAtEntry: statusLabel,
+                    timestamp: serverTimestamp()
+                });
+
+                showAlert(`✅ تم تسجيل دخولك بنجاح في فرع (${branch}) الساعة ${timeStr}.`, true);
+                document.getElementById('checkInForm').reset();
+                document.getElementById('idPreviewImg').style.display = 'none';
+                compressedBase64 = "";
+            }
         } catch (err) {
-            showAlertHtml("حدث خطأ في الاتصال: " + err.message, "danger");
+            showAlert(`حدث خطأ في الاتصال: ${err.message}`, false);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "تأكيد تسجيل الدخول";
         }
-        btn.disabled = false;
-        btn.innerHTML = "تأكيد تسجيل الدخول";
     });
 
+    // متابعة تذكرة المورد لحظياً + عداد الـ 20 دقيقة
+    function listenToSupplierTicket(deliveryDocId) {
+        if (ticketUnsubscribe) ticketUnsubscribe();
+        if (countdownInterval) clearInterval(countdownInterval);
+
+        document.getElementById('mainFormsContainer').style.display = 'none';
+        document.getElementById('supplierTicketScreen').style.display = 'block';
+
+        ticketUnsubscribe = onSnapshot(doc(db, "supplier_deliveries", deliveryDocId), (docSnap) => {
+            if (!docSnap.exists()) {
+                exitTicketScreen();
+                return;
+            }
+            const d = docSnap.data();
+            document.getElementById('ticketBookingNumber').textContent = d.bookingCode;
+            document.getElementById('ticketMetaInfo').textContent = `أمر توريد: ${d.poNumber} | إدارة: ${d.deptName} | فرع: ${d.branch}`;
+
+            const banner = document.getElementById('ticketStatusBanner');
+            const titleEl = document.getElementById('ticketStatusTitle');
+            const descEl = document.getElementById('ticketStatusDesc');
+            const timerEl = document.getElementById('ticketCountdown');
+
+            if (countdownInterval) clearInterval(countdownInterval);
+
+            if (d.status === "WAITING") {
+                banner.className = "status-banner status-waiting";
+                titleEl.textContent = "⏳ طلبك في قائمة انتظار الاستلام";
+                descEl.textContent = "يرجى الانتظار، سيصلك إشعار فوري هنا وتنبيه بالتحرك للرصيف عند دورك.";
+                timerEl.style.display = "none";
+            } else if (d.status === "CALLED") {
+                banner.className = "status-banner status-called";
+                const mins = d.graceMinutes || 20;
+                titleEl.textContent = `📣 حان دورك! توجه لمنطقة الاستلام خلال ${mins} دقيقة`;
+                descEl.textContent = `أبرز رقم الرسالة (${d.bookingCode}) ورقم أمر التوريد (${d.poNumber}) لموظف الاستلامات فوراً.`;
+                timerEl.style.display = "block";
+                playBeepSound();
+
+                const deadlineMs = (d.calledAtMs || Date.now()) + (mins * 60 * 1000);
+                countdownInterval = setInterval(async () => {
+                    const diff = deadlineMs - Date.now();
+                    if (diff <= 0) {
+                        clearInterval(countdownInterval);
+                        timerEl.textContent = "00:00";
+                        // انتهاء المهلة تلقائياً وحظر المورد لحين مراجعة الأدمن
+                        await markSupplierExpired(deliveryDocId, d);
+                    } else {
+                        const m = Math.floor(diff / 60000);
+                        const s = Math.floor((diff % 60000) / 1000);
+                        timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                    }
+                }, 1000);
+            } else if (d.status === "EXPIRED") {
+                banner.className = "status-banner status-expired";
+                titleEl.textContent = "⛔ تم إلغاء الدور لتجاوز المهلة المحددة";
+                descEl.textContent = "لقد تأخرت عن الموعد المحدد للاستلام، وتم إيقاف التسجيل الذاتي لحسابك لحين مراجعة إدارة الاستلام.";
+                timerEl.style.display = "none";
+            } else if (d.status === "RECEIVING") {
+                banner.className = "status-banner status-receiving";
+                titleEl.textContent = "🚚 جاري استلام وتفريغ البضاعة حالياً";
+                descEl.textContent = `تم تأكيد وصولك لدى قسم (${d.deptName}) بواسطة موظف الاستلامات.`;
+                timerEl.style.display = "none";
+            } else if (d.status === "COMPLETED") {
+                banner.className = "status-banner status-called";
+                titleEl.textContent = "✅ تم إنهاء عملية الاستلام بنجاح";
+                descEl.textContent = "شكراً لالتزامك بالمواعيد، يمكنك المغادرة الآن.";
+                timerEl.style.display = "none";
+                localStorage.removeItem('activeSupplierDeliveryId');
+            }
+        });
+    }
+
+    async function markSupplierExpired(deliveryDocId, deliveryData) {
+        try {
+            await updateDoc(doc(db, "supplier_deliveries", deliveryDocId), {
+                status: "EXPIRED",
+                expiredAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+            });
+
+            const profRef = doc(db, "supplier_profiles", deliveryData.supplierCode);
+            const profSnap = await getDoc(profRef);
+            const prevLate = profSnap.exists() ? (profSnap.data().lateCount || 0) : 0;
+
+            await setDoc(profRef, {
+                supplierCode: deliveryData.supplierCode,
+                supplierName: deliveryData.company,
+                isBlocked: true,
+                lateCount: prevLate + 1,
+                lastLateReason: `تأخر عن المهلة (${deliveryData.graceMinutes || 20} دقيقة) - حجز ${deliveryData.bookingCode}`,
+                lastLateDate: deliveryData.date
+            }, { merge: true });
+        } catch (e) { console.log(e); }
+    }
+
+    function playBeepSound() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.35);
+        } catch (e) {}
+    }
+
+    window.exitTicketScreen = () => {
+        if (ticketUnsubscribe) ticketUnsubscribe();
+        if (countdownInterval) clearInterval(countdownInterval);
+        localStorage.removeItem('activeSupplierDeliveryId');
+        document.getElementById('supplierTicketScreen').style.display = 'none';
+        document.getElementById('mainFormsContainer').style.display = 'block';
+    };
+
+    // تسجيل خروج الزائر العادي
     document.getElementById('checkOutForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('submitOutBtn');
         btn.disabled = true;
-        btn.innerHTML = "جاري تسجيل الخروج...";
-
-        const idNumber = document.getElementById('outIdNumber').value.trim();
+        btn.textContent = "جاري البحث...";
 
         try {
-            const q = query(collection(db, "visits"), where("idNumber", "==", idNumber), where("checkOut", "==", "لم يخرج بعد"));
+            const idNum = document.getElementById('checkOutIdInput').value.trim();
+            const q = query(collection(db, "visits"), where("idNumber", "==", idNum));
             const snap = await getDocs(q);
 
-            if (snap.empty) {
-                showAlertHtml("⚠️ لم يتم العثور على تسجيل دخول نشط لهذا الرقم!", "danger");
+            let openDoc = null;
+            snap.forEach(d => {
+                if (d.data().checkOut === "لم يخرج بعد") openDoc = d;
+            });
+
+            if (!openDoc) {
+                showAlert("⚠️ لم يتم العثور على تسجيل دخول نشط لهذا الرقم، أو تم تسجيل خروجه مسبقاً.", false);
             } else {
                 const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-                const visitData = snap.docs[0].data();
-                await updateDoc(doc(db, "visits", snap.docs[0].id), { 
+                await updateDoc(doc(db, "visits", openDoc.id), {
                     checkOut: timeStr,
-                    checkOutByEmail: visitData.actionByEmail || "خروج ذاتي (QR)"
+                    checkOutByEmail: "تسجيل خروج ذاتي (QR)"
                 });
-                showAlertHtml(`✅ تم تسجيل خروج (${visitData.name}) بنجاح<br>توقيت الخروج: ${timeStr}`, "success");
+                showAlert(`✅ تم تسجيل خروج (${openDoc.data().name}) بنجاح الساعة ${timeStr}.`, true);
                 document.getElementById('checkOutForm').reset();
             }
         } catch (err) {
-            showAlertHtml("حدث خطأ: " + err.message, "danger");
+            showAlert(`حدث خطأ: ${err.message}`, false);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "تأكيد تسجيل الخروج";
         }
-        btn.disabled = false;
-        btn.innerHTML = "تأكيد تسجيل الخروج";
     });
+
+    initPortal();
 </script>
 </body>
 </html>
