@@ -3,784 +3,703 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بوابة تسجيل الزيارات الذكية | Smart Access</title>
+    <title>Smart Access | بوابة الاستلامات والزوار</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #0f172a;
             --accent: #2563eb;
-            --success: #10b981;
-            --danger: #ef4444;
+            --supplier: #0d9488;
+            --success: #16a34a;
             --warning: #f59e0b;
+            --danger: #dc2626;
             --bg: #f1f5f9;
-            --surface: #ffffff;
             --border: #cbd5e1;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
         }
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-        body {
-            background: var(--bg);
-            margin: 0;
-            padding: 16px;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            color: var(--text-main);
-        }
-        .portal-card {
-            width: 100%;
-            max-width: 520px;
-            background: var(--surface);
-            border-radius: 24px;
-            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08);
-            overflow: hidden;
-            border: 1px solid #e2e8f0;
-            margin: 12px auto;
-        }
-        .portal-header {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-            color: #fff;
-            padding: 24px 20px;
-            text-align: center;
-        }
-        .branch-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 5px 14px;
-            border-radius: 99px;
-            font-size: 12px;
-            font-weight: 800;
-            margin-bottom: 10px;
-            direction: ltr;
-        }
-        .portal-header h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
-        .portal-header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+        body { margin: 0; background: var(--bg); color: #1e293b; padding-bottom: 40px; }
 
-        .portal-body { padding: 22px; }
+        .hero-header { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 24px 16px; text-align: center; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; box-shadow: 0 10px 25px rgba(15,23,42,0.18); }
+        .hero-header h1 { margin: 0; font-size: 22px; font-weight: 800; color: #38bdf8; }
+        .hero-header p { margin: 6px 0 0; font-size: 13px; color: #cbd5e1; }
 
-        .mode-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            background: #f1f5f9;
-            padding: 6px;
-            border-radius: 14px;
-            margin-bottom: 20px;
-        }
-        .mode-btn {
-            padding: 11px;
-            border: none;
-            border-radius: 10px;
-            background: transparent;
-            font-weight: 800;
-            font-size: 14px;
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .mode-btn.active {
-            background: #fff;
-            color: var(--primary);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-        .mode-btn.out-tab.active { color: var(--danger); }
+        .container { max-width: 760px; margin: -18px auto 0; padding: 0 14px; }
 
-        .form-group { margin-bottom: 14px; }
-        .form-label { display: block; font-size: 12px; font-weight: 800; color: var(--text-main); margin-bottom: 5px; }
-        .form-control {
-            width: 100%;
-            padding: 11px 14px;
-            border: 1.5px solid var(--border);
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            background: #f8fafc;
-            color: var(--primary);
-        }
+        .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #fff; padding: 8px; border-radius: 18px; box-shadow: 0 6px 18px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        .mode-btn { padding: 11px 8px; border: none; border-radius: 12px; background: transparent; font-size: 13px; font-weight: 800; color: #64748b; cursor: pointer; transition: 0.2s; }
+        .mode-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(15,23,42,0.2); }
+
+        .card { background: #fff; border-radius: 20px; padding: 20px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(0,0,0,0.04); margin-bottom: 16px; }
+        .card h3 { margin-top: 0; font-size: 16px; color: var(--primary); border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        label { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 4px; }
+        .form-control { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 11px; font-size: 13.5px; font-weight: 600; background: #f8fafc; }
         .form-control:focus { outline: none; border-color: var(--accent); background: #fff; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-        /* قسم توريد البضاعة الإضافي */
-        .supplier-box {
-            display: none;
-            background: #eff6ff;
-            border: 1.5px solid #93c5fd;
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-        .supplier-box-title {
-            font-size: 14px;
-            font-weight: 800;
-            color: #1e3a8a;
-            margin: 0 0 12px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .dept-preview-badge {
-            margin-top: 6px;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 800;
-            background: #fff;
-            border: 1px solid #bfdbfe;
-            color: var(--accent);
-        }
+        .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-supplier { background: var(--supplier); color: #fff; }
+        .btn-dark { background: var(--primary); color: #fff; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .upload-box {
-            border: 2px dashed #94a3b8;
-            border-radius: 14px;
-            padding: 16px;
-            text-align: center;
-            background: #f8fafc;
-            cursor: pointer;
-            margin-bottom: 16px;
-        }
-        .upload-box img { max-width: 100%; max-height: 160px; border-radius: 10px; margin-top: 8px; display: none; }
+        .alert-box { padding: 12px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px; line-height: 1.6; }
+        .alert-warn { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
+        .alert-danger { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+        .alert-info { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; }
 
-        .btn-submit-in {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: #fff;
-            border: none;
-            border-radius: 14px;
-            font-size: 15px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
-        }
-        .btn-submit-out {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: #fff;
-            border: none;
-            border-radius: 14px;
-            font-size: 15px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
-        }
+        .ticket-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 20px; padding: 22px; text-align: center; margin-top: 14px; }
+        .ticket-code { font-size: 40px; font-weight: 800; color: #38bdf8; font-family: monospace; letter-spacing: 4px; margin: 8px 0; }
 
-        .alert-msg {
-            margin-top: 14px;
-            padding: 12px 14px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 700;
-            display: none;
-            text-align: center;
-            line-height: 1.6;
-        }
-        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-
-        /* شاشة التذكرة الحية للمورد */
-        .ticket-screen {
-            display: none;
-            text-align: center;
-            padding: 10px 4px;
-        }
-        .ticket-code-box {
-            background: #0f172a;
-            color: #fff;
-            padding: 18px;
-            border-radius: 18px;
-            margin: 14px 0;
-        }
-        .ticket-code-box .code {
-            font-size: 30px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            color: #38bdf8;
-            font-family: monospace;
-        }
-        .status-banner {
-            padding: 16px;
-            border-radius: 16px;
-            font-weight: 800;
-            margin-bottom: 14px;
-            border: 2px solid;
-        }
-        .status-waiting { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
-        .status-called { background: #ecfdf5; border-color: #10b981; color: #065f46; animation: pulseBox 1.5s infinite; }
-        .status-expired { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
-        .status-receiving { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
-
-        .countdown-timer {
-            font-size: 34px;
-            font-weight: 800;
-            font-family: monospace;
-            margin: 8px 0;
-        }
-        @keyframes pulseBox {
-            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
-            70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-        }
+        .queue-item { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .queue-item.called { border-color: #10b981; background: #ecfdf5; }
+        .queue-item.receiving { border-color: #3b82f6; background: #eff6ff; }
+        .badge { padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 800; }
     </style>
 </head>
 <body>
 
-<div class="portal-card">
-    <div class="portal-header">
-        <div class="branch-pill">📍 Branch: <span id="branchNameDisplay">Degla</span></div>
-        <h1>دفتر الزيارات الذكي</h1>
-        <p>بوابة تسجيل دخول وخروج العارضين والموردين والموظفين</p>
+<header class="hero-header">
+    <h1 id="portalCompanyName">Smart Access Portal</h1>
+    <p id="portalSubtitle">منظومة حجز مواعيد الاستلام وتسجيل الزوار الذكية</p>
+</header>
+
+<div class="container">
+    <div class="mode-tabs">
+        <button class="mode-btn active" id="btnModeSupplier" onclick="switchMode('SUPPLIER')">🚚 <span id="tabSupplierText">حجز موعد توريد</span></button>
+        <button class="mode-btn" id="btnModeTrack" onclick="switchMode('TRACK')">📡 متابعة الطابور الحي</button>
+        <button class="mode-btn" id="btnModeVisitor" onclick="switchMode('VISITOR')">🪪 تسجيل زائر</button>
     </div>
 
-    <div class="portal-body" id="mainFormsContainer">
-        <div class="mode-tabs">
-            <button type="button" class="mode-btn active" id="tabInBtn" onclick="switchMode('IN')">📲 تسجيل دخول</button>
-            <button type="button" class="mode-btn out-tab" id="tabOutBtn" onclick="switchMode('OUT')">🚪 تسجيل خروج</button>
+    <!-- ================= 1. نموذج حجز الموردين ================= -->
+    <section id="secSupplierForm">
+        <div class="card">
+            <h3 id="supFormHeading">🚚 تسجيل حجز موعد استلام</h3>
+
+            <div class="alert-box alert-info" id="bookingRulesNotice">
+                ⏰ <strong>مواعيد الحجز:</strong> الحجز متاح لليوم أو ليومين قادمين. الحجز لنفس اليوم متاح قبل الساعة <strong>12:00 ظهراً</strong>، وبعدها يتطلب كود استثناء من الإدارة.
+            </div>
+
+            <form id="supplierBookingForm">
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div>
+                        <label>الفرع المستلم *</label>
+                        <select id="supBranch" class="form-control" required></select>
+                    </div>
+                    <div>
+                        <label>تاريخ الحضور *</label>
+                        <select id="supDate" class="form-control" onchange="checkCutoffRule()" required></select>
+                    </div>
+                </div>
+
+                <div id="overrideBox" class="alert-box alert-warn" style="display:none;">
+                    ⚠️ <strong>تجاوزت الساعة 12:00 ظهراً لحجز اليوم:</strong> يرجى إدخال كود الاستثناء الصادر من الإدارة لإتمام الحجز:
+                    <input type="text" id="supOverrideCode" class="form-control" style="margin-top:8px; background:#fff;" placeholder="أدخل كود الاستثناء">
+                </div>
+
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div>
+                        <label id="lblSupCode">كود المورد * (اضغط خارج الحقل لجلب البيانات تلقائياً)</label>
+                        <input type="text" id="supCode" class="form-control" onblur="autoFillSupplierProfile()" placeholder="مثال: 10450" required>
+                    </div>
+                    <div>
+                        <label id="lblSupCompany">اسم الشركة / المورد *</label>
+                        <input type="text" id="supCompany" class="form-control" placeholder="اسم الشركة" required>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div>
+                        <label id="lblPoInput">رقم أمر التوريد (PO) *</label>
+                        <input type="text" id="supPo" class="form-control" placeholder="مثال: PO-99812" required>
+                    </div>
+                    <div>
+                        <label>الإدارة المختصة *</label>
+                        <select id="supDept" class="form-control" onchange="updateDeptSections()" required></select>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div>
+                        <label>القسم الفرعي</label>
+                        <select id="supSection" class="form-control"></select>
+                    </div>
+                    <div>
+                        <label>نوع العملية *</label>
+                        <select id="supOpType" class="form-control">
+                            <option value="توريد بضاعة">توريد بضاعة</option>
+                            <option value="مرتجع">مرتجع</option>
+                            <option value="تبديل">تبديل</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div>
+                        <label>نوع السيارة *</label>
+                        <select id="supVehicle" class="form-control" required></select>
+                    </div>
+                    <div>
+                        <label>رقم لوحة السيارة (اختياري)</label>
+                        <input type="text" id="supPlate" class="form-control" placeholder="مثال: أ ب ج 1234">
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div>
+                        <label>اسم السائق أو المندوب *</label>
+                        <input type="text" id="supDriverName" class="form-control" required>
+                    </div>
+                    <div>
+                        <label>رقم هاتف السائق *</label>
+                        <input type="tel" id="supDriverPhone" class="form-control" placeholder="01xxxxxxxxx" required>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:14px;">
+                    <div>
+                        <label>الرقم القومي للسائق *</label>
+                        <input type="text" id="supDriverIdNum" class="form-control" required>
+                    </div>
+                    <div>
+                        <label>اسم المنسق / القائم بالحجز</label>
+                        <input type="text" id="supRegistrarName" class="form-control" placeholder="اسم المنسق بالشركة">
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <label>صورة مستند التوريد أو البطاقة (اختياري)</label>
+                    <input type="file" id="supImageFile" class="form-control" accept="image/*" onchange="compressSelectedImage(this, 'sup')">
+                </div>
+
+                <div id="supBlockAlert" class="alert-box alert-danger" style="display:none;"></div>
+
+                <button type="submit" class="btn btn-supplier" id="submitSupBtn">✅ تأكيد الحجز واستخراج رقم الرسالة</button>
+            </form>
+
+            <div id="bookingSuccessTicket" class="ticket-box" style="display:none;">
+                <div style="font-size:14px; color:#86efac; font-weight:800;">✅ تم تأكيد حجزك بنجاح!</div>
+                <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">احتفظ برقم الرسالة التالي لمتابعة دورك على الشاشة:</div>
+                <div class="ticket-code" id="ticketBookingCode">----</div>
+                <div id="ticketDetailsText" style="font-size:13px; color:#e2e8f0; margin-bottom:14px;"></div>
+                <button class="btn btn-primary" onclick="goToLiveQueueWithCode()">📡 متابعة دوري الآن في الطابور الحي</button>
+            </div>
         </div>
+    </section>
 
-        <!-- نموذج تسجيل الدخول -->
-        <form id="checkInForm">
-            <div class="form-group" id="branchSelectWrap" style="display:none;">
-                <label class="form-label">اختر الفرع *</label>
-                <select id="branchSelect" class="form-control"></select>
-            </div>
-
-            <div class="grid-2">
-                <div class="form-group">
-                    <label class="form-label">الوردية الحالية *</label>
-                    <select id="shiftSelect" class="form-control" required>
-                        <option value="صباحي">☀️ صباحي</option>
-                        <option value="بيتوين">🌤️ بيتوين</option>
-                        <option value="مسائي">🌙 مسائي</option>
-                    </select>
+    <!-- ================= 2. متابعة الطابور الحي ================= -->
+    <section id="secLiveTrack" style="display:none;">
+        <div class="card">
+            <h3>📡 شاشة متابعة الطابور الحي والمنصات</h3>
+            <div class="grid-2" style="margin-bottom:14px;">
+                <div>
+                    <label>اختر الفرع</label>
+                    <select id="trackBranchSelect" class="form-control" onchange="listenLiveQueue()"></select>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">الغرض من الزيارة *</label>
-                    <select id="purposeSelect" class="form-control" onchange="toggleSupplierFields()" required></select>
+                <div>
+                    <label>ابحث برقم الرسالة أو اسم الشركة</label>
+                    <input type="text" id="trackSearchInput" class="form-control" placeholder="اكتب رقم الرسالة..." oninput="renderPublicQueue()">
                 </div>
             </div>
-
-            <!-- حقول توريد البضاعة الإضافية (تظهر فقط عند اختيار توريد بضاعة) -->
-            <div class="supplier-box" id="supplierFieldsBox">
-                <div class="supplier-box-title">🚚 بيانات حجز استلام البضاعة (للموردين)</div>
-                <div class="grid-2">
-                    <div class="form-group">
-                        <label class="form-label">رقم المورد (Supplier Code) *</label>
-                        <input type="text" id="supplierCodeInput" class="form-control" placeholder="مثال: 4052">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">رقم أمر التوريد (PO) *</label>
-                        <input type="text" id="poNumberInput" class="form-control" placeholder="مثال: PO-88941">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">نوع السيارة *</label>
-                    <select id="vehicleTypeSelect" class="form-control"></select>
-                </div>
-
-                <div class="grid-2">
-                    <div class="form-group">
-                        <label class="form-label">رقم الإدارة (02 فريش / 01 Non-Food) *</label>
-                        <input type="text" id="deptCodeInput" class="form-control" placeholder="اكتب 02 أو 01" oninput="updateDeptPreview()">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">رقم القسم *</label>
-                        <input type="text" id="sectionCodeInput" class="form-control" placeholder="مثال: 14">
-                    </div>
-                </div>
-                <div class="dept-preview-badge" id="deptPreviewText">💡 اكتب رقم الإدارة (02 للفريش أو 01 للـ Non-Food)</div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">الاسم بالكامل *</label>
-                <input type="text" id="visitorName" class="form-control" placeholder="اكتب اسمك الثلاثي" required>
-            </div>
-
-            <div class="grid-2">
-                <div class="form-group">
-                    <label class="form-label">رقم الهاتف (واتساب) *</label>
-                    <input type="tel" id="visitorPhone" class="form-control" placeholder="01xxxxxxxxx" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">رقم البطاقة / الكارنيه *</label>
-                    <input type="text" id="visitorId" class="form-control" placeholder="14 رقم أو كود الكارنيه" required>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">اسم الشركة / الجهة *</label>
-                <input type="text" id="visitorCompany" class="form-control" placeholder="اسم الشركة التابعة لها" required>
-            </div>
-
-            <div class="upload-box" onclick="document.getElementById('idCardFile').click()">
-                <div style="font-size:13px; font-weight:800; color:var(--accent);">📷 صورة البطاقة / الكارنيه (اختياري)</div>
-                <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">اضغط هنا لالتقاط صورة بالكاميرا أو اختيارها</div>
-                <input type="file" id="idCardFile" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
-                <img id="idPreviewImg" alt="معاينة البطاقة">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">اسم فرد الأمن المناوب (إن وجد)</label>
-                <input type="text" id="securityOfficerInput" class="form-control" placeholder="اختياري">
-            </div>
-
-            <button type="submit" class="btn-submit-in" id="submitInBtn">تأكيد تسجيل الدخول</button>
-        </form>
-
-        <!-- نموذج تسجيل الخروج -->
-        <form id="checkOutForm" style="display:none;">
-            <div class="form-group">
-                <label class="form-label">رقم البطاقة / الكارنيه لتسجيل الخروج *</label>
-                <input type="text" id="checkOutIdInput" class="form-control" placeholder="أدخل نفس الرقم الذي سجلت به الدخول" required>
-            </div>
-            <button type="submit" class="btn-submit-out" id="submitOutBtn">تأكيد تسجيل الخروج</button>
-        </form>
-
-        <div class="alert-msg" id="portalAlert"></div>
-    </div>
-
-    <!-- شاشة متابعة حجز المورد الحية -->
-    <div class="portal-body ticket-screen" id="supplierTicketScreen">
-        <div style="font-size:13px; font-weight:800; color:var(--text-muted);">تذكرة حجز رصيف الاستلام الإلكترونية</div>
-        <div class="ticket-code-box">
-            <div style="font-size:12px; color:#94a3b8;">رقم الرسالة / الحجز الخاص بك</div>
-            <div class="code" id="ticketBookingNumber">SUP-000</div>
-            <div style="font-size:12px; margin-top:6px; color:#e2e8f0;" id="ticketMetaInfo"></div>
+            <div id="publicQueueContainer"></div>
         </div>
+    </section>
 
-        <div class="status-banner status-waiting" id="ticketStatusBanner">
-            <div id="ticketStatusTitle" style="font-size:16px;">⏳ طلبك في قائمة الانتظار</div>
-            <div id="ticketStatusDesc" style="font-size:13px; font-weight:600; margin-top:6px;">يرجى الانتظار في منطقة انتظار السيارات، سيصلك إشعار فوري هنا فور جاهزية الرصيف.</div>
-            <div class="countdown-timer" id="ticketCountdown" style="display:none;">20:00</div>
+    <!-- ================= 3. تسجيل زائر بوابة ================= -->
+    <section id="secVisitorForm" style="display:none;">
+        <div class="card">
+            <h3>🪪 تسجيل دخول زائر جديد</h3>
+            <form id="visitorRegForm">
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div>
+                        <label>الفرع *</label>
+                        <select id="visBranch" class="form-control" required></select>
+                    </div>
+                    <div>
+                        <label>الاسم بالكامل *</label>
+                        <input type="text" id="visName" class="form-control" required>
+                    </div>
+                </div>
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div>
+                        <label>رقم الهاتف *</label>
+                        <input type="tel" id="visPhone" class="form-control" required>
+                    </div>
+                    <div>
+                        <label>الرقم القومي / رقم الهوية *</label>
+                        <input type="text" id="visIdNum" class="form-control" required>
+                    </div>
+                </div>
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div>
+                        <label>الجهة / الشركة التابع لها *</label>
+                        <input type="text" id="visCompany" class="form-control" required>
+                    </div>
+                    <div>
+                        <label>الغرض من الزيارة *</label>
+                        <input type="text" id="visPurpose" class="form-control" placeholder="مثال: صيانة / اجتماع / مراجعة" required>
+                    </div>
+                </div>
+                <div style="margin-bottom:16px;">
+                    <label>صورة البطاقة الشخصية (اختياري)</label>
+                    <input type="file" id="visImageFile" class="form-control" accept="image/*" onchange="compressSelectedImage(this, 'vis')">
+                </div>
+                <button type="submit" class="btn btn-primary" id="submitVisBtn">🪪 تسجيل الدخول للبوابة</button>
+            </form>
         </div>
-
-        <button type="button" class="form-control" style="cursor:pointer; font-weight:800;" onclick="exitTicketScreen()">تسجيل زائر أو توريد آخر</button>
-    </div>
+    </section>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { initializeFirestore, collection, query, where, getDocs, getDoc, setDoc, addDoc, updateDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { initializeFirestore, collection, query, where, getDocs, getDoc, setDoc, addDoc, updateDoc, doc, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     const firebaseConfig = {
-  apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
-  authDomain: "branch-access-system.firebaseapp.com",
-  projectId: "branch-access-system",
-  storageBucket: "branch-access-system.firebasestorage.app",
-  messagingSenderId: "884088369182",
-  appId: "1:884088369182:web:683631d427d99a526f3e0f"
-};
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
     const app = initializeApp(firebaseConfig);
-    const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
     const urlParams = new URLSearchParams(window.location.search);
-    const urlBranch = urlParams.get('branch');
+    const tenantId = urlParams.get('tenant') || "default";
+    const preselectedBranch = urlParams.get('branch') || "";
+    const initialMode = urlParams.get('mode') || "";
 
-    let compressedBase64 = "";
-    let ticketUnsubscribe = null;
-    let countdownInterval = null;
+    let compressedSupImg = "";
+    let compressedVisImg = "";
+    let unsubPublicQueue = null;
+    let publicQueueItems = [];
+    let lastCreatedBookingCode = "";
 
-    let dynamicSettings = {
-        branches: ["Degla", "Maadi", "Nasr City"],
-        purposes: ["تنسيق عارضين", "توريد بضاعة", "حضور موظفين", "صيانة / أخرى"],
-        vehicleTypes: ["🚚 جامبو / ثلاجة", "🚐 دبابة / ربع نقل", "🚗 ملاكي", "🚛 نقل ثقيل / تريلا"],
-        departments: [
-            { code: "02", name: "فريش 🥬", type: "FRESH" },
-            { code: "01", name: "Non-Food 📦", type: "NON_FOOD" }
-        ],
-        graceMinutes: 20
+    const DEFAULT_LABELS = {
+        cage: "Cage",
+        po: "أمر التوريد (PO)",
+        supplier: "المورد",
+        supplierCode: "كود المورد"
     };
+
+    const DEFAULT_DEPARTMENTS = [
+        { code: "1", name: "FMCG - Fast Moving Consumer Goods .1", isFreshDept2: false, sections: ["01", "20", "21", "25"] },
+        { code: "2", name: "Fresh Food .2", isFreshDept2: true, sections: ["02", "10", "11", "12", "14"] },
+        { code: "3", name: "LHH - Light House Hold .3", isFreshDept2: false, sections: ["30", "31"] },
+        { code: "5", name: "TXT - Textiles .5", isFreshDept2: false, sections: ["50", "51"] },
+        { code: "6", name: "OPSS - Other Product Self Service .6", isFreshDept2: false, sections: ["60"] },
+        { code: "7", name: "Exceptions - Non Fresh .7", isFreshDept2: false, sections: ["70"] },
+        { code: "8", name: "Exceptions - Fresh Food .8", isFreshDept2: true, sections: ["80"] }
+    ];
+
+    let portalSettings = {
+        companyName: "Smart Access Portal",
+        branches: ["الفرع الرئيسي"],
+        departments: [...DEFAULT_DEPARTMENTS],
+        customLabels: { ...DEFAULT_LABELS },
+        vehicleTypes: ["جامبو", "دبابة", "فان", "ثلثين / تريلا", "بدون سيارة أو ملاكي"],
+        overrideSecretSalt: "73",
+        oneTimePoOverrides: {}
+    };
+
+    function getDateIso(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function computeDailyOverrideCode() {
+        const d = new Date();
+        const salt = Number(portalSettings.overrideSecretSalt) || 73;
+        return String(((d.getDate() * 37 + (d.getMonth() + 1) * 19 + salt) % 9000) + 1000);
+    }
 
     async function initPortal() {
         try {
-            const snap = await getDoc(doc(db, "settings", "general"));
-            if (snap.exists()) {
-                const d = snap.data();
-                if (d.branches) dynamicSettings.branches = d.branches.filter(b => b.approved !== false).map(b => typeof b === 'string' ? b : b.name);
-                if (d.purposes) dynamicSettings.purposes = d.purposes.filter(p => p.approved !== false).map(p => typeof p === 'string' ? p : p.name);
-                if (d.vehicleTypes && d.vehicleTypes.length) dynamicSettings.vehicleTypes = d.vehicleTypes.filter(v => v.approved !== false).map(v => typeof v === 'string' ? v : v.name);
-                if (d.departments && d.departments.length) dynamicSettings.departments = d.departments;
-                if (d.graceMinutes) dynamicSettings.graceMinutes = Number(d.graceMinutes) || 20;
+            const tSnap = await getDoc(doc(db, "tenants", tenantId));
+            if (tSnap.exists() && tSnap.data().companyName) {
+                portalSettings.companyName = tSnap.data().companyName;
+            }
+
+            const sSnap = await getDoc(doc(db, "tenant_settings", tenantId));
+            if (sSnap.exists()) {
+                const d = sSnap.data();
+                if (d.companyName) portalSettings.companyName = d.companyName;
+                if (d.branches && d.branches.length) portalSettings.branches = d.branches.map(b => typeof b === 'string' ? b : b.name);
+                if (d.departments && d.departments.length) portalSettings.departments = d.departments;
+                if (d.customLabels) portalSettings.customLabels = { ...DEFAULT_LABELS, ...d.customLabels };
+                if (d.vehicleTypes && d.vehicleTypes.length) portalSettings.vehicleTypes = d.vehicleTypes.map(v => typeof v === 'string' ? v : v.name);
+                if (d.overrideSecretSalt) portalSettings.overrideSecretSalt = String(d.overrideSecretSalt);
+                if (d.oneTimePoOverrides) portalSettings.oneTimePoOverrides = d.oneTimePoOverrides;
             }
         } catch (e) { console.log(e); }
 
-        if (urlBranch) {
-            document.getElementById('branchNameDisplay').textContent = urlBranch;
-            document.getElementById('branchSelectWrap').style.display = 'none';
-        } else {
-            document.getElementById('branchNameDisplay').textContent = dynamicSettings.branches[0] || "Degla";
-            document.getElementById('branchSelectWrap').style.display = 'block';
-            document.getElementById('branchSelect').innerHTML = dynamicSettings.branches.map(b => `<option value="${b}">${b}</option>`).join('');
-            document.getElementById('branchSelect').addEventListener('change', (e) => {
-                document.getElementById('branchNameDisplay').textContent = e.target.value;
-            });
-        }
+        document.getElementById('portalCompanyName').textContent = portalSettings.companyName;
 
-        document.getElementById('purposeSelect').innerHTML = dynamicSettings.purposes.map(p => `<option value="${p}">${p}</option>`).join('');
-        document.getElementById('vehicleTypeSelect').innerHTML = dynamicSettings.vehicleTypes.map(v => `<option value="${v}">${v}</option>`).join('');
-        toggleSupplierFields();
+        const L = portalSettings.customLabels;
+        document.getElementById('tabSupplierText').textContent = `حجز موعد (${L.supplier})`;
+        document.getElementById('supFormHeading').textContent = `🚚 تسجيل حجز (${L.supplier})`;
+        document.getElementById('lblSupCode').textContent = `${L.supplierCode} *`;
+        document.getElementById('lblSupCompany').textContent = `اسم ${L.supplier} / الشركة *`;
+        document.getElementById('lblPoInput').textContent = `${L.po} *`;
 
-        // استعادة تذكرة المورد النشطة إن وجدت في نفس المتصفح
-        const savedTicketId = localStorage.getItem('activeSupplierDeliveryId');
-        if (savedTicketId) {
-            listenToSupplierTicket(savedTicketId);
-        }
+        const branchOpts = portalSettings.branches.map(b => `<option value="${b}">${b}</option>`).join('');
+        ['supBranch', 'trackBranchSelect', 'visBranch'].forEach(id => {
+            const el = document.getElementById(id);
+            el.innerHTML = branchOpts;
+            if (preselectedBranch && portalSettings.branches.includes(preselectedBranch)) {
+                el.value = preselectedBranch;
+            }
+        });
+
+        const dateSel = document.getElementById('supDate');
+        dateSel.innerHTML = `
+            <option value="${getDateIso(0)}">اليوم (${getDateIso(0)})</option>
+            <option value="${getDateIso(1)}">غداً (${getDateIso(1)})</option>
+            <option value="${getDateIso(2)}">بعد غد (${getDateIso(2)})</option>
+        `;
+        checkCutoffRule();
+
+        const deptSel = document.getElementById('supDept');
+        deptSel.innerHTML = portalSettings.departments.map((d, idx) => `<option value="${idx}">${d.name}</option>`).join('');
+        updateDeptSections();
+
+        document.getElementById('supVehicle').innerHTML = portalSettings.vehicleTypes.map(v => `<option value="${v}">${v}</option>`).join('');
+
+        if (initialMode === "visitor") switchMode('VISITOR');
+        else if (initialMode === "track") switchMode('TRACK');
     }
 
     window.switchMode = (mode) => {
-        document.getElementById('portalAlert').style.display = 'none';
-        if (mode === 'IN') {
-            document.getElementById('tabInBtn').classList.add('active');
-            document.getElementById('tabOutBtn').classList.remove('active');
-            document.getElementById('checkInForm').style.display = 'block';
-            document.getElementById('checkOutForm').style.display = 'none';
+        ['secSupplierForm', 'secLiveTrack', 'secVisitorForm'].forEach(id => document.getElementById(id).style.display = 'none');
+        ['btnModeSupplier', 'btnModeTrack', 'btnModeVisitor'].forEach(id => document.getElementById(id).classList.remove('active'));
+
+        if (mode === 'SUPPLIER') {
+            document.getElementById('secSupplierForm').style.display = 'block';
+            document.getElementById('btnModeSupplier').classList.add('active');
+        } else if (mode === 'TRACK') {
+            document.getElementById('secLiveTrack').style.display = 'block';
+            document.getElementById('btnModeTrack').classList.add('active');
+            listenLiveQueue();
         } else {
-            document.getElementById('tabOutBtn').classList.add('active');
-            document.getElementById('tabInBtn').classList.remove('active');
-            document.getElementById('checkOutForm').style.display = 'block';
-            document.getElementById('checkInForm').style.display = 'none';
+            document.getElementById('secVisitorForm').style.display = 'block';
+            document.getElementById('btnModeVisitor').classList.add('active');
         }
     };
 
-    window.toggleSupplierFields = () => {
-        const purpose = document.getElementById('purposeSelect').value;
-        const isSupplier = purpose.includes("توريد");
-        const box = document.getElementById('supplierFieldsBox');
-        box.style.display = isSupplier ? 'block' : 'none';
-
-        document.getElementById('supplierCodeInput').required = isSupplier;
-        document.getElementById('poNumberInput').required = isSupplier;
-        document.getElementById('deptCodeInput').required = isSupplier;
-        document.getElementById('sectionCodeInput').required = isSupplier;
+    window.checkCutoffRule = () => {
+        const selectedDate = document.getElementById('supDate').value;
+        const isToday = selectedDate === getDateIso(0);
+        const nowHour = new Date().getHours();
+        const needsOverride = isToday && nowHour >= 12;
+        document.getElementById('overrideBox').style.display = needsOverride ? 'block' : 'none';
     };
 
-    window.updateDeptPreview = () => {
-        const raw = document.getElementById('deptCodeInput').value.trim();
-        const preview = document.getElementById('deptPreviewText');
-        const matched = dynamicSettings.departments.find(d => d.code === raw || (raw === "2" && d.code === "02") || (raw === "1" && d.code === "01"));
-        if (matched) {
-            preview.innerHTML = `✅ الإدارة المحددة: <strong>${matched.name} (${matched.code})</strong>`;
-            preview.style.color = "#065f46";
-            preview.style.borderColor = "#10b981";
+    window.updateDeptSections = () => {
+        const idx = Number(document.getElementById('supDept').value) || 0;
+        const dept = portalSettings.departments[idx] || { sections: [] };
+        const secSel = document.getElementById('supSection');
+        if (dept.sections && dept.sections.length) {
+            secSel.innerHTML = dept.sections.map(s => `<option value="${s}">${s}</option>`).join('');
         } else {
-            preview.innerHTML = `💡 اكتب رقم الإدارة (02 للفريش أو 01 للـ Non-Food)`;
-            preview.style.color = "#2563eb";
-            preview.style.borderColor = "#bfdbfe";
+            secSel.innerHTML = `<option value="عام">عام</option>`;
         }
     };
 
-    window.handleImageUpload = (event) => {
-        const file = event.target.files[0];
+    window.autoFillSupplierProfile = async () => {
+        const code = document.getElementById('supCode').value.trim();
+        const alertEl = document.getElementById('supBlockAlert');
+        alertEl.style.display = 'none';
+        if (!code) return;
+
+        try {
+            const profId = `${tenantId}_${code}`;
+            const pSnap = await getDoc(doc(db, "supplier_profiles", profId));
+            if (pSnap.exists()) {
+                const p = pSnap.data();
+                if (p.supplierName) document.getElementById('supCompany').value = p.supplierName;
+                if (p.driverName) document.getElementById('supDriverName').value = p.driverName;
+                if (p.driverPhone) document.getElementById('supDriverPhone').value = p.driverPhone;
+                if (p.driverIdNumber) document.getElementById('supDriverIdNum').value = p.driverIdNumber;
+                if (p.registrarName) document.getElementById('supRegistrarName').value = p.registrarName;
+
+                if (p.isBlocked) {
+                    alertEl.textContent = "⛔ عذراً، هذا الحساب موقوف مؤقتاً بسبب تكرار التأخير. يرجى مراجعة الإدارة.";
+                    alertEl.style.display = 'block';
+                }
+            }
+        } catch (e) { console.log(e); }
+    };
+
+    window.compressSelectedImage = (input, target) => {
+        const file = input.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = (ev) => {
             const img = new Image();
             img.onload = () => {
                 const canvas = document.createElement('canvas');
-                const maxW = 650;
-                const scale = maxW / img.width;
-                canvas.width = maxW;
+                const maxW = 700;
+                const scale = Math.min(1, maxW / img.width);
+                canvas.width = img.width * scale;
                 canvas.height = img.height * scale;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                compressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
-                const previewImg = document.getElementById('idPreviewImg');
-                previewImg.src = compressedBase64;
-                previewImg.style.display = 'inline-block';
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+                if (target === 'sup') compressedSupImg = dataUrl;
+                else compressedVisImg = dataUrl;
             };
-            img.src = e.target.result;
+            img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
     };
 
-    function showAlert(msg, isSuccess) {
-        const alertBox = document.getElementById('portalAlert');
-        alertBox.className = `alert-msg ${isSuccess ? 'alert-success' : 'alert-error'}`;
-        alertBox.innerHTML = msg;
-        alertBox.style.display = 'block';
-    }
-
-    // إرسال نموذج الدخول (عادي أو توريد بضاعة)
-    document.getElementById('checkInForm').addEventListener('submit', async (e) => {
+    document.getElementById('supplierBookingForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const btn = document.getElementById('submitInBtn');
+        const btn = document.getElementById('submitSupBtn');
+        const branch = document.getElementById('supBranch').value;
+        const date = document.getElementById('supDate').value;
+        const supplierCode = document.getElementById('supCode').value.trim();
+        const company = document.getElementById('supCompany').value.trim();
+        const poNumber = document.getElementById('supPo').value.trim();
+        const deptIdx = Number(document.getElementById('supDept').value) || 0;
+        const deptObj = portalSettings.departments[deptIdx] || { name: "عام", isFreshDept2: false };
+        const sectionCode = document.getElementById('supSection').value;
+        const operationType = document.getElementById('supOpType').value;
+        const vehicleType = document.getElementById('supVehicle').value;
+        const plateNumber = document.getElementById('supPlate').value.trim();
+        const name = document.getElementById('supDriverName').value.trim();
+        const phone = document.getElementById('supDriverPhone').value.trim();
+        const idNumber = document.getElementById('supDriverIdNum').value.trim();
+        const registrarName = document.getElementById('supRegistrarName').value.trim();
+
+        const isToday = date === getDateIso(0);
+        const needsOverride = isToday && new Date().getHours() >= 12;
+        let isManagerOverride = false;
+
+        if (needsOverride) {
+            const enteredCode = document.getElementById('supOverrideCode').value.trim();
+            const dailyCode = computeDailyOverrideCode();
+            const oneTimeCode = portalSettings.oneTimePoOverrides ? portalSettings.oneTimePoOverrides[poNumber] : null;
+
+            if (enteredCode === dailyCode) {
+                isManagerOverride = true;
+            } else if (oneTimeCode && enteredCode === String(oneTimeCode)) {
+                isManagerOverride = true;
+                const updatedOverrides = { ...portalSettings.oneTimePoOverrides };
+                delete updatedOverrides[poNumber];
+                await setDoc(doc(db, "tenant_settings", tenantId), { oneTimePoOverrides: updatedOverrides }, { merge: true });
+            } else {
+                alert("⛔ كود الاستثناء غير صحيح! الحجز لنفس اليوم بعد الساعة 12:00 ظهراً يتطلب كوداً صحيحاً من الإدارة.");
+                return;
+            }
+        }
+
+        btn.disabled = true;
+        btn.textContent = "جاري تسجيل الحجز...";
+
+        try {
+            const profRef = doc(db, "supplier_profiles", `${tenantId}_${supplierCode}`);
+            const profSnap = await getDoc(profRef);
+            if (profSnap.exists() && profSnap.data().isBlocked) {
+                alert("⛔ لا يمكن إتمام الحجز لأن حساب المورد موقوف من الإدارة.");
+                btn.disabled = false;
+                btn.textContent = "✅ تأكيد الحجز واستخراج رقم الرسالة";
+                return;
+            }
+
+            if (tenantId !== "default") {
+                const tRef = doc(db, "tenants", tenantId);
+                const tSnap = await getDoc(tRef);
+                if (tSnap.exists()) {
+                    const tData = tSnap.data();
+                    if (tData.isActive === false || Number(tData.walletBalance || 0) <= 0) {
+                        alert("⛔ بوابة الحجز متوقفة حالياً لهذه الشركة. يرجى مراجعة الإدارة.");
+                        btn.disabled = false;
+                        btn.textContent = "✅ تأكيد الحجز واستخراج رقم الرسالة";
+                        return;
+                    }
+                    await updateDoc(tRef, {
+                        walletBalance: increment(-1),
+                        totalBookingsCount: increment(1)
+                    });
+                }
+            }
+
+            const bookingCode = String(Math.floor(1000 + Math.random() * 9000));
+            const registeredTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+            const visitDoc = await addDoc(collection(db, "visits"), {
+                tenantId,
+                branch,
+                date,
+                shift: new Date().getHours() < 16 ? "صباحية" : "مسائية",
+                name,
+                phone,
+                idNumber,
+                company,
+                purpose: `توريد (${poNumber}) - رسالة #${bookingCode}`,
+                isSupplierAutoVisit: true,
+                checkIn: "في انتظار الاستلام",
+                checkOut: "لم يدخل بعد",
+                idImage: compressedSupImg || ""
+            });
+
+            await addDoc(collection(db, "supplier_deliveries"), {
+                tenantId,
+                branch,
+                date,
+                bookingCode,
+                supplierCode,
+                company,
+                poNumber,
+                deptName: deptObj.name,
+                isFreshDept2: Boolean(deptObj.isFreshDept2),
+                sectionCode,
+                operationType,
+                vehicleType,
+                plateNumber,
+                name,
+                phone,
+                idNumber,
+                registrarName,
+                isManagerOverride,
+                status: "WAITING",
+                linkedVisitId: visitDoc.id,
+                registeredTime,
+                registeredAtMs: Date.now(),
+                idImage: compressedSupImg || ""
+            });
+
+            await setDoc(profRef, {
+                tenantId,
+                supplierCode,
+                supplierName: company,
+                driverName: name,
+                driverPhone: phone,
+                driverIdNumber: idNumber,
+                registrarName,
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            lastCreatedBookingCode = bookingCode;
+            document.getElementById('ticketBookingCode').textContent = bookingCode;
+            document.getElementById('ticketDetailsText').textContent = `الفرع: ${branch} | التاريخ: ${date} | ${poNumber}`;
+            document.getElementById('bookingSuccessTicket').style.display = 'block';
+            document.getElementById('supplierBookingForm').reset();
+            compressedSupImg = "";
+        } catch (err) {
+            alert("حدث خطأ أثناء التسجيل: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "✅ تأكيد الحجز واستخراج رقم الرسالة";
+        }
+    });
+
+    window.goToLiveQueueWithCode = () => {
+        document.getElementById('trackBranchSelect').value = document.getElementById('supBranch').value || portalSettings.branches[0];
+        document.getElementById('trackSearchInput').value = lastCreatedBookingCode;
+        switchMode('TRACK');
+    };
+
+    window.listenLiveQueue = () => {
+        if (unsubPublicQueue) unsubPublicQueue();
+        const branch = document.getElementById('trackBranchSelect').value;
+        const today = getDateIso(0);
+
+        const q = query(
+            collection(db, "supplier_deliveries"),
+            where("tenantId", "==", tenantId),
+            where("branch", "==", branch),
+            where("date", "==", today)
+        );
+
+        unsubPublicQueue = onSnapshot(q, (snap) => {
+            publicQueueItems = [];
+            snap.forEach(d => publicQueueItems.push({ id: d.id, ...d.data() }));
+            publicQueueItems.sort((a, b) => (a.registeredAtMs || 0) - (b.registeredAtMs || 0));
+            renderPublicQueue();
+        });
+    };
+
+    window.renderPublicQueue = () => {
+        const container = document.getElementById('publicQueueContainer');
+        const q = document.getElementById('trackSearchInput').value.trim().toLowerCase();
+        const activeItems = publicQueueItems.filter(x => !["COMPLETED", "EXPIRED", "REJECTED"].includes(x.status));
+        const filtered = activeItems.filter(x =>
+            !q || String(x.bookingCode).includes(q) || String(x.company || '').toLowerCase().includes(q)
+        );
+
+        if (!filtered.length) {
+            container.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b; font-weight:700;">لا توجد سيارات في الطابور حالياً لهذا الفرع.</div>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map((item, idx) => {
+            let statusText = `⏳ في الانتظار (الترتيب: ${idx + 1})`;
+            let badgeStyle = "background:#fef3c7; color:#92400e;";
+            let cardClass = "";
+
+            if (item.status === "CALLED") {
+                statusText = `📣 تم استدعاؤك! توجه للبوابة قبل ${item.deadlineTimeStr || ''}`;
+                badgeStyle = "background:#d1fae5; color:#065f46;";
+                cardClass = "called";
+            } else if (item.status === "RECEIVING") {
+                statusText = `🚚 جاري الاستلام على: ${item.assignedCage || ''}`;
+                badgeStyle = "background:#dbeafe; color:#1e40af;";
+                cardClass = "receiving";
+            } else if (item.status === "PAUSED") {
+                statusText = `⏸️ متوقف مؤقتاً على: ${item.assignedCage || ''}`;
+                badgeStyle = "background:#ffedd5; color:#9a3412;";
+            }
+
+            return `
+                <div class="queue-item ${cardClass}">
+                    <div>
+                        <div style="font-size:18px; font-weight:800; color:var(--primary); font-family:monospace;">#${item.bookingCode} — ${item.company}</div>
+                        <div style="font-size:12px; color:#64748b;">${item.deptName || ''} | ${item.vehicleType}</div>
+                    </div>
+                    <span class="badge" style="${badgeStyle}">${statusText}</span>
+                </div>
+            `;
+        }).join('');
+    };
+
+    document.getElementById('visitorRegForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submitVisBtn');
         btn.disabled = true;
         btn.textContent = "جاري التسجيل...";
 
         try {
-            const branch = urlBranch || document.getElementById('branchSelect').value;
-            const shift = document.getElementById('shiftSelect').value;
-            const purpose = document.getElementById('purposeSelect').value;
-            const name = document.getElementById('visitorName').value.trim();
-            const phone = document.getElementById('visitorPhone').value.trim();
-            const idNumber = document.getElementById('visitorId').value.trim();
-            const company = document.getElementById('visitorCompany').value.trim();
-            const securityOfficer = document.getElementById('securityOfficerInput').value.trim() || "تسجيل ذاتي (QR)";
-
-            // التحقق من حظر الزائر العادي
-            const profSnap = await getDoc(doc(db, "visitor_profiles", idNumber));
-            let statusLabel = "زائر عادي";
-            if (profSnap.exists()) {
-                const pData = profSnap.data();
-                statusLabel = pData.statusLabel || "زائر عادي";
-                if (pData.isBlocked) {
-                    showAlert(`⛔ عذراً، هذا الرقم مسجل كـ (${statusLabel}) وممنوع من الدخول. يرجى مراجعة الإدارة.`, false);
-                    btn.disabled = false;
-                    btn.textContent = "تأكيد تسجيل الدخول";
-                    return;
-                }
-            }
-
-            const now = new Date();
-            const dateStr = now.toISOString().split('T')[0];
-            const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-
-            // مسار 1: توريد بضاعة (المستقل بالكامل)
-            if (purpose.includes("توريد")) {
-                const supplierCode = document.getElementById('supplierCodeInput').value.trim();
-                const poNumber = document.getElementById('poNumberInput').value.trim();
-                const vehicleType = document.getElementById('vehicleTypeSelect').value;
-                let deptCode = document.getElementById('deptCodeInput').value.trim();
-                if (deptCode === "2") deptCode = "02";
-                if (deptCode === "1") deptCode = "01";
-                const sectionCode = document.getElementById('sectionCodeInput').value.trim();
-
-                // فحص سجل تقييم وحظر المورد
-                const supProfSnap = await getDoc(doc(db, "supplier_profiles", supplierCode));
-                if (supProfSnap.exists() && supProfSnap.data().isBlocked) {
-                    const lateCount = supProfSnap.data().lateCount || 1;
-                    showAlert(`⛔ تم إيقاف التسجيل الذاتي لكود المورد (${supplierCode}) بسبب التأخر عن الموعد المحدد (${lateCount} مرات).<br>يرجى التوجه لإدارة الاستلام لفتح التسجيل يدوياً.`, false);
-                    btn.disabled = false;
-                    btn.textContent = "تأكيد تسجيل الدخول";
-                    return;
-                }
-
-                const matchedDept = dynamicSettings.departments.find(d => d.code === deptCode) || {
-                    code: deptCode,
-                    name: deptCode === "02" ? "فريش 🥬" : (deptCode === "01" ? "Non-Food 📦" : `إدارة ${deptCode}`),
-                    type: deptCode === "02" ? "FRESH" : "NON_FOOD"
-                };
-
-                const bookingCode = "SUP-" + Math.floor(1000 + Math.random() * 9000);
-
-                const docRef = await addDoc(collection(db, "supplier_deliveries"), {
-                    bookingCode,
-                    branch,
-                    shift,
-                    date: dateStr,
-                    registeredTime: timeStr,
-                    registeredAtMs: Date.now(),
-                    name,
-                    phone,
-                    idNumber,
-                    company,
-                    supplierCode,
-                    poNumber,
-                    vehicleType,
-                    confirmedVehicleType: vehicleType,
-                    deptCode: matchedDept.code,
-                    deptName: matchedDept.name,
-                    deptType: matchedDept.type,
-                    sectionCode,
-                    idImage: compressedBase64,
-                    status: "WAITING", // WAITING | CALLED | EXPIRED | RECEIVING | COMPLETED
-                    graceMinutes: dynamicSettings.graceMinutes,
-                    calledAtMs: null,
-                    receivingStartedAtMs: null,
-                    receivingEndedAtMs: null,
-                    receivedByEmail: "",
-                    receivedByName: "",
-                    timestamp: serverTimestamp()
-                });
-
-                localStorage.setItem('activeSupplierDeliveryId', docRef.id);
-                document.getElementById('checkInForm').reset();
-                listenToSupplierTicket(docRef.id);
-            } else {
-                // مسار 2: الزائر العادي (يعمل كما هو تماماً دون أي تغيير)
-                await addDoc(collection(db, "visits"), {
-                    branch,
-                    shift,
-                    date: dateStr,
-                    name,
-                    phone,
-                    idNumber,
-                    purpose,
-                    company,
-                    securityOfficer,
-                    actionByEmail: "تسجيل ذاتي (QR)",
-                    idImage: compressedBase64,
-                    checkIn: timeStr,
-                    checkOut: "لم يخرج بعد",
-                    statusAtEntry: statusLabel,
-                    timestamp: serverTimestamp()
-                });
-
-                showAlert(`✅ تم تسجيل دخولك بنجاح في فرع (${branch}) الساعة ${timeStr}.`, true);
-                document.getElementById('checkInForm').reset();
-                document.getElementById('idPreviewImg').style.display = 'none';
-                compressedBase64 = "";
-            }
+            const nowStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+            await addDoc(collection(db, "visits"), {
+                tenantId,
+                branch: document.getElementById('visBranch').value,
+                date: getDateIso(0),
+                shift: new Date().getHours() < 16 ? "صباحية" : "مسائية",
+                name: document.getElementById('visName').value.trim(),
+                phone: document.getElementById('visPhone').value.trim(),
+                idNumber: document.getElementById('visIdNum').value.trim(),
+                company: document.getElementById('visCompany').value.trim(),
+                purpose: document.getElementById('visPurpose').value.trim(),
+                isSupplierAutoVisit: false,
+                checkIn: nowStr,
+                checkOut: "لم يخرج بعد",
+                idImage: compressedVisImg || ""
+            });
+            alert("✅ تم تسجيل دخول الزائر بنجاح.");
+            document.getElementById('visitorRegForm').reset();
+            compressedVisImg = "";
         } catch (err) {
-            showAlert(`حدث خطأ في الاتصال: ${err.message}`, false);
+            alert("حدث خطأ: " + err.message);
         } finally {
             btn.disabled = false;
-            btn.textContent = "تأكيد تسجيل الدخول";
-        }
-    });
-
-    // متابعة تذكرة المورد لحظياً + عداد الـ 20 دقيقة
-    function listenToSupplierTicket(deliveryDocId) {
-        if (ticketUnsubscribe) ticketUnsubscribe();
-        if (countdownInterval) clearInterval(countdownInterval);
-
-        document.getElementById('mainFormsContainer').style.display = 'none';
-        document.getElementById('supplierTicketScreen').style.display = 'block';
-
-        ticketUnsubscribe = onSnapshot(doc(db, "supplier_deliveries", deliveryDocId), (docSnap) => {
-            if (!docSnap.exists()) {
-                exitTicketScreen();
-                return;
-            }
-            const d = docSnap.data();
-            document.getElementById('ticketBookingNumber').textContent = d.bookingCode;
-            document.getElementById('ticketMetaInfo').textContent = `أمر توريد: ${d.poNumber} | إدارة: ${d.deptName} | فرع: ${d.branch}`;
-
-            const banner = document.getElementById('ticketStatusBanner');
-            const titleEl = document.getElementById('ticketStatusTitle');
-            const descEl = document.getElementById('ticketStatusDesc');
-            const timerEl = document.getElementById('ticketCountdown');
-
-            if (countdownInterval) clearInterval(countdownInterval);
-
-            if (d.status === "WAITING") {
-                banner.className = "status-banner status-waiting";
-                titleEl.textContent = "⏳ طلبك في قائمة انتظار الاستلام";
-                descEl.textContent = "يرجى الانتظار، سيصلك إشعار فوري هنا وتنبيه بالتحرك للرصيف عند دورك.";
-                timerEl.style.display = "none";
-            } else if (d.status === "CALLED") {
-                banner.className = "status-banner status-called";
-                const mins = d.graceMinutes || 20;
-                titleEl.textContent = `📣 حان دورك! توجه لمنطقة الاستلام خلال ${mins} دقيقة`;
-                descEl.textContent = `أبرز رقم الرسالة (${d.bookingCode}) ورقم أمر التوريد (${d.poNumber}) لموظف الاستلامات فوراً.`;
-                timerEl.style.display = "block";
-                playBeepSound();
-
-                const deadlineMs = (d.calledAtMs || Date.now()) + (mins * 60 * 1000);
-                countdownInterval = setInterval(async () => {
-                    const diff = deadlineMs - Date.now();
-                    if (diff <= 0) {
-                        clearInterval(countdownInterval);
-                        timerEl.textContent = "00:00";
-                        // انتهاء المهلة تلقائياً وحظر المورد لحين مراجعة الأدمن
-                        await markSupplierExpired(deliveryDocId, d);
-                    } else {
-                        const m = Math.floor(diff / 60000);
-                        const s = Math.floor((diff % 60000) / 1000);
-                        timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-                    }
-                }, 1000);
-            } else if (d.status === "EXPIRED") {
-                banner.className = "status-banner status-expired";
-                titleEl.textContent = "⛔ تم إلغاء الدور لتجاوز المهلة المحددة";
-                descEl.textContent = "لقد تأخرت عن الموعد المحدد للاستلام، وتم إيقاف التسجيل الذاتي لحسابك لحين مراجعة إدارة الاستلام.";
-                timerEl.style.display = "none";
-            } else if (d.status === "RECEIVING") {
-                banner.className = "status-banner status-receiving";
-                titleEl.textContent = "🚚 جاري استلام وتفريغ البضاعة حالياً";
-                descEl.textContent = `تم تأكيد وصولك لدى قسم (${d.deptName}) بواسطة موظف الاستلامات.`;
-                timerEl.style.display = "none";
-            } else if (d.status === "COMPLETED") {
-                banner.className = "status-banner status-called";
-                titleEl.textContent = "✅ تم إنهاء عملية الاستلام بنجاح";
-                descEl.textContent = "شكراً لالتزامك بالمواعيد، يمكنك المغادرة الآن.";
-                timerEl.style.display = "none";
-                localStorage.removeItem('activeSupplierDeliveryId');
-            }
-        });
-    }
-
-    async function markSupplierExpired(deliveryDocId, deliveryData) {
-        try {
-            await updateDoc(doc(db, "supplier_deliveries", deliveryDocId), {
-                status: "EXPIRED",
-                expiredAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
-            });
-
-            const profRef = doc(db, "supplier_profiles", deliveryData.supplierCode);
-            const profSnap = await getDoc(profRef);
-            const prevLate = profSnap.exists() ? (profSnap.data().lateCount || 0) : 0;
-
-            await setDoc(profRef, {
-                supplierCode: deliveryData.supplierCode,
-                supplierName: deliveryData.company,
-                isBlocked: true,
-                lateCount: prevLate + 1,
-                lastLateReason: `تأخر عن المهلة (${deliveryData.graceMinutes || 20} دقيقة) - حجز ${deliveryData.bookingCode}`,
-                lastLateDate: deliveryData.date
-            }, { merge: true });
-        } catch (e) { console.log(e); }
-    }
-
-    function playBeepSound() {
-        try {
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = ctx.createOscillator();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, ctx.currentTime);
-            osc.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.35);
-        } catch (e) {}
-    }
-
-    window.exitTicketScreen = () => {
-        if (ticketUnsubscribe) ticketUnsubscribe();
-        if (countdownInterval) clearInterval(countdownInterval);
-        localStorage.removeItem('activeSupplierDeliveryId');
-        document.getElementById('supplierTicketScreen').style.display = 'none';
-        document.getElementById('mainFormsContainer').style.display = 'block';
-    };
-
-    // تسجيل خروج الزائر العادي
-    document.getElementById('checkOutForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const btn = document.getElementById('submitOutBtn');
-        btn.disabled = true;
-        btn.textContent = "جاري البحث...";
-
-        try {
-            const idNum = document.getElementById('checkOutIdInput').value.trim();
-            const q = query(collection(db, "visits"), where("idNumber", "==", idNum));
-            const snap = await getDocs(q);
-
-            let openDoc = null;
-            snap.forEach(d => {
-                if (d.data().checkOut === "لم يخرج بعد") openDoc = d;
-            });
-
-            if (!openDoc) {
-                showAlert("⚠️ لم يتم العثور على تسجيل دخول نشط لهذا الرقم، أو تم تسجيل خروجه مسبقاً.", false);
-            } else {
-                const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-                await updateDoc(doc(db, "visits", openDoc.id), {
-                    checkOut: timeStr,
-                    checkOutByEmail: "تسجيل خروج ذاتي (QR)"
-                });
-                showAlert(`✅ تم تسجيل خروج (${openDoc.data().name}) بنجاح الساعة ${timeStr}.`, true);
-                document.getElementById('checkOutForm').reset();
-            }
-        } catch (err) {
-            showAlert(`حدث خطأ: ${err.message}`, false);
-        } finally {
-            btn.disabled = false;
-            btn.textContent = "تأكيد تسجيل الخروج";
+            btn.textContent = "🪪 تسجيل الدخول للبوابة";
         }
     });
 
