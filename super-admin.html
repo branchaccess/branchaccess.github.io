@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة منصة Smart Access | Super Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --border: #cbd5e1;
+        }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { margin: 0; background: var(--bg); color: #1e293b; }
+
+        .login-overlay { position: fixed; inset: 0; background: linear-gradient(135deg, #090d16 0%, #1e293b 100%); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+        .login-card { background: #fff; width: 100%; max-width: 400px; border-radius: 22px; padding: 28px 24px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+
+        .topbar { background: var(--primary); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .topbar h2 { margin: 0; font-size: 18px; color: #38bdf8; }
+
+        .container { max-width: 1200px; margin: 22px auto; padding: 0 16px; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .card h3 { margin-top: 0; font-size: 16px; color: var(--primary); border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+        .form-control { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 4px; }
+        label { font-size: 12px; font-weight: 800; color: #475569; }
+
+        .btn { padding: 9px 15px; border: none; border-radius: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-warning { background: var(--warning); color: #fff; }
+
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #f8fafc; padding: 11px; text-align: right; border-bottom: 2px solid #e2e8f0; color: #64748b; }
+        td { padding: 11px; border-bottom: 1px solid #f1f5f9; }
+        .badge { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+        .b-active { background: #dcfce7; color: #166534; }
+        .b-stopped { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="login-overlay" id="superLoginOverlay">
+    <div class="login-card">
+        <div style="font-size:40px;">👑</div>
+        <h2 style="margin:6px 0;">Super Admin Portal</h2>
+        <p style="font-size:13px; color:#64748b; margin-bottom:18px;">لوحة مالك المنصة لإدارة الشركات والاشتراكات</p>
+        <form id="superLoginForm">
+            <div style="text-align:right; margin-bottom:12px;">
+                <label>بريد مالك المنصة</label>
+                <input type="email" id="supEmail" class="form-control" required>
+            </div>
+            <div style="text-align:right; margin-bottom:16px;">
+                <label>كلمة المرور</label>
+                <input type="password" id="supPass" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">دخول الإدارة العليا</button>
+        </form>
+    </div>
+</div>
+
+<div id="superMain" style="display:none;">
+    <header class="topbar">
+        <h2>👑 منصة Smart Access — الإدارة العليا للشركات</h2>
+        <div style="display:flex; align-items:center; gap:12px;">
+            <span id="superAdminLabel" style="font-size:12px; color:#cbd5e1;"></span>
+            <button class="btn btn-danger" onclick="logoutSuper()">خروج</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h3>➕ إنشاء شركة جديدة + حساب مديرها الأساسي</h3>
+            <form id="createTenantForm">
+                <div class="grid-3" style="margin-bottom:12px;">
+                    <div>
+                        <label>معرّف الشركة بالإنجليزية (بدون مسافات) *</label>
+                        <input type="text" id="newTenantId" class="form-control" placeholder="مثال: noda_market" required>
+                    </div>
+                    <div>
+                        <label>اسم الشركة التجاري *</label>
+                        <input type="text" id="newCompanyName" class="form-control" placeholder="مثال: أسواق نودا" required>
+                    </div>
+                    <div>
+                        <label>الرصيد الافتتاحي (نقاط الحجز) *</label>
+                        <input type="number" id="newWalletBalance" class="form-control" value="100" required>
+                    </div>
+                </div>
+                <div class="grid-3" style="margin-bottom:14px;">
+                    <div>
+                        <label>اسم مدير الشركة *</label>
+                        <input type="text" id="newOwnerName" class="form-control" placeholder="مثال: أ. محمود سالم" required>
+                    </div>
+                    <div>
+                        <label>بريد مدير الشركة للدخول *</label>
+                        <input type="email" id="newOwnerEmail" class="form-control" placeholder="manager@company.com" required>
+                    </div>
+                    <div>
+                        <label>كلمة مرور مدير الشركة (6 أحرف فأكثر) *</label>
+                        <input type="password" id="newOwnerPass" class="form-control" minlength="6" placeholder="••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success" id="createTenantBtn">✅ إنشاء الشركة وتفعيل حساب المدير</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>🏢 الشركات المشتركة في المنصة</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>معرّف الشركة (Tenant ID)</th>
+                            <th>اسم الشركة</th>
+                            <th>المدير الأساسي</th>
+                            <th>الرصيد المتبقي</th>
+                            <th>إجمالي الحجوزات</th>
+                            <th>الحالة</th>
+                            <th>التحكم</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tenantsTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { initializeFirestore, collection, doc, setDoc, updateDoc, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+    const secondaryApp = initializeApp(firebaseConfig, "TenantOwnerCreator");
+    const secondaryAuth = getAuth(secondaryApp);
+
+    document.getElementById('superLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            await signInWithEmailAndPassword(auth, document.getElementById('supEmail').value.trim(), document.getElementById('supPass').value);
+        } catch (err) {
+            alert("بيانات الدخول غير صحيحة: " + err.message);
+        }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            document.getElementById('superAdminLabel').textContent = user.email;
+            document.getElementById('superLoginOverlay').style.display = 'none';
+            document.getElementById('superMain').style.display = 'block';
+            listenToTenants();
+        } else {
+            document.getElementById('superLoginOverlay').style.display = 'flex';
+            document.getElementById('superMain').style.display = 'none';
+        }
+    });
+
+    window.logoutSuper = () => signOut(auth);
+
+    function listenToTenants() {
+        onSnapshot(collection(db, "tenants"), (snap) => {
+            const tbody = document.getElementById('tenantsTbody');
+            const rows = [];
+            snap.forEach(d => {
+                const t = d.data();
+                const isActive = t.isActive !== false;
+                rows.push(`
+                    <tr>
+                        <td style="font-family:monospace; font-weight:800; color:#2563eb;">${d.id}</td>
+                        <td><strong>${t.companyName || d.id}</strong></td>
+                        <td>${t.ownerEmail || '-'}</td>
+                        <td><strong style="font-size:15px; color:${(t.walletBalance || 0) <= 15 ? '#dc2626' : '#16a34a'};">${t.walletBalance || 0}</strong> نقطة</td>
+                        <td>${t.totalBookingsCount || 0}</td>
+                        <td><span class="badge ${isActive ? 'b-active' : 'b-stopped'}">${isActive ? '✅ نشط' : '⛔ موقوف'}</span></td>
+                        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="btn btn-success" onclick="rechargeTenant('${d.id}')">+ شحن رصيد</button>
+                            <button class="btn ${isActive ? 'btn-warning' : 'btn-primary'}" onclick="toggleTenantStatus('${d.id}', ${!isActive})">${isActive ? 'إيقاف' : 'تفعيل'}</button>
+                        </td>
+                    </tr>
+                `);
+            });
+            tbody.innerHTML = rows.join('') || `<tr><td colspan="7" style="text-align:center; padding:20px;">لا توجد شركات مسجلة بعد.</td></tr>`;
+        });
+    }
+
+    document.getElementById('createTenantForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('createTenantBtn');
+        const tenantId = document.getElementById('newTenantId').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        const companyName = document.getElementById('newCompanyName').value.trim();
+        const walletBalance = Number(document.getElementById('newWalletBalance').value) || 0;
+        const staffName = document.getElementById('newOwnerName').value.trim();
+        const ownerEmail = document.getElementById('newOwnerEmail').value.trim().toLowerCase();
+        const ownerPass = document.getElementById('newOwnerPass').value;
+
+        if (!tenantId) return alert("يرجى إدخال معرّف الشركة بالإنجليزية.");
+
+        btn.disabled = true;
+        btn.textContent = "جاري الإنشاء...";
+
+        try {
+            try {
+                await createUserWithEmailAndPassword(secondaryAuth, ownerEmail, ownerPass);
+                await signOut(secondaryAuth);
+            } catch (authErr) {
+                if (authErr.code !== "auth/email-already-in-use") throw authErr;
+            }
+
+            await setDoc(doc(db, "tenants", tenantId), {
+                companyName,
+                ownerEmail,
+                walletBalance,
+                totalBookingsCount: 0,
+                isActive: true,
+                createdAt: serverTimestamp()
+            });
+
+            await setDoc(doc(db, "admins", ownerEmail), {
+                tenantId,
+                companyName,
+                staffName,
+                role: "company_admin",
+                assignedBranch: "ALL",
+                isActive: true,
+                createdAt: serverTimestamp()
+            });
+
+            await setDoc(doc(db, "tenant_settings", tenantId), {
+                companyName,
+                branches: ["الفرع الرئيسي"],
+                graceMinutes: 20,
+                avgUnloadMinutesPerCage: 15,
+                overrideSecretSalt: "73"
+            }, { merge: true });
+
+            alert(`✅ تم إنشاء شركة (${companyName}) بنجاح!\nمعرّف الشركة: ${tenantId}\nبريد المدير: ${ownerEmail}`);
+            document.getElementById('createTenantForm').reset();
+        } catch (err) {
+            alert("حدث خطأ: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "✅ إنشاء الشركة وتفعيل حساب المدير";
+        }
+    });
+
+    window.rechargeTenant = async (tenantId) => {
+        const amountStr = prompt(`أدخل عدد النقاط المراد إضافتها لرصيد شركة (${tenantId}):`, "100");
+        const amount = Number(amountStr);
+        if (!amount || amount <= 0) return;
+        await updateDoc(doc(db, "tenants", tenantId), {
+            walletBalance: increment(amount)
+        });
+        alert(`✅ تم شحن ${amount} نقطة بنجاح.`);
+    };
+
+    window.toggleTenantStatus = async (tenantId, newState) => {
+        await updateDoc(doc(db, "tenants", tenantId), { isActive: newState });
+    };
+</script>
+</body>
+</html>
