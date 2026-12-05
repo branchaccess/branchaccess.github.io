@@ -8,6 +8,7 @@
     <style>
         :root {
             --primary: #0f172a;
+            --sidebar-bg: #0f172a;
             --accent: #2563eb;
             --supplier: #0d9488;
             --success: #16a34a;
@@ -17,40 +18,161 @@
             --border: #cbd5e1;
         }
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-        body { margin: 0; background: var(--bg); color: #1e293b; padding-bottom: 40px; }
+        body { margin: 0; background: var(--bg); color: #1e293b; min-height: 100vh; display: flex; direction: rtl; }
 
-        .hero-header { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 24px 16px; text-align: center; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; box-shadow: 0 10px 25px rgba(15,23,42,0.18); }
-        .hero-header h1 { margin: 0; font-size: 22px; font-weight: 800; color: #38bdf8; }
-        .hero-header p { margin: 6px 0 0; font-size: 13px; color: #cbd5e1; }
+        /* ================= القائمة الجانبية على أقصى اليمين (RTL) ================= */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 14px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: auto;
+            bottom: 0;
+            z-index: 1000;
+            box-shadow: -4px 0 20px rgba(15, 23, 42, 0.18);
+            transition: transform 0.3s ease;
+        }
+        .sidebar-brand {
+            text-align: center;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .sidebar-brand h1 { margin: 0; font-size: 19px; font-weight: 800; color: #38bdf8; }
+        .sidebar-brand p { margin: 5px 0 0; font-size: 11.5px; color: #94a3b8; line-height: 1.5; }
 
-        .container { max-width: 760px; margin: -18px auto 0; padding: 0 14px; }
+        .sidebar-nav { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            width: 100%;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-align: right;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+        .nav-item.active {
+            background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+            color: #fff;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
 
-        .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #fff; padding: 8px; border-radius: 18px; box-shadow: 0 6px 18px rgba(0,0,0,0.08); margin-bottom: 16px; }
-        .mode-btn { padding: 11px 8px; border: none; border-radius: 12px; background: transparent; font-size: 13px; font-weight: 800; color: #64748b; cursor: pointer; transition: 0.2s; }
-        .mode-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(15,23,42,0.2); }
+        .sidebar-footer {
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 11px;
+            color: #64748b;
+            text-align: center;
+        }
+
+        /* شريط الموبايل العلوي: زر القائمة على أقصى اليمين */
+        .mobile-topbar {
+            display: none;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #fff;
+            padding: 12px 16px;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .menu-toggle-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            padding: 7px 13px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 950;
+        }
+        .sidebar-overlay.show { display: block; }
+
+        /* ================= منطقة المحتوى الرئيسية ================= */
+        .main-wrapper {
+            flex: 1;
+            margin-right: 260px;
+            margin-left: 0;
+            padding: 20px 18px 40px;
+            width: calc(100% - 260px);
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+
+        @media (max-width: 860px) {
+            body { display: block; }
+            .sidebar { right: 0; left: auto; transform: translateX(100%); }
+            .sidebar.open { transform: translateX(0); }
+            .mobile-topbar { display: flex; }
+            .main-wrapper { margin-right: 0; width: 100%; padding: 14px 12px 40px; }
+        }
 
         .card { background: #fff; border-radius: 20px; padding: 20px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(0,0,0,0.04); margin-bottom: 16px; }
-        .card h3 { margin-top: 0; font-size: 16px; color: var(--primary); border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
+        .card h3 { margin-top: 0; font-size: 16px; color: var(--primary); border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 14px; }
+
+        /* شريط تقدم الشاشات (Stepper) */
+        .wizard-stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 16px; background: #f8fafc; padding: 6px; border-radius: 14px; border: 1px solid #e2e8f0; }
+        .step-pill { text-align: center; padding: 8px 6px; border-radius: 10px; font-size: 11.5px; font-weight: 800; color: #64748b; transition: 0.25s; cursor: pointer; }
+        .step-pill.active { background: var(--supplier); color: #fff; box-shadow: 0 3px 8px rgba(13,148,136,0.25); }
+        .step-pill.done { background: #ccfbf1; color: #0f766e; }
+
+        .wizard-screen { display: none; animation: fadeIn 0.25s ease; }
+        .wizard-screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .wizard-nav { display: flex; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+        .btn-prev { flex: 0.45; background: #e2e8f0; color: #334155; }
+        .btn-next { flex: 1; background: var(--accent); color: #fff; }
 
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+        .grid-3 { display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr; gap: 12px; }
+        @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
         label { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 4px; }
         .form-control { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 11px; font-size: 13.5px; font-weight: 600; background: #f8fafc; }
         .form-control:focus { outline: none; border-color: var(--accent); background: #fff; }
 
-        .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14.5px; font-weight: 800; cursor: pointer; transition: 0.2s; }
         .btn-primary { background: var(--accent); color: #fff; }
-        .btn-supplier { background: var(--supplier); color: #fff; }
+        .btn-supplier { background: var(--supplier); color: #fff; flex: 1; }
         .btn-dark { background: var(--primary); color: #fff; }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .alert-box { padding: 12px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px; line-height: 1.6; }
+        .copy-inline-btn { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 8px; padding: 3px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
+        .copy-inline-btn:hover { background: #bae6fd; }
+        .phone-note { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 700; margin-top: 5px; line-height: 1.5; }
+        .email-note { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 700; margin-top: 5px; line-height: 1.5; }
+
+        .alert-box { padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px; line-height: 1.55; }
         .alert-warn { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
         .alert-danger { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
         .alert-info { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; }
 
-        .ticket-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 20px; padding: 22px; text-align: center; margin-top: 14px; }
+        .ticket-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 20px; padding: 22px; text-align: center; margin-top: 10px; }
         .ticket-code { font-size: 40px; font-weight: 800; color: #38bdf8; font-family: monospace; letter-spacing: 4px; margin: 8px 0; }
 
         .queue-item { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -61,202 +183,293 @@
 </head>
 <body>
 
-<header class="hero-header">
-    <h1 id="portalCompanyName">Smart Access Portal</h1>
-    <p id="portalSubtitle">منظومة حجز مواعيد الاستلام وتسجيل الزوار الذكية</p>
-</header>
+<!-- شريط علوي للموبايل: زر القائمة على أقصى اليمين -->
+<div class="mobile-topbar">
+    <button type="button" class="menu-toggle-btn" onclick="toggleMobileSidebar()">? القائمة</button>
+    <div style="font-weight:800; font-size:15px; color:#38bdf8;" id="mobileCompanyName">Smart Access Portal</div>
+</div>
 
-<div class="container">
-    <div class="mode-tabs">
-        <button class="mode-btn active" id="btnModeSupplier" onclick="switchMode('SUPPLIER')">🚚 <span id="tabSupplierText">حجز موعد توريد</span></button>
-        <button class="mode-btn" id="btnModeTrack" onclick="switchMode('TRACK')">📡 متابعة الطابور الحي</button>
-        <button class="mode-btn" id="btnModeVisitor" onclick="switchMode('VISITOR')">🪪 تسجيل زائر</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+
+<!-- القائمة الجانبية على أقصى اليمين (Sidebar) -->
+<aside class="sidebar" id="appSidebar">
+    <div class="sidebar-brand">
+        <h1 id="portalCompanyName">Smart Access Portal</h1>
+        <p id="portalSubtitle">منظومة حجز مواعيد الاستلام وتسجيل الزوار الذكية</p>
     </div>
 
-    <!-- ================= 1. نموذج حجز الموردين ================= -->
-    <section id="secSupplierForm">
-        <div class="card">
-            <h3 id="supFormHeading">🚚 تسجيل حجز موعد استلام</h3>
+    <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" id="btnModeSupplier" onclick="switchMode('SUPPLIER')">
+            <span>??</span>
+            <span id="tabSupplierText">حجز موعد توريد</span>
+        </button>
+        <button type="button" class="nav-item" id="btnModeTrack" onclick="switchMode('TRACK')">
+            <span>??</span>
+            <span>متابعة الطابور الحي</span>
+        </button>
+        <button type="button" class="nav-item" id="btnModeVisitor" onclick="switchMode('VISITOR')">
+            <span>??</span>
+            <span>تسجيل زائر بوابة</span>
+        </button>
+    </nav>
 
-            <div class="alert-box alert-info" id="bookingRulesNotice">
-                ⏰ <strong>مواعيد الحجز:</strong> الحجز متاح لليوم أو ليومين قادمين. الحجز لنفس اليوم متاح قبل الساعة <strong>12:00 ظهراً</strong>، وبعدها يتطلب كود استثناء من الإدارة.
+    <div class="sidebar-footer">
+        Smart Access System © 2026
+    </div>
+</aside>
+
+<!-- المحتوى الرئيسي -->
+<main class="main-wrapper">
+    <div class="container">
+        <!-- ================= 1. نموذج حجز الموردين (نظام 3 شاشات) ================= -->
+        <section id="secSupplierForm">
+            <div class="card">
+                <h3 id="supFormHeading">?? تسجيل حجز موعد استلام</h3>
+
+                <!-- شريط التنقل بين الشاشات الثلاث -->
+                <div class="wizard-stepper" id="wizardStepperBar">
+                    <div class="step-pill active" id="pillStep1" onclick="goToWizardStep(1)">1?? الموعد والمستند</div>
+                    <div class="step-pill" id="pillStep2" onclick="goToWizardStep(2)">2?? السيارة والبالتات</div>
+                    <div class="step-pill" id="pillStep3" onclick="goToWizardStep(3)">3?? المندوب والتأكيد</div>
+                </div>
+
+                <form id="supplierBookingForm">
+                    <!-- ==================== الشاشة 1: الموعد والمستند ==================== -->
+                    <div class="wizard-screen active" id="wizardStep1">
+                        <div class="alert-box alert-info" id="bookingRulesNotice">
+                            ? <strong>مواعيد الحجز:</strong> الحجز متاح لليوم أو ليومين قادمين. الحجز لنفس اليوم متاح قبل الساعة <strong>12:00 ظهراً</strong>، وبعدها يتطلب كود استثناء من الإدارة.
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:12px;">
+                            <div>
+                                <label>الفرع المستلم *</label>
+                                <select id="supBranch" class="form-control" required></select>
+                            </div>
+                            <div>
+                                <label>تاريخ الحضور *</label>
+                                <select id="supDate" class="form-control" onchange="checkCutoffRule()" required></select>
+                            </div>
+                        </div>
+
+                        <div id="overrideBox" class="alert-box alert-warn" style="display:none;">
+                            ?? <strong>تجاوزت الساعة 12:00 ظهراً لحجز اليوم:</strong> يرجى إدخال كود الاستثناء الصادر من الإدارة لإتمام الحجز:
+                            <input type="text" id="supOverrideCode" class="form-control" style="margin-top:8px; background:#fff;" placeholder="أدخل كود الاستثناء">
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:12px;">
+                            <div>
+                                <label id="lblSupCode">كود المورد * (اضغط خارج الحقل لجلب البيانات تلقائياً)</label>
+                                <input type="text" id="supCode" class="form-control" onblur="autoFillSupplierProfile()" placeholder="مثال: 10450" required>
+                            </div>
+                            <div>
+                                <label id="lblSupCompany">اسم الشركة / المورد *</label>
+                                <input type="text" id="supCompany" class="form-control" placeholder="اسم الشركة" required>
+                            </div>
+                        </div>
+
+                        <div id="supBlockAlert" class="alert-box alert-danger" style="display:none;"></div>
+
+                        <div class="grid-2" style="margin-bottom:12px;">
+                            <div>
+                                <label id="lblPoInput">رقم أمر التوريد (PO) *</label>
+                                <input type="text" id="supPo" class="form-control" placeholder="مثال: PO-99812" required>
+                            </div>
+                            <div>
+                                <label>الإدارة المختصة *</label>
+                                <select id="supDept" class="form-control" onchange="updateDeptSections()" required></select>
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div>
+                                <label>القسم الفرعي</label>
+                                <select id="supSection" class="form-control"></select>
+                            </div>
+                            <div>
+                                <label>نوع العملية *</label>
+                                <select id="supOpType" class="form-control" required>
+                                    <option value="توريد بضاعة">توريد بضاعة</option>
+                                    <option value="توريد بضاعة ومرتجع">توريد بضاعة ومرتجع</option>
+                                    <option value="مرتجع فقط">مرتجع فقط</option>
+                                    <option value="تبديل">تبديل</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="wizard-nav">
+                            <button type="button" class="btn btn-next" onclick="goToWizardStep(2)">التالي: بيانات السيارة والبالتات ??</button>
+                        </div>
+                    </div>
+
+                    <!-- ==================== الشاشة 2: السيارة والبالتات ==================== -->
+                    <div class="wizard-screen" id="wizardStep2">
+                        <div class="grid-3" style="margin-bottom:12px;">
+                            <div>
+                                <label>نوع السيارة *</label>
+                                <select id="supVehicle" class="form-control" required></select>
+                            </div>
+                            <div>
+                                <label>عدد السيارات المسلمة *</label>
+                                <input type="number" id="supTrucksCount" class="form-control" min="1" max="50" value="1" required>
+                            </div>
+                            <div>
+                                <label>عدد البالتات المسلمة *</label>
+                                <input type="number" id="supPalletsCount" class="form-control" min="0" max="500" placeholder="مثال: 12" required>
+                            </div>
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:12px;">
+                            <div>
+                                <label>رقم لوحة السيارة (اختياري)</label>
+                                <input type="text" id="supPlate" class="form-control" placeholder="مثال: أ ب ج 1234">
+                            </div>
+                            <div>
+                                <label>الرقم القومي (للمندوب أو السائق - أيهما) *</label>
+                                <input type="text" id="supNationalId" class="form-control" placeholder="أدخل الرقم القومي للمندوب أو السائق" required>
+                            </div>
+                        </div>
+
+                        <div class="wizard-nav">
+                            <button type="button" class="btn btn-prev" onclick="goToWizardStep(1)">?? السابق</button>
+                            <button type="button" class="btn btn-next" onclick="goToWizardStep(3)">التالي: بيانات المندوب والتأكيد ??</button>
+                        </div>
+                    </div>
+
+                    <!-- ==================== الشاشة 3: المندوب والتواصل والتأكيد ==================== -->
+                    <div class="wizard-screen" id="wizardStep3">
+                        <div class="grid-2" style="margin-bottom:12px;">
+                            <div>
+                                <label>اسم المندوب *</label>
+                                <input type="text" id="supRepName" class="form-control" placeholder="الاسم الكامل للمندوب" required>
+                            </div>
+                            <div>
+                                <label>رقم هاتف المندوب (إلزامي / بديل للإرسال) *</label>
+                                <input type="tel" id="supRepPhone" class="form-control" placeholder="01xxxxxxxxx" required>
+                            </div>
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:12px;">
+                            <div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                                    <label style="margin-bottom:0;">اسم القائم بالحجز *</label>
+                                    <button type="button" class="copy-inline-btn" onclick="copyRepToRegistrar()">نسخ من المندوب</button>
+                                </div>
+                                <input type="text" id="supRegistrarName" class="form-control" placeholder="اسم القائم بالحجز (يقبل التكرار مع المندوب)" required>
+                            </div>
+                            <div>
+                                <label>رقم هاتف القائم بالحجز (الأساسي للرسائل) *</label>
+                                <input type="tel" id="supRegistrarPhone" class="form-control" placeholder="01xxxxxxxxx (يقبل التكرار مع المندوب)" required>
+                                <div class="phone-note">
+                                    ?? <strong>تنويه:</strong> هذا الرقم هو الذي يتم إرسال رسالة رقم الحجز والاستدعاء عليه، ويكون <strong>رقم المندوب</strong> حلاً بديلاً للإرسال في حالة عدم الوصول للقائم بالحجز.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:12px;">
+                            <div>
+                                <label>البريد الإلكتروني (اختياري لإشعارات الحجز التلقائية)</label>
+                                <input type="email" id="supEmail" class="form-control" placeholder="example@company.com">
+                                <div class="email-note">
+                                    ?? يمكن إرسال رسالة الحجز والاستدعاء أوتوماتيكياً عبر هذا الميل المسجل.
+                                </div>
+                            </div>
+                            <div>
+                                <label>صورة مستند التوريد أو البطاقة (اختياري)</label>
+                                <input type="file" id="supImageFile" class="form-control" accept="image/*" onchange="compressSelectedImage(this, 'sup')">
+                            </div>
+                        </div>
+
+                        <div class="wizard-nav">
+                            <button type="button" class="btn btn-prev" onclick="goToWizardStep(2)">?? السابق</button>
+                            <button type="submit" class="btn btn-supplier" id="submitSupBtn">? تأكيد الحجز واستخراج رقم الرسالة</button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- بطاقة نجاح الحجز -->
+                <div id="bookingSuccessTicket" class="ticket-box" style="display:none;">
+                    <div style="font-size:14px; color:#86efac; font-weight:800;">? تم تأكيد حجزك بنجاح!</div>
+                    <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">احتفظ برقم الرسالة التالي لمتابعة دورك على الشاشة:</div>
+                    <div class="ticket-code" id="ticketBookingCode">----</div>
+                    <div id="ticketDetailsText" style="font-size:13px; color:#e2e8f0; margin-bottom:14px; line-height:1.7;"></div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <button class="btn btn-primary" onclick="goToLiveQueueWithCode()">?? متابعة دوري الآن في الطابور الحي</button>
+                        <a id="ticketEmailBtn" href="#" style="display:none; text-decoration:none; background:#0d9488; color:#fff; padding:11px; border-radius:12px; font-size:14px; font-weight:800;">?? إرسال نسخة التذكرة لبريدي الإلكتروني المسجل</a>
+                        <button class="btn" style="background:#334155; color:#fff;" onclick="resetWizardForNewBooking()">+ تسجيل حجز جديد</button>
+                    </div>
+                </div>
             </div>
+        </section>
 
-            <form id="supplierBookingForm">
-                <div class="grid-2" style="margin-bottom:12px;">
-                    <div>
-                        <label>الفرع المستلم *</label>
-                        <select id="supBranch" class="form-control" required></select>
-                    </div>
-                    <div>
-                        <label>تاريخ الحضور *</label>
-                        <select id="supDate" class="form-control" onchange="checkCutoffRule()" required></select>
-                    </div>
-                </div>
-
-                <div id="overrideBox" class="alert-box alert-warn" style="display:none;">
-                    ⚠️ <strong>تجاوزت الساعة 12:00 ظهراً لحجز اليوم:</strong> يرجى إدخال كود الاستثناء الصادر من الإدارة لإتمام الحجز:
-                    <input type="text" id="supOverrideCode" class="form-control" style="margin-top:8px; background:#fff;" placeholder="أدخل كود الاستثناء">
-                </div>
-
-                <div class="grid-2" style="margin-bottom:12px;">
-                    <div>
-                        <label id="lblSupCode">كود المورد * (اضغط خارج الحقل لجلب البيانات تلقائياً)</label>
-                        <input type="text" id="supCode" class="form-control" onblur="autoFillSupplierProfile()" placeholder="مثال: 10450" required>
-                    </div>
-                    <div>
-                        <label id="lblSupCompany">اسم الشركة / المورد *</label>
-                        <input type="text" id="supCompany" class="form-control" placeholder="اسم الشركة" required>
-                    </div>
-                </div>
-
-                <div class="grid-2" style="margin-bottom:12px;">
-                    <div>
-                        <label id="lblPoInput">رقم أمر التوريد (PO) *</label>
-                        <input type="text" id="supPo" class="form-control" placeholder="مثال: PO-99812" required>
-                    </div>
-                    <div>
-                        <label>الإدارة المختصة *</label>
-                        <select id="supDept" class="form-control" onchange="updateDeptSections()" required></select>
-                    </div>
-                </div>
-
-                <div class="grid-2" style="margin-bottom:12px;">
-                    <div>
-                        <label>القسم الفرعي</label>
-                        <select id="supSection" class="form-control"></select>
-                    </div>
-                    <div>
-                        <label>نوع العملية *</label>
-                        <select id="supOpType" class="form-control">
-                            <option value="توريد بضاعة">توريد بضاعة</option>
-                            <option value="مرتجع">مرتجع</option>
-                            <option value="تبديل">تبديل</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid-2" style="margin-bottom:12px;">
-                    <div>
-                        <label>نوع السيارة *</label>
-                        <select id="supVehicle" class="form-control" required></select>
-                    </div>
-                    <div>
-                        <label>رقم لوحة السيارة (اختياري)</label>
-                        <input type="text" id="supPlate" class="form-control" placeholder="مثال: أ ب ج 1234">
-                    </div>
-                </div>
-
-                <div class="grid-2" style="margin-bottom:12px;">
-                    <div>
-                        <label>اسم السائق أو المندوب *</label>
-                        <input type="text" id="supDriverName" class="form-control" required>
-                    </div>
-                    <div>
-                        <label>رقم هاتف السائق *</label>
-                        <input type="tel" id="supDriverPhone" class="form-control" placeholder="01xxxxxxxxx" required>
-                    </div>
-                </div>
-
+        <!-- ================= 2. متابعة الطابور الحي ================= -->
+        <section id="secLiveTrack" style="display:none;">
+            <div class="card">
+                <h3>?? شاشة متابعة الطابور الحي والمنصات</h3>
                 <div class="grid-2" style="margin-bottom:14px;">
                     <div>
-                        <label>الرقم القومي للسائق *</label>
-                        <input type="text" id="supDriverIdNum" class="form-control" required>
+                        <label>اختر الفرع</label>
+                        <select id="trackBranchSelect" class="form-control" onchange="listenLiveQueue()"></select>
                     </div>
                     <div>
-                        <label>اسم المنسق / القائم بالحجز</label>
-                        <input type="text" id="supRegistrarName" class="form-control" placeholder="اسم المنسق بالشركة">
+                        <label>ابحث برقم الرسالة أو اسم الشركة</label>
+                        <input type="text" id="trackSearchInput" class="form-control" placeholder="اكتب رقم الرسالة..." oninput="renderPublicQueue()">
                     </div>
                 </div>
-
-                <div style="margin-bottom:16px;">
-                    <label>صورة مستند التوريد أو البطاقة (اختياري)</label>
-                    <input type="file" id="supImageFile" class="form-control" accept="image/*" onchange="compressSelectedImage(this, 'sup')">
-                </div>
-
-                <div id="supBlockAlert" class="alert-box alert-danger" style="display:none;"></div>
-
-                <button type="submit" class="btn btn-supplier" id="submitSupBtn">✅ تأكيد الحجز واستخراج رقم الرسالة</button>
-            </form>
-
-            <div id="bookingSuccessTicket" class="ticket-box" style="display:none;">
-                <div style="font-size:14px; color:#86efac; font-weight:800;">✅ تم تأكيد حجزك بنجاح!</div>
-                <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">احتفظ برقم الرسالة التالي لمتابعة دورك على الشاشة:</div>
-                <div class="ticket-code" id="ticketBookingCode">----</div>
-                <div id="ticketDetailsText" style="font-size:13px; color:#e2e8f0; margin-bottom:14px;"></div>
-                <button class="btn btn-primary" onclick="goToLiveQueueWithCode()">📡 متابعة دوري الآن في الطابور الحي</button>
+                <div id="publicQueueContainer"></div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ================= 2. متابعة الطابور الحي ================= -->
-    <section id="secLiveTrack" style="display:none;">
-        <div class="card">
-            <h3>📡 شاشة متابعة الطابور الحي والمنصات</h3>
-            <div class="grid-2" style="margin-bottom:14px;">
-                <div>
-                    <label>اختر الفرع</label>
-                    <select id="trackBranchSelect" class="form-control" onchange="listenLiveQueue()"></select>
-                </div>
-                <div>
-                    <label>ابحث برقم الرسالة أو اسم الشركة</label>
-                    <input type="text" id="trackSearchInput" class="form-control" placeholder="اكتب رقم الرسالة..." oninput="renderPublicQueue()">
-                </div>
+        <!-- ================= 3. تسجيل زائر بوابة ================= -->
+        <section id="secVisitorForm" style="display:none;">
+            <div class="card">
+                <h3>?? تسجيل دخول زائر جديد</h3>
+                <form id="visitorRegForm">
+                    <div class="grid-2" style="margin-bottom:12px;">
+                        <div>
+                            <label>الفرع *</label>
+                            <select id="visBranch" class="form-control" required></select>
+                        </div>
+                        <div>
+                            <label>الاسم بالكامل *</label>
+                            <input type="text" id="visName" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-bottom:12px;">
+                        <div>
+                            <label>رقم الهاتف *</label>
+                            <input type="tel" id="visPhone" class="form-control" required>
+                        </div>
+                        <div>
+                            <label>الرقم القومي / رقم الهوية *</label>
+                            <input type="text" id="visIdNum" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-bottom:12px;">
+                        <div>
+                            <label>الجهة / الشركة التابع لها *</label>
+                            <input type="text" id="visCompany" class="form-control" required>
+                        </div>
+                        <div>
+                            <label>الغرض من الزيارة *</label>
+                            <input type="text" id="visPurpose" class="form-control" placeholder="مثال: صيانة / اجتماع / مراجعة" required>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <label>صورة البطاقة الشخصية (اختياري)</label>
+                        <input type="file" id="visImageFile" class="form-control" accept="image/*" onchange="compressSelectedImage(this, 'vis')">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="submitVisBtn">?? تسجيل الدخول للبوابة</button>
+                </form>
             </div>
-            <div id="publicQueueContainer"></div>
-        </div>
-    </section>
-
-    <!-- ================= 3. تسجيل زائر بوابة ================= -->
-    <section id="secVisitorForm" style="display:none;">
-        <div class="card">
-            <h3>🪪 تسجيل دخول زائر جديد</h3>
-            <form id="visitorRegForm">
-                <div class="grid-2" style="margin-bottom:12px;">
-                    <div>
-                        <label>الفرع *</label>
-                        <select id="visBranch" class="form-control" required></select>
-                    </div>
-                    <div>
-                        <label>الاسم بالكامل *</label>
-                        <input type="text" id="visName" class="form-control" required>
-                    </div>
-                </div>
-                <div class="grid-2" style="margin-bottom:12px;">
-                    <div>
-                        <label>رقم الهاتف *</label>
-                        <input type="tel" id="visPhone" class="form-control" required>
-                    </div>
-                    <div>
-                        <label>الرقم القومي / رقم الهوية *</label>
-                        <input type="text" id="visIdNum" class="form-control" required>
-                    </div>
-                </div>
-                <div class="grid-2" style="margin-bottom:12px;">
-                    <div>
-                        <label>الجهة / الشركة التابع لها *</label>
-                        <input type="text" id="visCompany" class="form-control" required>
-                    </div>
-                    <div>
-                        <label>الغرض من الزيارة *</label>
-                        <input type="text" id="visPurpose" class="form-control" placeholder="مثال: صيانة / اجتماع / مراجعة" required>
-                    </div>
-                </div>
-                <div style="margin-bottom:16px;">
-                    <label>صورة البطاقة الشخصية (اختياري)</label>
-                    <input type="file" id="visImageFile" class="form-control" accept="image/*" onchange="compressSelectedImage(this, 'vis')">
-                </div>
-                <button type="submit" class="btn btn-primary" id="submitVisBtn">🪪 تسجيل الدخول للبوابة</button>
-            </form>
-        </div>
-    </section>
-</div>
+        </section>
+    </div>
+</main>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { initializeFirestore, collection, query, where, getDocs, getDoc, setDoc, addDoc, updateDoc, doc, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-    const firebaseConfig = {
+  const firebaseConfig = {
   apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
   authDomain: "branch-access-system.firebaseapp.com",
   projectId: "branch-access-system",
@@ -278,6 +491,7 @@
     let unsubPublicQueue = null;
     let publicQueueItems = [];
     let lastCreatedBookingCode = "";
+    let currentWizardStep = 1;
 
     const DEFAULT_LABELS = {
         cage: "Cage",
@@ -306,6 +520,16 @@
         oneTimePoOverrides: {}
     };
 
+    window.toggleMobileSidebar = () => {
+        document.getElementById('appSidebar').classList.toggle('open');
+        document.getElementById('sidebarOverlay').classList.toggle('show');
+    };
+
+    window.closeMobileSidebar = () => {
+        document.getElementById('appSidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('show');
+    };
+
     function getDateIso(offsetDays = 0) {
         const d = new Date();
         d.setDate(d.getDate() + offsetDays);
@@ -317,6 +541,57 @@
         const salt = Number(portalSettings.overrideSecretSalt) || 73;
         return String(((d.getDate() * 37 + (d.getMonth() + 1) * 19 + salt) % 9000) + 1000);
     }
+
+    window.goToWizardStep = (targetStep) => {
+        if (targetStep > currentWizardStep) {
+            if (currentWizardStep === 1) {
+                if (!document.getElementById('supCode').value.trim() ||
+                    !document.getElementById('supCompany').value.trim() ||
+                    !document.getElementById('supPo').value.trim()) {
+                    alert("?? يرجى استكمال كود المورد واسم الشركة ورقم أمر التوريد (PO) قبل الانتقال.");
+                    return;
+                }
+            }
+            if (currentWizardStep === 2 && targetStep === 3) {
+                if (!document.getElementById('supTrucksCount').value ||
+                    document.getElementById('supPalletsCount').value === "" ||
+                    !document.getElementById('supNationalId').value.trim()) {
+                    alert("?? يرجى إدخال عدد السيارات وعدد البالتات والرقم القومي قبل الانتقال.");
+                    return;
+                }
+            }
+        }
+
+        currentWizardStep = targetStep;
+        [1, 2, 3].forEach(step => {
+            const screenEl = document.getElementById(`wizardStep${step}`);
+            const pillEl = document.getElementById(`pillStep${step}`);
+            screenEl.classList.toggle('active', step === targetStep);
+            pillEl.classList.remove('active', 'done');
+            if (step === targetStep) pillEl.classList.add('active');
+            else if (step < targetStep) pillEl.classList.add('done');
+        });
+    };
+
+    window.resetWizardForNewBooking = () => {
+        document.getElementById('supplierBookingForm').reset();
+        document.getElementById('supplierBookingForm').style.display = 'block';
+        document.getElementById('wizardStepperBar').style.display = 'grid';
+        document.getElementById('bookingSuccessTicket').style.display = 'none';
+        checkCutoffRule();
+        goToWizardStep(1);
+    };
+
+    window.copyRepToRegistrar = () => {
+        const rName = document.getElementById('supRepName').value.trim();
+        const rPhone = document.getElementById('supRepPhone').value.trim();
+        if (!rName && !rPhone) {
+            alert("يرجى كتابة اسم ورقم هاتف المندوب أولاً.");
+            return;
+        }
+        document.getElementById('supRegistrarName').value = rName;
+        document.getElementById('supRegistrarPhone').value = rPhone;
+    };
 
     async function initPortal() {
         try {
@@ -339,10 +614,11 @@
         } catch (e) { console.log(e); }
 
         document.getElementById('portalCompanyName').textContent = portalSettings.companyName;
+        document.getElementById('mobileCompanyName').textContent = portalSettings.companyName;
 
         const L = portalSettings.customLabels;
         document.getElementById('tabSupplierText').textContent = `حجز موعد (${L.supplier})`;
-        document.getElementById('supFormHeading').textContent = `🚚 تسجيل حجز (${L.supplier})`;
+        document.getElementById('supFormHeading').textContent = `?? تسجيل حجز (${L.supplier})`;
         document.getElementById('lblSupCode').textContent = `${L.supplierCode} *`;
         document.getElementById('lblSupCompany').textContent = `اسم ${L.supplier} / الشركة *`;
         document.getElementById('lblPoInput').textContent = `${L.po} *`;
@@ -389,6 +665,7 @@
             document.getElementById('secVisitorForm').style.display = 'block';
             document.getElementById('btnModeVisitor').classList.add('active');
         }
+        closeMobileSidebar();
     };
 
     window.checkCutoffRule = () => {
@@ -422,13 +699,15 @@
             if (pSnap.exists()) {
                 const p = pSnap.data();
                 if (p.supplierName) document.getElementById('supCompany').value = p.supplierName;
-                if (p.driverName) document.getElementById('supDriverName').value = p.driverName;
-                if (p.driverPhone) document.getElementById('supDriverPhone').value = p.driverPhone;
-                if (p.driverIdNumber) document.getElementById('supDriverIdNum').value = p.driverIdNumber;
+                if (p.repName || p.driverName) document.getElementById('supRepName').value = p.repName || p.driverName;
+                if (p.repPhone || p.driverPhone) document.getElementById('supRepPhone').value = p.repPhone || p.driverPhone;
+                if (p.nationalId || p.driverIdNumber) document.getElementById('supNationalId').value = p.nationalId || p.driverIdNumber;
                 if (p.registrarName) document.getElementById('supRegistrarName').value = p.registrarName;
+                if (p.registrarPhone) document.getElementById('supRegistrarPhone').value = p.registrarPhone;
+                if (p.supplierEmail) document.getElementById('supEmail').value = p.supplierEmail;
 
                 if (p.isBlocked) {
-                    alertEl.textContent = "⛔ عذراً، هذا الحساب موقوف مؤقتاً بسبب تكرار التأخير. يرجى مراجعة الإدارة.";
+                    alertEl.textContent = "? عذراً، هذا الحساب موقوف مؤقتاً بسبب تكرار التأخير. يرجى مراجعة الإدارة.";
                     alertEl.style.display = 'block';
                 }
             }
@@ -471,11 +750,15 @@
         const sectionCode = document.getElementById('supSection').value;
         const operationType = document.getElementById('supOpType').value;
         const vehicleType = document.getElementById('supVehicle').value;
+        const trucksCount = Math.max(1, Number(document.getElementById('supTrucksCount').value) || 1);
+        const palletsCount = Math.max(0, Number(document.getElementById('supPalletsCount').value) || 0);
         const plateNumber = document.getElementById('supPlate').value.trim();
-        const name = document.getElementById('supDriverName').value.trim();
-        const phone = document.getElementById('supDriverPhone').value.trim();
-        const idNumber = document.getElementById('supDriverIdNum').value.trim();
+        const repName = document.getElementById('supRepName').value.trim();
+        const repPhone = document.getElementById('supRepPhone').value.trim();
         const registrarName = document.getElementById('supRegistrarName').value.trim();
+        const registrarPhone = document.getElementById('supRegistrarPhone').value.trim();
+        const supplierEmail = document.getElementById('supEmail').value.trim();
+        const nationalId = document.getElementById('supNationalId').value.trim();
 
         const isToday = date === getDateIso(0);
         const needsOverride = isToday && new Date().getHours() >= 12;
@@ -494,7 +777,8 @@
                 delete updatedOverrides[poNumber];
                 await setDoc(doc(db, "tenant_settings", tenantId), { oneTimePoOverrides: updatedOverrides }, { merge: true });
             } else {
-                alert("⛔ كود الاستثناء غير صحيح! الحجز لنفس اليوم بعد الساعة 12:00 ظهراً يتطلب كوداً صحيحاً من الإدارة.");
+                alert("? كود الاستثناء غير صحيح! الحجز لنفس اليوم بعد الساعة 12:00 ظهراً يتطلب كوداً صحيحاً من الإدارة.");
+                goToWizardStep(1);
                 return;
             }
         }
@@ -506,9 +790,9 @@
             const profRef = doc(db, "supplier_profiles", `${tenantId}_${supplierCode}`);
             const profSnap = await getDoc(profRef);
             if (profSnap.exists() && profSnap.data().isBlocked) {
-                alert("⛔ لا يمكن إتمام الحجز لأن حساب المورد موقوف من الإدارة.");
+                alert("? لا يمكن إتمام الحجز لأن حساب المورد موقوف من الإدارة.");
                 btn.disabled = false;
-                btn.textContent = "✅ تأكيد الحجز واستخراج رقم الرسالة";
+                btn.textContent = "? تأكيد الحجز واستخراج رقم الرسالة";
                 return;
             }
 
@@ -518,9 +802,9 @@
                 if (tSnap.exists()) {
                     const tData = tSnap.data();
                     if (tData.isActive === false || Number(tData.walletBalance || 0) <= 0) {
-                        alert("⛔ بوابة الحجز متوقفة حالياً لهذه الشركة. يرجى مراجعة الإدارة.");
+                        alert("? بوابة الحجز متوقفة حالياً لهذه الشركة. يرجى مراجعة الإدارة.");
                         btn.disabled = false;
-                        btn.textContent = "✅ تأكيد الحجز واستخراج رقم الرسالة";
+                        btn.textContent = "? تأكيد الحجز واستخراج رقم الرسالة";
                         return;
                     }
                     await updateDoc(tRef, {
@@ -538,11 +822,11 @@
                 branch,
                 date,
                 shift: new Date().getHours() < 16 ? "صباحية" : "مسائية",
-                name,
-                phone,
-                idNumber,
+                name: repName,
+                phone: repPhone,
+                idNumber: nationalId,
                 company,
-                purpose: `توريد (${poNumber}) - رسالة #${bookingCode}`,
+                purpose: `${operationType} (${poNumber}) - ${trucksCount} سيارة / ${palletsCount} بالتة - رسالة #${bookingCode}`,
                 isSupplierAutoVisit: true,
                 checkIn: "في انتظار الاستلام",
                 checkOut: "لم يدخل بعد",
@@ -562,11 +846,18 @@
                 sectionCode,
                 operationType,
                 vehicleType,
+                trucksCount,
+                palletsCount,
                 plateNumber,
-                name,
-                phone,
-                idNumber,
+                name: repName,
+                phone: repPhone,
+                repName,
+                repPhone,
+                idNumber: nationalId,
+                nationalId,
                 registrarName,
+                registrarPhone,
+                supplierEmail,
                 isManagerOverride,
                 status: "WAITING",
                 linkedVisitId: visitDoc.id,
@@ -579,24 +870,45 @@
                 tenantId,
                 supplierCode,
                 supplierName: company,
-                driverName: name,
-                driverPhone: phone,
-                driverIdNumber: idNumber,
+                repName,
+                repPhone,
+                driverName: repName,
+                driverPhone: repPhone,
+                nationalId,
+                driverIdNumber: nationalId,
                 registrarName,
+                registrarPhone,
+                supplierEmail,
                 updatedAt: serverTimestamp()
             }, { merge: true });
 
             lastCreatedBookingCode = bookingCode;
             document.getElementById('ticketBookingCode').textContent = bookingCode;
-            document.getElementById('ticketDetailsText').textContent = `الفرع: ${branch} | التاريخ: ${date} | ${poNumber}`;
+            document.getElementById('ticketDetailsText').innerHTML = `
+                الفرع: <strong>${branch}</strong> | التاريخ: <strong>${date}</strong> | <strong>${poNumber}</strong> (${operationType})<br>
+                ?? عدد السيارات: <strong>${trucksCount}</strong> | ?? عدد البالتات: <strong>${palletsCount}</strong><br>
+                ?? رقم إرسال الرسالة: <strong>${registrarPhone}</strong> (${registrarName}) | البديل (المندوب): <strong>${repPhone}</strong>
+            `;
+
+            const emailBtn = document.getElementById('ticketEmailBtn');
+            if (supplierEmail) {
+                const mailSubject = `تأكيد حجز موعد استلام - رسالة #${bookingCode} (${company})`;
+                const mailBody = `مرحباً ${registrarName}،\n\nتم تأكيد حجز موعد الاستلام بنجاح:\n- رقم الرسالة: #${bookingCode}\n- الشركة: ${company}\n- الفرع: ${branch}\n- التاريخ: ${date}\n- أمر التوريد: ${poNumber}\n- نوع العملية: ${operationType}\n- عدد السيارات: ${trucksCount} | عدد البالتات: ${palletsCount}\n- المندوب: ${repName} (${repPhone})`;
+                emailBtn.href = `mailto:${encodeURIComponent(supplierEmail)}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+                emailBtn.style.display = 'block';
+            } else {
+                emailBtn.style.display = 'none';
+            }
+
+            document.getElementById('supplierBookingForm').style.display = 'none';
+            document.getElementById('wizardStepperBar').style.display = 'none';
             document.getElementById('bookingSuccessTicket').style.display = 'block';
-            document.getElementById('supplierBookingForm').reset();
             compressedSupImg = "";
         } catch (err) {
             alert("حدث خطأ أثناء التسجيل: " + err.message);
         } finally {
             btn.disabled = false;
-            btn.textContent = "✅ تأكيد الحجز واستخراج رقم الرسالة";
+            btn.textContent = "? تأكيد الحجز واستخراج رقم الرسالة";
         }
     });
 
@@ -640,20 +952,20 @@
         }
 
         container.innerHTML = filtered.map((item, idx) => {
-            let statusText = `⏳ في الانتظار (الترتيب: ${idx + 1})`;
+            let statusText = `? في الانتظار (الترتيب: ${idx + 1})`;
             let badgeStyle = "background:#fef3c7; color:#92400e;";
             let cardClass = "";
 
             if (item.status === "CALLED") {
-                statusText = `📣 تم استدعاؤك! توجه للبوابة قبل ${item.deadlineTimeStr || ''}`;
+                statusText = `?? تم استدعاؤك! توجه للبوابة قبل ${item.deadlineTimeStr || ''}`;
                 badgeStyle = "background:#d1fae5; color:#065f46;";
                 cardClass = "called";
             } else if (item.status === "RECEIVING") {
-                statusText = `🚚 جاري الاستلام على: ${item.assignedCage || ''}`;
+                statusText = `?? جاري الاستلام على: ${item.assignedCage || ''}`;
                 badgeStyle = "background:#dbeafe; color:#1e40af;";
                 cardClass = "receiving";
             } else if (item.status === "PAUSED") {
-                statusText = `⏸️ متوقف مؤقتاً على: ${item.assignedCage || ''}`;
+                statusText = `?? متوقف مؤقتاً على: ${item.assignedCage || ''}`;
                 badgeStyle = "background:#ffedd5; color:#9a3412;";
             }
 
@@ -661,7 +973,7 @@
                 <div class="queue-item ${cardClass}">
                     <div>
                         <div style="font-size:18px; font-weight:800; color:var(--primary); font-family:monospace;">#${item.bookingCode} — ${item.company}</div>
-                        <div style="font-size:12px; color:#64748b;">${item.deptName || ''} | ${item.vehicleType}</div>
+                        <div style="font-size:12px; color:#64748b;">${item.deptName || ''} | ${item.vehicleType} (${item.trucksCount || 1} سيارة / ${item.palletsCount || 0} بالتة)</div>
                     </div>
                     <span class="badge" style="${badgeStyle}">${statusText}</span>
                 </div>
@@ -692,14 +1004,14 @@
                 checkOut: "لم يخرج بعد",
                 idImage: compressedVisImg || ""
             });
-            alert("✅ تم تسجيل دخول الزائر بنجاح.");
+            alert("? تم تسجيل دخول الزائر بنجاح.");
             document.getElementById('visitorRegForm').reset();
             compressedVisImg = "";
         } catch (err) {
             alert("حدث خطأ: " + err.message);
         } finally {
             btn.disabled = false;
-            btn.textContent = "🪪 تسجيل الدخول للبوابة";
+            btn.textContent = "?? تسجيل الدخول للبوابة";
         }
     });
 
