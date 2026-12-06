@@ -1235,26 +1235,17 @@
                         document.getElementById('sidebarCompanyTitle').textContent = aData.companyName;
                     }
                 } else {
-                    window.currentTenantId = "default";
-                    currentUserRole = "company_admin";
-                    currentUserAssignedBranch = "ALL";
-                    currentUserCanDirectRegister = true;
-                    currentAdminName = "مدير النظام";
-                    await setDoc(adminRef, {
-                        tenantId: "default",
-                        companyName: "Smart Access",
-                        staffName: "مدير النظام",
-                        role: "company_admin",
-                        assignedBranch: "ALL",
-                        canDirectRegister: true,
-                        isActive: true,
-                        createdAt: serverTimestamp()
-                    }, { merge: true });
+                    alert("⛔ غير مصرح لهذا الحساب بالدخول إلى لوحة تحكم الشركات.\nيرجى استخدام حساب شركة معتمد أو التواصل مع إدارة المنصة.");
+                    await signOut(auth);
+                    return;
                 }
             } catch (e) {
-                console.error("Admin check warning:", e);
+                console.error("Admin check error:", e);
+                alert("⛔ تعذر التحقق من صلاحيات الحساب: " + e.message);
+                await signOut(auth);
+                return;
             }
-
+            
             applyRolePermissionsUI();
 
             if (unsubWallet) unsubWallet();
