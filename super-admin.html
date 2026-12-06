@@ -536,6 +536,7 @@
                     <td><span class="badge ${isActive ? 'b-active' : 'b-suspended'}">${isActive ? '✅ نشطة' : '⛔ موقوفة'}</span></td>
                     <td>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary" onclick="copyTenantPortalLink('${t.id}', '${(t.companyName || t.id).replace(/'/g, "")}')">🔗 رابط البوابة</button>
                             <button type="button" class="btn btn-success" onclick="openWalletModal('${t.id}')">🪙 شحن / خصم</button>
                             <button type="button" class="btn btn-light" onclick="openCustomPricingModal('${t.id}')">⚙️ تسعير خاص</button>
                             <button type="button" class="btn ${isActive ? 'btn-danger' : 'btn-primary'}" onclick="toggleTenantStatus('${t.id}', ${!isActive})">${isActive ? 'إيقاف' : 'تفعيل'}</button>
@@ -681,6 +682,17 @@
 
     window.toggleTenantStatus = async (tenantId, newStatus) => {
         await updateDoc(doc(db, "tenants", tenantId), { isActive: newStatus });
+    };
+
+    window.copyTenantPortalLink = async (tenantId, companyName) => {
+        const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+        const portalUrl = `${baseUrl}index.html?tenant=${encodeURIComponent(tenantId)}`;
+        try {
+            await navigator.clipboard.writeText(portalUrl);
+            alert(`✅ تم نسخ رابط بوابة (${companyName}):\n${portalUrl}`);
+        } catch (e) {
+            prompt(`انسخ رابط بوابة (${companyName}):`, portalUrl);
+        }
     };
 </script>
 </body>
