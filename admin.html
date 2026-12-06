@@ -62,23 +62,42 @@
         .form-control { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; font-weight: 600; background: #f8fafc; color: var(--primary); }
         .form-control:focus { outline: none; border-color: var(--accent); background: #fff; }
 
-        .content-area { padding: 20px; max-width: 1400px; width: 100%; margin: 0 auto; }
+        .content-area { padding: 20px; max-width: 1450px; width: 100%; margin: 0 auto; }
 
-        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
         .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
         .kpi-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
         .kpi-val { font-size: 26px; font-weight: 800; color: var(--primary); margin-top: 4px; font-family: monospace; }
 
-        .cages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 12px; margin-bottom: 20px; }
-        .cage-card { background: #fff; border: 2px solid #e2e8f0; border-radius: 16px; padding: 14px; position: relative; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between; }
-        .cage-card.free { border-color: #86efac; background: #f0fdf4; }
-        .cage-card.busy { border-color: #93c5fd; background: #eff6ff; }
+        /* شبكة وتنسيق بطاقات منصات الاستلام Cages المعتمدة */
+        .cages-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .cage-card { background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; }
+        .cage-card.free { border-color: #cbd5e1; background: #ffffff; }
+        .cage-card.busy { border-color: #fdba74; background: #fffaf5; }
         .cage-card.paused { border-color: #fcd34d; background: #fffbeb; }
-        .cage-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .cage-title { font-size: 15px; font-weight: 800; color: var(--primary); }
-        .cage-track-pill { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--primary); color: #38bdf8; }
-        .cage-actions-row { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
-        .cage-actions-row .btn { flex: 1; justify-content: center; padding: 6px 8px; font-size: 11.5px; }
+
+        .cage-card-header { display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px; }
+        .cage-status-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+        .cage-status-dot.free { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.18); }
+        .cage-status-dot.busy { background: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,0.18); }
+        .cage-status-dot.paused { background: #eab308; box-shadow: 0 0 0 3px rgba(234,179,8,0.18); }
+        .cage-card-title { font-size: 16px; font-weight: 800; color: var(--primary); }
+
+        .cage-specs-list { display: flex; flex-direction: column; gap: 5px; }
+        .cage-spec-row { display: flex; align-items: baseline; font-size: 13px; line-height: 1.45; }
+        .cage-spec-label { width: 102px; min-width: 102px; font-weight: 700; color: #475569; text-align: right; }
+        .cage-spec-colon { width: 16px; min-width: 16px; font-weight: 800; color: #475569; text-align: center; }
+        .cage-spec-val { flex: 1; font-weight: 800; color: var(--primary); text-align: right; word-break: break-word; }
+        .cage-spec-val.empty { color: #94a3b8; font-weight: 600; letter-spacing: 1px; }
+        .cage-spec-val.overtime { color: #dc2626; }
+
+        .cage-avail-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 800; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e2e8f0; }
+        .cage-avail-line.free { color: #16a34a; }
+        .cage-avail-line.busy { color: #d97706; }
+
+        .cage-actions-row { display: flex; gap: 6px; margin-top: 10px; }
+        .cage-actions-row .btn { flex: 1; justify-content: center; padding: 7px 6px; font-size: 11.5px; border-radius: 8px; }
+        .cage-actions-row .btn:disabled { background: #e2e8f0; color: #94a3b8; border: 1px solid #cbd5e1; opacity: 0.75; cursor: not-allowed; }
 
         .panel-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); }
         .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
@@ -99,8 +118,8 @@
         .b-expired, .b-rejected { background: #fee2e2; color: #991b1b; }
 
         .btn { padding: 7px 12px; border: none; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.15s; white-space: nowrap; }
-        .btn:hover { opacity: 0.9; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn:hover:not(:disabled) { opacity: 0.9; }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
         .btn-primary { background: var(--accent); color: #fff; }
         .btn-success { background: var(--brand-green); color: #fff; }
         .btn-warning { background: var(--warning); color: #fff; }
@@ -211,14 +230,6 @@
                         <div class="kpi-val" id="kpiTotalSup">0</div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-label">🚛 إجمالي السيارات اليوم</div>
-                        <div class="kpi-val" style="color:#0f766e;" id="kpiTotalTrucks">0</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">📦 إجمالي البالتات الواردة</div>
-                        <div class="kpi-val" style="color:#7c3aed;" id="kpiTotalPallets">0</div>
-                    </div>
-                    <div class="kpi-card">
                         <div class="kpi-label">⏳ في الانتظار / مستدعى</div>
                         <div class="kpi-val" style="color:#d97706;" id="kpiWaitingSup">0</div>
                     </div>
@@ -270,10 +281,10 @@
                                     <th>رقم الرسالة</th>
                                     <th id="thSupplierCol">المورد / الشركة</th>
                                     <th id="thPoDeptCol">PO والإدارة</th>
-                                    <th>العملية والسيارات والبالتات</th>
-                                    <th>المندوب والقائم بالحجز</th>
+                                    <th>السيارة والعملية</th>
+                                    <th>السائق والمنسق</th>
                                     <th id="thStatusCageCol">الحالة والـ Cage</th>
-                                    <th>الاستدعاء والتحكم</th>
+                                    <th>الإجراءات والتحكم</th>
                                 </tr>
                             </thead>
                             <tbody id="deliveriesTbody"></tbody>
@@ -330,7 +341,7 @@
                                     <th id="thProfCodeCol">كود المورد</th>
                                     <th>اسم الشركة</th>
                                     <th>البطاقة الضريبية</th>
-                                    <th>المندوب والقائم بالحجز</th>
+                                    <th>السائق والمنسق</th>
                                     <th>مرات التأخير</th>
                                     <th>حالة التسجيل</th>
                                     <th>إجراء</th>
@@ -461,7 +472,6 @@
                     <button type="button" class="btn btn-primary" onclick="saveCustomLabels()">💾 حفظ المسميات وتطبيقها على البوابة</button>
                 </div>
 
-                <!-- إدارة المسارات (Tracks) للتحكم الكامل في القوائم المنسدلة -->
                 <div class="panel-card" style="border: 1.5px solid #c4b5fd; background: linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%);">
                     <div class="panel-header">
                         <h3 class="panel-title" style="color:#5b21b6;">🛤️ 2. إدارة المسارات (التي تظهر في القوائم المنسدلة للإدارات والمنصات)</h3>
@@ -473,7 +483,6 @@
                     <div id="companyTracksList" style="display:flex; flex-direction:column; gap:8px;"></div>
                 </div>
 
-                <!-- إدارة الإدارات والأقسام -->
                 <div class="panel-card" style="border: 1.5px solid #5eead4; background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);">
                     <div class="panel-header">
                         <h3 class="panel-title" style="color:#0f766e;">🗂️ 3. إدارة الإدارات والأقسام الخاصة بالشركة (إضافة / تعديل كامل / حذف)</h3>
@@ -489,7 +498,6 @@
                     <div id="companyDepartmentsList" style="display:flex; flex-direction:column; gap:8px;"></div>
                 </div>
 
-                <!-- إدارة الفروع ومنصات الاستلام -->
                 <div class="grid-2">
                     <div class="panel-card">
                         <div class="panel-header">
@@ -511,7 +519,7 @@
                             <select id="settingsBranchSelector" class="form-control" style="width:100%; margin-top:4px;" onchange="renderBranchCagesOnly()"></select>
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-                            <input type="text" id="newCageNameInput" class="form-control" style="flex:1;" placeholder="اسم المنصة (مثال: Cage 5)">
+                            <input type="text" id="newCageNameInput" class="form-control" style="flex:1;" placeholder="اسم المنصة (مثال: 5 أو Cage 5)">
                             <select id="newCageTrackSelect" class="form-control"></select>
                             <button type="button" class="btn btn-success" onclick="addCageToBranch()">+ إضافة منصة</button>
                         </div>
@@ -519,7 +527,6 @@
                     </div>
                 </div>
 
-                <!-- إدارة أنواع السيارات وأزمنتها القياسية وإعدادات التوقيت -->
                 <div class="grid-2">
                     <div class="panel-card">
                         <div class="panel-header">
@@ -737,13 +744,13 @@
     import { initializeFirestore, collection, query, where, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     const firebaseConfig = {
-        apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
-        authDomain: "branch-access-system.firebaseapp.com",
-        projectId: "branch-access-system",
-        storageBucket: "branch-access-system.firebasestorage.app",
-        messagingSenderId: "884088369182",
-        appId: "1:884088369182:web:683631d427d99a526f3e0f"
-    };
+  apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
+  authDomain: "branch-access-system.firebaseapp.com",
+  projectId: "branch-access-system",
+  storageBucket: "branch-access-system.firebasestorage.app",
+  messagingSenderId: "884088369182",
+  appId: "1:884088369182:web:683631d427d99a526f3e0f"
+};
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -772,21 +779,21 @@
 
     const DEFAULT_LABELS = {
         cage: "Cage",
-        po: "أمر التوريد (PO)",
+        po: "أمر التوريد",
         supplier: "المورد",
         supplierCode: "كود المورد"
     };
 
     const DEFAULT_TRACKS = [
-        { id: "FRESH", name: "مسار الفريش / الأولوية", isPriority: true },
-        { id: "OTHER", name: "مسار باقي الإدارات", isPriority: false }
+        { id: "FRESH", name: "فريش", isPriority: true },
+        { id: "OTHER", name: "باقي الإدارات", isPriority: false }
     ];
 
     const DEFAULT_CAGES = [
-        { id: "cage_1", name: "Cage 1", track: "FRESH" },
-        { id: "cage_4", name: "Cage 4", track: "FRESH" },
-        { id: "cage_2", name: "Cage 2", track: "OTHER" },
-        { id: "cage_3", name: "Cage 3", track: "OTHER" }
+        { id: "cage_1", name: "1", track: "FRESH" },
+        { id: "cage_2", name: "2", track: "OTHER" },
+        { id: "cage_3", name: "3", track: "OTHER" },
+        { id: "cage_4", name: "4", track: "FRESH" }
     ];
 
     const DEFAULT_DEPARTMENTS = [
@@ -819,15 +826,15 @@
             return true;
         } catch (err) {
             console.error("Firestore Save Error:", err);
-            alert(`❌ تعذر حفظ التغييرات في قاعدة البيانات!\nالسبب التقني: ${err.message}\n\nيرجى التأكد من أن حسابك مسجل كـ company_admin في مجموعة admins وأن قواعد Firestore منشورة.`);
+            alert(`❌ تعذر حفظ التغييرات في قاعدة البيانات!\nالسبب التقني: ${err.message}`);
             return false;
         }
     }
 
     function getTrackNameById(trackId) {
-        if (trackId === "ALL") return "مشترك (كل المسارات)";
+        if (trackId === "ALL") return "مشترك";
         const found = (settingsData.tracks || DEFAULT_TRACKS).find(t => t.id === trackId);
-        return found ? found.name : (trackId === "FRESH" ? "مسار الفريش / الأولوية" : "مسار باقي الإدارات");
+        return found ? found.name : (trackId === "FRESH" ? "فريش" : "باقي الإدارات");
     }
 
     function applyRolePermissionsUI() {
@@ -853,7 +860,7 @@
         document.getElementById('navDeliveriesLabel').textContent = `طابور ${L.supplier} والـ ${L.cage}`;
         document.getElementById('navSuppliersLabel').textContent = `قاعدة بيانات ${L.supplier}`;
         document.getElementById('kpiReceivingLabel').textContent = `🚚 جاري التنفيذ (${L.cage})`;
-        document.getElementById('liveCagesPanelTitle').textContent = `📍 الحالة الحية لمنصات (${L.cage})`;
+        document.getElementById('liveCagesPanelTitle').textContent = `📍 الحالة الحية لمنصات الاستلام (${L.cage})`;
         document.getElementById('deliveriesListTitle').textContent = `📋 قائمة ${L.supplier} المسجلين`;
         document.getElementById('thSupplierCol').textContent = `${L.supplier} / الشركة`;
         document.getElementById('thPoDeptCol').textContent = `${L.po} والإدارة`;
@@ -916,7 +923,7 @@
         }
         try {
             await sendPasswordResetEmail(auth, email);
-            alert(`✅ تم إرسال رابط تعيين كلمة مرور جديدة إلى بريدك الإلكتروني (${email}).\nيرجى فحص صندوق الوارد أو الرسائل غير المرغوب فيها (Spam).`);
+            alert(`✅ تم إرسال رابط تعيين كلمة مرور جديدة إلى بريدك الإلكتروني (${email}).`);
         } catch (err) {
             alert("تعذر إرسال رابط الاستعادة: " + err.message);
         }
@@ -931,7 +938,7 @@
         }
         try {
             await updatePassword(auth.currentUser, newPass);
-            alert("✅ تم تغيير كلمة المرور بنجاح! استخدم كلمة المرور الجديدة في المرات القادمة.");
+            alert("✅ تم تغيير كلمة المرور بنجاح!");
         } catch (err) {
             if (err.code === "auth/requires-recent-login") {
                 alert("⚠️ لأسباب أمنية، يرجى تسجيل الخروج ثم تسجيل الدخول مرة أخرى، وبعدها الضغط على تغيير كلمة المرور.");
@@ -1325,7 +1332,7 @@
         }
     };
 
-    // ==================== المراقبة الحية ====================
+    // ==================== المراقبة الحية وبطاقات منصات Cages ====================
     window.setTodayFilter = () => {
         document.getElementById('globalDateFilter').value = getTodayIso();
         reloadLiveListeners();
@@ -1366,13 +1373,6 @@
         document.getElementById('kpiReceivingSup').textContent = allDeliveries.filter(d => ["RECEIVING", "PAUSED"].includes(d.status)).length;
         document.getElementById('kpiCompletedSup').textContent = allDeliveries.filter(d => d.status === "COMPLETED").length;
         document.getElementById('kpiRejectedSup').textContent = allDeliveries.filter(d => ["EXPIRED", "REJECTED"].includes(d.status)).length;
-
-        const validDeliveries = allDeliveries.filter(d => !["EXPIRED", "REJECTED"].includes(d.status));
-        const totalTrucks = validDeliveries.reduce((sum, d) => sum + (Number(d.trucksCount) || 1), 0);
-        const totalPallets = validDeliveries.reduce((sum, d) => sum + (Number(d.palletsCount) || 0), 0);
-
-        document.getElementById('kpiTotalTrucks').textContent = totalTrucks;
-        document.getElementById('kpiTotalPallets').textContent = totalPallets;
     }
 
     function renderLiveCages() {
@@ -1380,50 +1380,125 @@
         const branchVal = document.getElementById('globalBranchFilter').value;
         const targetBranch = branchVal === "ALL" ? (settingsData.branches[0] || "الفرع الرئيسي") : branchVal;
         const cages = getBranchCages(targetBranch);
+        const L = { ...DEFAULT_LABELS, ...(settingsData.customLabels || {}) };
 
         grid.innerHTML = cages.map(c => {
             const activeItem = allDeliveries.find(d =>
                 ["RECEIVING", "PAUSED"].includes(d.status) &&
-                (d.assignedCage === c.name || d.assignedCage === c.id)
+                (d.assignedCage === c.name || d.assignedCage === c.id || d.assignedCage === `Cage ${c.name}`)
             );
             const trackLabel = getTrackNameById(c.track);
+            const displayCageNum = String(c.name || '').replace(/^cage\s*/i, '').trim() || c.name;
 
             if (!activeItem) {
                 return `
                     <div class="cage-card free">
                         <div>
-                            <div class="cage-header">
-                                <span class="cage-title">🟢 ${c.name}</span>
-                                <span class="cage-track-pill">${trackLabel}</span>
+                            <div class="cage-card-header">
+                                <span class="cage-status-dot free"></span>
+                                <span class="cage-card-title">${displayCageNum} (${trackLabel})</span>
                             </div>
-                            <div style="font-size:13px; font-weight:800; color:#15803d;">متاح الآن للاستلام</div>
+                            <div class="cage-specs-list">
+                                <div class="cage-spec-row">
+                                    <span class="cage-spec-label">${L.supplier}</span>
+                                    <span class="cage-spec-colon">:</span>
+                                    <span class="cage-spec-val empty">---</span>
+                                </div>
+                                <div class="cage-spec-row">
+                                    <span class="cage-spec-label">${L.po}</span>
+                                    <span class="cage-spec-colon">:</span>
+                                    <span class="cage-spec-val empty">---</span>
+                                </div>
+                                <div class="cage-spec-row">
+                                    <span class="cage-spec-label">السيارة</span>
+                                    <span class="cage-spec-colon">:</span>
+                                    <span class="cage-spec-val empty">---</span>
+                                </div>
+                                <div class="cage-spec-row">
+                                    <span class="cage-spec-label">المدة القياسية</span>
+                                    <span class="cage-spec-colon">:</span>
+                                    <span class="cage-spec-val empty">---</span>
+                                </div>
+                                <div class="cage-spec-row">
+                                    <span class="cage-spec-label">وقت البدء</span>
+                                    <span class="cage-spec-colon">:</span>
+                                    <span class="cage-spec-val empty">---</span>
+                                </div>
+                                <div class="cage-spec-row">
+                                    <span class="cage-spec-label">الوقت المنقضي</span>
+                                    <span class="cage-spec-colon">:</span>
+                                    <span class="cage-spec-val empty">---</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="cage-avail-line free">● متاح الآن للاستلام</div>
+                            <div class="cage-actions-row">
+                                <button type="button" class="btn btn-success" disabled>✅ إنهاء</button>
+                                <button type="button" class="btn btn-warning" disabled>↩️ تراجع (Undo)</button>
+                                <button type="button" class="btn btn-danger" disabled>🚫 إلغاء (Cancel)</button>
+                            </div>
                         </div>
                     </div>
                 `;
             }
 
-            const vName = activeItem.confirmedVehicleType || activeItem.vehicleType;
+            const vName = activeItem.confirmedVehicleType || activeItem.vehicleType || "-";
             const limitMins = (settingsData.vehicleAlertMinutes && settingsData.vehicleAlertMinutes[vName]) || 15;
-            const elapsedMins = activeItem.receivingStartedAtMs ? Math.floor((Date.now() - activeItem.receivingStartedAtMs) / 60000) : 0;
+            const elapsedMins = activeItem.receivingStartedAtMs ? Math.max(0, Math.floor((Date.now() - activeItem.receivingStartedAtMs) / 60000)) : 0;
+            const startedTimeStr = activeItem.receivingStartedAtMs
+                ? new Date(activeItem.receivingStartedAtMs).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+                : (activeItem.calledTimeStr || "-");
             const isOvertime = elapsedMins > limitMins;
+            const isPaused = activeItem.status === 'PAUSED';
 
             return `
-                <div class="cage-card ${activeItem.status === 'PAUSED' ? 'paused' : 'busy'}">
+                <div class="cage-card ${isPaused ? 'paused' : 'busy'}">
                     <div>
-                        <div class="cage-header">
-                            <span class="cage-title">${activeItem.status === 'PAUSED' ? '⏸️' : '🚚'} ${c.name}</span>
-                            <span class="cage-track-pill">${trackLabel}</span>
+                        <div class="cage-card-header">
+                            <span class="cage-status-dot ${isPaused ? 'paused' : 'busy'}"></span>
+                            <span class="cage-card-title">${displayCageNum} (${trackLabel})</span>
                         </div>
-                        <div style="font-size:13.5px; font-weight:800; color:var(--primary);">${activeItem.company} (#${activeItem.bookingCode})</div>
-                        <div style="font-size:11.5px; color:var(--text-muted); margin:3px 0;">${activeItem.poNumber} | ${vName} (${activeItem.trucksCount || 1} سيارة / ${activeItem.palletsCount || 0} بالتة)</div>
-                        <div style="font-size:12px; font-weight:800; color:${isOvertime ? '#dc2626' : '#1d4ed8'}; margin-top:6px;">
-                            ⏱️ منقضي: ${elapsedMins} د / القياسي: ${limitMins} د ${isOvertime ? '⚠️ تجاوز الوقت' : ''}
+                        <div class="cage-specs-list">
+                            <div class="cage-spec-row">
+                                <span class="cage-spec-label">${L.supplier}</span>
+                                <span class="cage-spec-colon">:</span>
+                                <span class="cage-spec-val">${activeItem.company}</span>
+                            </div>
+                            <div class="cage-spec-row">
+                                <span class="cage-spec-label">${L.po}</span>
+                                <span class="cage-spec-colon">:</span>
+                                <span class="cage-spec-val" style="font-family:monospace;">${activeItem.poNumber}</span>
+                            </div>
+                            <div class="cage-spec-row">
+                                <span class="cage-spec-label">السيارة</span>
+                                <span class="cage-spec-colon">:</span>
+                                <span class="cage-spec-val">${vName}</span>
+                            </div>
+                            <div class="cage-spec-row">
+                                <span class="cage-spec-label">المدة القياسية</span>
+                                <span class="cage-spec-colon">:</span>
+                                <span class="cage-spec-val">${limitMins} دقيقة</span>
+                            </div>
+                            <div class="cage-spec-row">
+                                <span class="cage-spec-label">وقت البدء</span>
+                                <span class="cage-spec-colon">:</span>
+                                <span class="cage-spec-val">${startedTimeStr}</span>
+                            </div>
+                            <div class="cage-spec-row">
+                                <span class="cage-spec-label">الوقت المنقضي</span>
+                                <span class="cage-spec-colon">:</span>
+                                <span class="cage-spec-val ${isOvertime ? 'overtime' : ''}">${String(elapsedMins).padStart(2, '0')} دقيقة ${isOvertime ? '⚠️' : ''}</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="cage-actions-row">
-                        <button type="button" class="btn btn-success" title="إنهاء الاستلام وإخلاء المنصة" onclick="completeReceiving('${activeItem.id}')">✅ إنهاء</button>
-                        <button type="button" class="btn btn-warning" title="إرجاع المورد لمنطقة الاستدعاء" onclick="undoCageToCalled('${activeItem.id}')">↩️ Undo</button>
-                        <button type="button" class="btn btn-danger" title="رفض وإلغاء الطلب" onclick="openRejectModal('${activeItem.id}')">🚫 Cancel</button>
+                    <div>
+                        <div class="cage-avail-line busy">${isPaused ? '⏸️ متوقف مؤقتاً' : `🚚 قيد الاستلام (#${activeItem.bookingCode})`}</div>
+                        <div class="cage-actions-row">
+                            <button type="button" class="btn btn-success" title="إنهاء الاستلام وإخلاء المنصة" onclick="completeReceiving('${activeItem.id}')">✅ إنهاء</button>
+                            <button type="button" class="btn btn-warning" title="إرجاع المورد لمنطقة الاستدعاء" onclick="undoCageToCalled('${activeItem.id}')">↩️ تراجع (Undo)</button>
+                            <button type="button" class="btn btn-danger" title="رفض وإلغاء الطلب" onclick="openRejectModal('${activeItem.id}')">🚫 إلغاء (Cancel)</button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -1447,50 +1522,6 @@
         return `<span class="badge ${cls}">${txt}</span>`;
     }
 
-    function buildCallMessageText(d, recipientName) {
-        const cageInfo = d.assignedCage ? `منصة (${d.assignedCage})` : `بوابة الاستلام`;
-        return `مرحباً ${recipientName}، تم استدعاء طلب (${d.operationType || 'توريد بضاعة'}) لشركة ${d.company} — رقم الرسالة #${d.bookingCode} (${d.poNumber}) للتوجه إلى ${cageInfo} قبل الساعة ${d.deadlineTimeStr || '20 دقيقة'}.`;
-    }
-
-    window.triggerCallChannel = async (docId, channel, useBackupRep = false) => {
-        const d = allDeliveries.find(x => x.id === docId);
-        if (!d) return;
-
-        if (d.status === "WAITING") {
-            await callSupplier(docId);
-        }
-
-        const primaryPhone = d.registrarPhone || d.repPhone || d.phone || "";
-        const backupPhone = d.repPhone || d.phone || "";
-        const targetPhone = useBackupRep ? backupPhone : primaryPhone;
-        const recipientName = useBackupRep ? (d.repName || d.name) : (d.registrarName || d.repName || d.name);
-        const msg = buildCallMessageText(d, recipientName);
-
-        if (channel === "BROWSER") {
-            return;
-        }
-
-        if (channel === "SMS") {
-            if (!targetPhone) return alert("لا يوجد رقم هاتف مسجل لإرسال SMS.");
-            window.open(`sms:${targetPhone}?body=${encodeURIComponent(msg)}`, '_self');
-            return;
-        }
-
-        if (channel === "WHATSAPP") {
-            if (!targetPhone) return alert("لا يوجد رقم هاتف مسجل للواتساب.");
-            let cleanPhone = String(targetPhone).replace(/\D/g, '');
-            if (cleanPhone.startsWith('01')) cleanPhone = '2' + cleanPhone;
-            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
-            return;
-        }
-
-        if (channel === "EMAIL") {
-            if (!d.supplierEmail) return alert("المورد لم يسجل بريداً إلكترونياً في هذا الحجز.");
-            const subject = `إشعار استدعاء للتسليم - رسالة #${d.bookingCode} (${d.company})`;
-            window.open(`mailto:${encodeURIComponent(d.supplierEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`, '_self');
-        }
-    };
-
     window.renderDeliveriesTable = () => {
         const tbody = document.getElementById('deliveriesTbody');
         const q = document.getElementById('supSearchInput').value.trim().toLowerCase();
@@ -1505,9 +1536,7 @@
                 String(d.poNumber || '').toLowerCase().includes(q) ||
                 String(d.company || '').toLowerCase().includes(q) ||
                 String(d.supplierCode || '').toLowerCase().includes(q) ||
-                String(d.repName || d.name || '').toLowerCase().includes(q) ||
-                String(d.registrarName || '').toLowerCase().includes(q) ||
-                String(d.supplierEmail || '').toLowerCase().includes(q)
+                String(d.name || '').toLowerCase().includes(q)
             );
         });
 
@@ -1518,30 +1547,24 @@
 
         tbody.innerHTML = filtered.map(d => {
             const imgBtn = d.idImage ? `<button type="button" class="btn btn-light" onclick="previewBase64Image('${d.idImage}')">📷 مرفق</button>` : '';
-            const emailBtn = d.supplierEmail
-                ? `<button type="button" class="btn btn-light" title="إرسال استدعاء على ${d.supplierEmail}" onclick="triggerCallChannel('${d.id}', 'EMAIL')">📧 إرسال Email</button>`
-                : '';
-            const backupWaBtn = (d.repPhone && d.repPhone !== d.registrarPhone)
-                ? `<button type="button" class="btn btn-light" title="واتساب بديل للمندوب (${d.repPhone})" onclick="triggerCallChannel('${d.id}', 'WHATSAPP', true)">💬 بديل (المندوب)</button>`
-                : '';
-
             let actions = '';
 
-            if (d.status === "WAITING" || d.status === "CALLED") {
+            if (d.status === "WAITING") {
                 actions = `
-                    <button type="button" class="btn btn-warning" onclick="triggerCallChannel('${d.id}', 'BROWSER')">📣 استدعاء (متصفح/شاشة)</button>
-                    <button type="button" class="btn btn-primary" onclick="triggerCallChannel('${d.id}', 'SMS', false)">📱 رسالة SMS</button>
-                    <button type="button" class="btn btn-success" style="background:#15803d;" onclick="triggerCallChannel('${d.id}', 'WHATSAPP', false)">💬 استدعاء واتساب</button>
-                    ${backupWaBtn}
-                    ${emailBtn}
-                    <button type="button" class="btn btn-success" onclick="openAssignCageModal('${d.id}')">🚚 ${d.status === 'CALLED' ? 'تعيين ' + L.cage : 'بدء الاستلام'}</button>
+                    <button type="button" class="btn btn-warning" onclick="callSupplier('${d.id}')">📣 استدعاء</button>
+                    <button type="button" class="btn btn-success" onclick="openAssignCageModal('${d.id}')">🚚 بدء الاستلام</button>
+                    <button type="button" class="btn btn-danger" onclick="openRejectModal('${d.id}')">🚫 رفض</button>
+                `;
+            } else if (d.status === "CALLED") {
+                actions = `
+                    <button type="button" class="btn btn-success" onclick="openAssignCageModal('${d.id}')">🚚 تعيين ${L.cage}</button>
+                    <button type="button" class="btn btn-warning" onclick="callSupplier('${d.id}')">🔁 إعادة تنبيه</button>
                     <button type="button" class="btn btn-danger" onclick="openRejectModal('${d.id}')">🚫 رفض</button>
                 `;
             } else if (d.status === "RECEIVING") {
                 actions = `
                     <button type="button" class="btn btn-success" onclick="completeReceiving('${d.id}')">✅ إنهاء</button>
                     <button type="button" class="btn btn-warning" onclick="togglePauseReceiving('${d.id}', true)">⏸️ إيقاف مؤقت</button>
-                    ${emailBtn}
                     <button type="button" class="btn btn-danger" onclick="openRejectModal('${d.id}')">🚫 رفض</button>
                 `;
             } else if (d.status === "PAUSED") {
@@ -1568,14 +1591,12 @@
                         <div style="font-size:11px; color:var(--supplier);">${d.deptName || ''} (قسم: ${d.sectionCode || '-'})</div>
                     </td>
                     <td>
-                        <div style="font-weight:800; color:#0f766e;">${d.operationType || 'توريد بضاعة'}</div>
-                        <div style="font-size:11.5px; font-weight:700; color:var(--primary);">${d.confirmedVehicleType || d.vehicleType} | 🚛 ${d.trucksCount || 1} سيارة | 📦 ${d.palletsCount || 0} بالتة</div>
-                        ${d.plateNumber ? `<div style="font-size:11px; color:var(--text-muted);">لوحة: ${d.plateNumber}</div>` : ''}
+                        <div style="font-weight:700;">${d.confirmedVehicleType || d.vehicleType}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${d.operationType || 'توريد'} ${d.plateNumber ? '| ' + d.plateNumber : ''}</div>
                     </td>
                     <td>
-                        <div style="font-weight:700;">المندوب: ${d.repName || d.name} (${d.repPhone || d.phone})</div>
-                        <div style="font-size:11.5px; color:#1e3a8a; font-weight:700;">📲 الحاجز: ${d.registrarName || '-'} (${d.registrarPhone || '-'})</div>
-                        <div style="font-size:11px; color:var(--text-muted);">🪪 قومي: ${d.nationalId || d.idNumber || '-'} ${d.supplierEmail ? '| 📧 ' + d.supplierEmail : ''}</div>
+                        <div style="font-weight:700;">${d.name} (${d.phone})</div>
+                        <div style="font-size:11px; color:var(--text-muted);">حجز: ${d.registrarName || '-'}</div>
                     </td>
                     <td>${statusBadgeHtml(d)}</td>
                     <td><div class="action-group">${actions} ${imgBtn}</div></td>
@@ -1605,7 +1626,7 @@
     window.undoCageToCalled = async (docId) => {
         const d = allDeliveries.find(x => x.id === docId);
         if (!d) return;
-        if (!confirm(`هل تريد إرجاع (${d.company}) من ${d.assignedCage} إلى منطقة الاستدعاء؟`)) return;
+        if (!confirm(`هل تريد إرجاع (${d.company}) من منصة (${d.assignedCage}) إلى منطقة الاستدعاء؟`)) return;
 
         const mins = settingsData.graceMinutes || 20;
         const nowMs = Date.now();
@@ -1633,10 +1654,34 @@
 
         const cages = getBranchCages(d.branch);
         const cageSel = document.getElementById('modalCageSelect');
-        cageSel.innerHTML = cages.map(c => `<option value="${c.name}">${c.name} (${getTrackNameById(c.track)})</option>`).join('');
+        cageSel.innerHTML = cages.map(c => {
+            const isBusy = allDeliveries.some(item =>
+                ["RECEIVING", "PAUSED"].includes(item.status) &&
+                item.branch === d.branch &&
+                (item.assignedCage === c.name || item.assignedCage === c.id)
+            );
+            return `<option value="${c.name}">${c.name} (${getTrackNameById(c.track)}) ${isBusy ? '— [مشغول حالياً]' : '— [متاح]'}</option>`;
+        }).join('');
 
-        const preferred = cages.find(c => d.isFreshDept2 ? c.track === 'FRESH' : c.track === 'OTHER');
-        if (preferred) cageSel.value = preferred.name;
+        // تحديد المسار المناسب للإدارة تلقائياً واختيار أول منصة متاحة فيه
+        const deptObj = settingsData.departments.find(dep => dep.code === d.deptCode || dep.name === d.deptName);
+        const targetTrack = deptObj && deptObj.trackId ? deptObj.trackId : (d.isFreshDept2 ? 'FRESH' : 'OTHER');
+
+        const availablePreferred = cages.find(c => {
+            const isBusy = allDeliveries.some(item =>
+                ["RECEIVING", "PAUSED"].includes(item.status) &&
+                item.branch === d.branch &&
+                (item.assignedCage === c.name || item.assignedCage === c.id)
+            );
+            return !isBusy && (c.track === targetTrack || c.track === 'ALL');
+        });
+
+        const fallbackPreferred = cages.find(c => c.track === targetTrack || c.track === 'ALL');
+        if (availablePreferred) {
+            cageSel.value = availablePreferred.name;
+        } else if (fallbackPreferred) {
+            cageSel.value = fallbackPreferred.name;
+        }
 
         const vehSel = document.getElementById('modalVehicleSelect');
         vehSel.innerHTML = settingsData.vehicleTypes.map(v => `<option value="${v}">${v}</option>`).join('');
@@ -1808,10 +1853,7 @@
                 <td><strong>${p.supplierCode || p.id}</strong></td>
                 <td>${p.supplierName || '-'}</td>
                 <td>${p.taxId || '-'}</td>
-                <td>
-                    <div>المندوب: ${p.repName || p.driverName || '-'} (${p.repPhone || p.driverPhone || '-'})</div>
-                    <div style="font-size:11px; color:var(--text-muted);">الحاجز: ${p.registrarName || '-'} (${p.registrarPhone || '-'}) ${p.supplierEmail ? '| 📧 ' + p.supplierEmail : ''}</div>
-                </td>
+                <td>${p.driverName || '-'} (${p.driverPhone || '-'})</td>
                 <td><strong style="color:${(p.lateCount || 0) > 0 ? '#dc2626' : '#16a34a'};">${p.lateCount || 0}</strong></td>
                 <td><span class="badge ${p.isBlocked ? 'b-expired' : 'b-completed'}">${p.isBlocked ? '⛔ محظور للتأخير' : '✅ نشط'}</span></td>
                 <td>
@@ -1942,4 +1984,464 @@
 
     function renderSettingsSection() {
         const L = { ...DEFAULT_LABELS, ...(settingsData.customLabels || {}) };
-        document.
+        document.getElementById('lblCageNameInput').value = L.cage;
+        document.getElementById('lblPoNameInput').value = L.po;
+        document.getElementById('lblSupplierNameInput').value = L.supplier;
+        document.getElementById('lblSupplierCodeInput').value = L.supplierCode;
+
+        document.getElementById('setGraceMins').value = settingsData.graceMinutes;
+        document.getElementById('setAvgUnloadMins').value = settingsData.avgUnloadMinutesPerCage;
+
+        populateTrackSelects();
+
+        const tracks = settingsData.tracks || DEFAULT_TRACKS;
+        document.getElementById('companyTracksList').innerHTML = tracks.map((tr, idx) => `
+            <div class="dept-item-row">
+                <div>
+                    <strong style="color:#5b21b6; font-size:13.5px;">🛤️ ${tr.name}</strong>
+                    <span style="font-size:11px; color:var(--text-muted); margin-right:6px;">(الكود: ${tr.id})</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-light" onclick="editCompanyTrack(${idx})">✏️ تعديل الاسم</button>
+                    <button type="button" class="btn btn-danger" onclick="removeCompanyTrack(${idx})">حذف</button>
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('companyDepartmentsList').innerHTML = settingsData.departments.map((dept, idx) => {
+            const tId = dept.trackId || (dept.isFreshDept2 ? "FRESH" : "OTHER");
+            return `
+                <div class="dept-item-row">
+                    <div>
+                        <strong style="color:var(--primary); font-size:14px;">[${dept.code}] ${dept.name}</strong>
+                        <div style="font-size:11.5px; color:var(--text-muted);">
+                            المسار: <strong>${getTrackNameById(tId)}</strong> | الأقسام: ${(dept.sections || []).join(', ') || 'الكل'}
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn btn-light" onclick="openEditDeptModal(${idx})">✏️ تعديل</button>
+                        <button type="button" class="btn btn-danger" onclick="removeCompanyDepartment(${idx})">حذف</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('branchesChipsList').innerHTML = settingsData.branches.map((b, idx) => `
+            <div class="dept-item-row">
+                <strong>📍 ${b}</strong>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-light" onclick="editBranchItem(${idx})">✏️ تعديل</button>
+                    <button type="button" class="btn btn-danger" onclick="removeBranchItem('${b}')">حذف</button>
+                </div>
+            </div>
+        `).join('');
+
+        const settingsBranchSel = document.getElementById('settingsBranchSelector');
+        const prevSelected = settingsBranchSel.value;
+        settingsBranchSel.innerHTML = settingsData.branches.map(b => `<option value="${b}">${b}</option>`).join('');
+        if (prevSelected && settingsData.branches.includes(prevSelected)) {
+            settingsBranchSel.value = prevSelected;
+        }
+        renderBranchCagesOnly();
+
+        document.getElementById('vehicleTypesList').innerHTML = settingsData.vehicleTypes.map((v, idx) => {
+            const mins = (settingsData.vehicleAlertMinutes && settingsData.vehicleAlertMinutes[v]) || 15;
+            return `
+                <div class="dept-item-row">
+                    <div>
+                        <strong>🚛 ${v}</strong>
+                        <span style="font-size:11.5px; color:var(--accent); font-weight:800; margin-right:8px;">(الزمن القياسي: ${mins} دقيقة)</span>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn btn-light" onclick="editVehicleTypeItem(${idx})">✏️ تعديل</button>
+                        <button type="button" class="btn btn-danger" onclick="removeVehicleTypeItem(${idx})">حذف</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    window.addCompanyTrack = async () => {
+        const name = document.getElementById('newTrackNameInput').value.trim();
+        if (!name) return alert("يرجى كتابة اسم المسار أولاً.");
+        const id = "TRK_" + Date.now();
+        const updatedTracks = [...(settingsData.tracks || DEFAULT_TRACKS), { id, name, isPriority: false }];
+        if (await persistTenantSettings({ tracks: updatedTracks })) {
+            settingsData.tracks = updatedTracks;
+            document.getElementById('newTrackNameInput').value = "";
+            renderSettingsSection();
+            alert("✅ تم إضافة المسار بنجاح وأصبح متاحاً في القوائم المنسدلة.");
+        }
+    };
+
+    window.editCompanyTrack = async (idx) => {
+        const current = settingsData.tracks[idx];
+        const newName = prompt("أدخل الاسم الجديد للمسار:", current.name);
+        if (!newName || !newName.trim()) return;
+        const updatedTracks = [...settingsData.tracks];
+        updatedTracks[idx] = { ...current, name: newName.trim() };
+        if (await persistTenantSettings({ tracks: updatedTracks })) {
+            settingsData.tracks = updatedTracks;
+            renderSettingsSection();
+            renderLiveCages();
+        }
+    };
+
+    window.removeCompanyTrack = async (idx) => {
+        if (settingsData.tracks.length <= 1) return alert("يجب بقاء مسار واحد على الأقل.");
+        if (!confirm("هل تريد حذف هذا المسار؟")) return;
+        const updatedTracks = settingsData.tracks.filter((_, i) => i !== idx);
+        if (await persistTenantSettings({ tracks: updatedTracks })) {
+            settingsData.tracks = updatedTracks;
+            renderSettingsSection();
+        }
+    };
+
+    window.saveCustomLabels = async () => {
+        const updatedLabels = {
+            cage: document.getElementById('lblCageNameInput').value.trim() || DEFAULT_LABELS.cage,
+            po: document.getElementById('lblPoNameInput').value.trim() || DEFAULT_LABELS.po,
+            supplier: document.getElementById('lblSupplierNameInput').value.trim() || DEFAULT_LABELS.supplier,
+            supplierCode: document.getElementById('lblSupplierCodeInput').value.trim() || DEFAULT_LABELS.supplierCode
+        };
+        if (await persistTenantSettings({ customLabels: updatedLabels })) {
+            settingsData.customLabels = updatedLabels;
+            applyAdminCustomLabels();
+            renderSettingsSection();
+            renderLiveCages();
+            alert("✅ تم حفظ وتطبيق المسميات المخصصة بنجاح.");
+        }
+    };
+
+    window.resetCustomLabels = async () => {
+        if (await persistTenantSettings({ customLabels: { ...DEFAULT_LABELS } })) {
+            settingsData.customLabels = { ...DEFAULT_LABELS };
+            applyAdminCustomLabels();
+            renderSettingsSection();
+            renderLiveCages();
+        }
+    };
+
+    window.addCompanyDepartment = async () => {
+        const code = document.getElementById('newDeptCodeInput').value.trim() || String(settingsData.departments.length + 1);
+        const name = document.getElementById('newDeptNameInput').value.trim();
+        const secsRaw = document.getElementById('newDeptSecsInput').value.trim();
+        const trackId = document.getElementById('newDeptTrackSelect').value || "OTHER";
+        const isFreshDept2 = trackId === "FRESH";
+
+        if (!name) return alert("يرجى كتابة اسم الإدارة.");
+
+        const sections = secsRaw ? secsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+        const updatedDepts = [...settingsData.departments, { code, name, trackId, isFreshDept2, sections }];
+
+        if (await persistTenantSettings({ departments: updatedDepts })) {
+            settingsData.departments = updatedDepts;
+            document.getElementById('newDeptCodeInput').value = "";
+            document.getElementById('newDeptNameInput').value = "";
+            document.getElementById('newDeptSecsInput').value = "";
+            renderSettingsSection();
+            alert("✅ تم إضافة الإدارة بنجاح.");
+        }
+    };
+
+    window.openEditDeptModal = (idx) => {
+        const dept = settingsData.departments[idx];
+        if (!dept) return;
+        editingDeptIndex = idx;
+        document.getElementById('editDeptCodeInput').value = dept.code || "";
+        document.getElementById('editDeptNameInput').value = dept.name || "";
+        document.getElementById('editDeptSecsInput').value = (dept.sections || []).join(", ");
+        document.getElementById('editDeptTrackSelect').value = dept.trackId || (dept.isFreshDept2 ? "FRESH" : "OTHER");
+        document.getElementById('editDeptModal').classList.add('open');
+    };
+
+    window.saveEditedDepartment = async () => {
+        if (editingDeptIndex < 0) return;
+        const code = document.getElementById('editDeptCodeInput').value.trim();
+        const name = document.getElementById('editDeptNameInput').value.trim();
+        const secsRaw = document.getElementById('editDeptSecsInput').value.trim();
+        const trackId = document.getElementById('editDeptTrackSelect').value;
+
+        if (!name) return alert("يرجى كتابة اسم الإدارة.");
+
+        const sections = secsRaw ? secsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+        const updatedDepts = [...settingsData.departments];
+        updatedDepts[editingDeptIndex] = {
+            code: code || updatedDepts[editingDeptIndex].code,
+            name,
+            trackId,
+            isFreshDept2: trackId === "FRESH",
+            sections
+        };
+
+        if (await persistTenantSettings({ departments: updatedDepts })) {
+            settingsData.departments = updatedDepts;
+            closeModal('editDeptModal');
+            renderSettingsSection();
+            alert("✅ تم تعديل بيانات الإدارة بنجاح.");
+        }
+    };
+
+    window.removeCompanyDepartment = async (idx) => {
+        if (settingsData.departments.length <= 1) return alert("يجب بقاء إدارة واحدة على الأقل.");
+        if (!confirm("هل أنت متأكد من حذف هذه الإدارة؟")) return;
+        const updatedDepts = settingsData.departments.filter((_, i) => i !== idx);
+        if (await persistTenantSettings({ departments: updatedDepts })) {
+            settingsData.departments = updatedDepts;
+            renderSettingsSection();
+        }
+    };
+
+    window.resetDefaultDepartments = async () => {
+        if (!confirm("هل تريد استعادة قائمة الإدارات القياسية الافتراضية؟")) return;
+        if (await persistTenantSettings({ departments: [...DEFAULT_DEPARTMENTS] })) {
+            settingsData.departments = [...DEFAULT_DEPARTMENTS];
+            renderSettingsSection();
+        }
+    };
+
+    window.addBranchItem = async () => {
+        const name = document.getElementById('newBranchNameInput').value.trim();
+        if (!name) return alert("يرجى كتابة اسم الفرع الجديد.");
+        if (settingsData.branches.includes(name)) return alert("هذا الفرع موجود بالفعل.");
+        const updatedBranches = [...settingsData.branches, name];
+        if (await persistTenantSettings({ branches: updatedBranches })) {
+            settingsData.branches = updatedBranches;
+            document.getElementById('newBranchNameInput').value = "";
+            await loadAdminSettings();
+            renderSettingsSection();
+            alert("✅ تم إضافة الفرع بنجاح.");
+        }
+    };
+
+    window.editBranchItem = async (idx) => {
+        const oldName = settingsData.branches[idx];
+        const newName = prompt("أدخل الاسم الجديد للفرع:", oldName);
+        if (!newName || !newName.trim() || newName.trim() === oldName) return;
+        const trimmed = newName.trim();
+
+        const updatedBranches = [...settingsData.branches];
+        updatedBranches[idx] = trimmed;
+
+        const updatedBranchCages = { ...(settingsData.branchCages || {}) };
+        if (updatedBranchCages[oldName]) {
+            updatedBranchCages[trimmed] = updatedBranchCages[oldName];
+            delete updatedBranchCages[oldName];
+        }
+
+        if (await persistTenantSettings({ branches: updatedBranches, branchCages: updatedBranchCages })) {
+            settingsData.branches = updatedBranches;
+            settingsData.branchCages = updatedBranchCages;
+            await loadAdminSettings();
+            renderSettingsSection();
+        }
+    };
+
+    window.removeBranchItem = async (name) => {
+        if (settingsData.branches.length <= 1) return alert("يجب بقاء فرع واحد على الأقل.");
+        if (!confirm(`هل أنت متأكد من حذف فرع (${name})؟`)) return;
+        const updatedBranches = settingsData.branches.filter(b => b !== name);
+        if (await persistTenantSettings({ branches: updatedBranches })) {
+            settingsData.branches = updatedBranches;
+            await loadAdminSettings();
+            renderSettingsSection();
+        }
+    };
+
+    window.renderBranchCagesOnly = () => {
+        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0] || "الفرع الرئيسي";
+        const cages = getBranchCages(targetBranch);
+        document.getElementById('branchCagesConfigList').innerHTML = cages.map((c, idx) => `
+            <div class="dept-item-row" style="background:#f0fdfa; border-color:#5eead4;">
+                <div>
+                    <strong>🚪 ${c.name}</strong>
+                    <span style="font-size:11.5px; color:#0f766e; margin-right:6px;">(${getTrackNameById(c.track)})</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-light" onclick="openEditCageModal(${idx})">✏️ تعديل</button>
+                    <button type="button" class="btn btn-danger" onclick="removeCageFromBranch('${targetBranch}', ${idx})">حذف</button>
+                </div>
+            </div>
+        `).join('');
+    };
+
+    window.addCageToBranch = async () => {
+        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0] || "الفرع الرئيسي";
+        const cName = document.getElementById('newCageNameInput').value.trim();
+        const cTrack = document.getElementById('newCageTrackSelect').value;
+        if (!cName) return alert("يرجى كتابة اسم المنصة (Cage).");
+
+        const current = [...getBranchCages(targetBranch)];
+        current.push({ id: "cage_" + Date.now(), name: cName, track: cTrack });
+        const updatedBranchCages = { ...(settingsData.branchCages || {}), [targetBranch]: current };
+
+        if (await persistTenantSettings({ branchCages: updatedBranchCages })) {
+            settingsData.branchCages = updatedBranchCages;
+            document.getElementById('newCageNameInput').value = "";
+            renderBranchCagesOnly();
+            renderLiveCages();
+            alert(`✅ تم إضافة المنصة (${cName}) لفرع (${targetBranch}) بنجاح وستظهر فوراً في لوحة الاستلامات.`);
+        }
+    };
+
+    window.openEditCageModal = (idx) => {
+        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0];
+        const cages = getBranchCages(targetBranch);
+        const cage = cages[idx];
+        if (!cage) return;
+        editingCageIndex = idx;
+        document.getElementById('editCageNameInput').value = cage.name;
+        document.getElementById('editCageTrackSelect').value = cage.track;
+        document.getElementById('editCageModal').classList.add('open');
+    };
+
+    window.saveEditedCage = async () => {
+        if (editingCageIndex < 0) return;
+        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0];
+        const cName = document.getElementById('editCageNameInput').value.trim();
+        const cTrack = document.getElementById('editCageTrackSelect').value;
+        if (!cName) return alert("يرجى كتابة اسم المنصة.");
+
+        const current = [...getBranchCages(targetBranch)];
+        current[editingCageIndex] = { ...current[editingCageIndex], name: cName, track: cTrack };
+        const updatedBranchCages = { ...(settingsData.branchCages || {}), [targetBranch]: current };
+
+        if (await persistTenantSettings({ branchCages: updatedBranchCages })) {
+            settingsData.branchCages = updatedBranchCages;
+            closeModal('editCageModal');
+            renderBranchCagesOnly();
+            renderLiveCages();
+        }
+    };
+
+    window.removeCageFromBranch = async (branchName, idx) => {
+        const current = [...getBranchCages(branchName)];
+        if (current.length <= 1) return alert("يجب بقاء منصة واحدة على الأقل في الفرع.");
+        if (!confirm("هل تريد حذف هذه المنصة؟")) return;
+        current.splice(idx, 1);
+        const updatedBranchCages = { ...(settingsData.branchCages || {}), [branchName]: current };
+
+        if (await persistTenantSettings({ branchCages: updatedBranchCages })) {
+            settingsData.branchCages = updatedBranchCages;
+            renderBranchCagesOnly();
+            renderLiveCages();
+        }
+    };
+
+    window.addVehicleTypeItem = async () => {
+        const name = document.getElementById('newVehNameInput').value.trim();
+        const mins = Number(document.getElementById('newVehMinsInput').value) || 15;
+        if (!name) return alert("يرجى كتابة نوع السيارة.");
+        if (settingsData.vehicleTypes.includes(name)) return alert("نوع السيارة مسجل بالفعل.");
+
+        const updatedVeh = [...settingsData.vehicleTypes, name];
+        const updatedMins = { ...(settingsData.vehicleAlertMinutes || {}), [name]: mins };
+
+        if (await persistTenantSettings({ vehicleTypes: updatedVeh, vehicleAlertMinutes: updatedMins })) {
+            settingsData.vehicleTypes = updatedVeh;
+            settingsData.vehicleAlertMinutes = updatedMins;
+            document.getElementById('newVehNameInput').value = "";
+            renderSettingsSection();
+        }
+    };
+
+    window.editVehicleTypeItem = async (idx) => {
+        const oldName = settingsData.vehicleTypes[idx];
+        const oldMins = (settingsData.vehicleAlertMinutes && settingsData.vehicleAlertMinutes[oldName]) || 15;
+        const newName = prompt("تعديل اسم نوع السيارة:", oldName);
+        if (!newName || !newName.trim()) return;
+        const newMinsStr = prompt(`تعديل الزمن القياسي بالدقائق لـ (${newName.trim()}):`, String(oldMins));
+        const newMins = Number(newMinsStr) || oldMins;
+
+        const updatedVeh = [...settingsData.vehicleTypes];
+        updatedVeh[idx] = newName.trim();
+
+        const updatedMins = { ...(settingsData.vehicleAlertMinutes || {}) };
+        delete updatedMins[oldName];
+        updatedMins[newName.trim()] = newMins;
+
+        if (await persistTenantSettings({ vehicleTypes: updatedVeh, vehicleAlertMinutes: updatedMins })) {
+            settingsData.vehicleTypes = updatedVeh;
+            settingsData.vehicleAlertMinutes = updatedMins;
+            renderSettingsSection();
+        }
+    };
+
+    window.removeVehicleTypeItem = async (idx) => {
+        if (settingsData.vehicleTypes.length <= 1) return alert("يجب بقاء نوع سيارة واحد على الأقل.");
+        const name = settingsData.vehicleTypes[idx];
+        const updatedVeh = settingsData.vehicleTypes.filter((_, i) => i !== idx);
+        const updatedMins = { ...(settingsData.vehicleAlertMinutes || {}) };
+        delete updatedMins[name];
+
+        if (await persistTenantSettings({ vehicleTypes: updatedVeh, vehicleAlertMinutes: updatedMins })) {
+            settingsData.vehicleTypes = updatedVeh;
+            settingsData.vehicleAlertMinutes = updatedMins;
+            renderSettingsSection();
+        }
+    };
+
+    window.saveGeneralTimers = async () => {
+        const graceMinutes = Number(document.getElementById('setGraceMins').value) || 20;
+        const avgUnloadMinutesPerCage = Number(document.getElementById('setAvgUnloadMins').value) || 15;
+        if (await persistTenantSettings({ graceMinutes, avgUnloadMinutesPerCage })) {
+            settingsData.graceMinutes = graceMinutes;
+            settingsData.avgUnloadMinutesPerCage = avgUnloadMinutesPerCage;
+            alert("✅ تم حفظ إعدادات التوقيت بنجاح.");
+        }
+    };
+
+    window.renderQrCards = () => {
+        const base = document.getElementById('basePortalUrlInput').value.trim();
+        const grid = document.getElementById('qrCardsGrid');
+        const L = settingsData.customLabels || DEFAULT_LABELS;
+        const branchesToShow = (currentUserAssignedBranch && currentUserAssignedBranch !== "ALL")
+            ? [currentUserAssignedBranch]
+            : settingsData.branches;
+
+        grid.innerHTML = branchesToShow.map(b => {
+            const supLink = `${base}?tenant=${encodeURIComponent(window.currentTenantId)}&branch=${encodeURIComponent(b)}`;
+            const visLink = `${base}?tenant=${encodeURIComponent(window.currentTenantId)}&branch=${encodeURIComponent(b)}&mode=visitor`;
+            const qrSupImg = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(supLink)}`;
+            return `
+                <div class="qr-card">
+                    <h4 style="margin:0; color:var(--primary); font-weight:800;">📍 فرع ${b}</h4>
+                    <img src="${qrSupImg}" alt="QR ${b}">
+                    <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">
+                        <a href="${supLink}" target="_blank" class="btn btn-success" style="justify-content:center; text-decoration:none;">🚚 رابط ${L.supplier}</a>
+                        <a href="${visLink}" target="_blank" class="btn btn-primary" style="justify-content:center; text-decoration:none;">🪪 رابط الزوار</a>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    };
+
+    window.exportDeliveriesCSV = () => {
+        const L = settingsData.customLabels || DEFAULT_LABELS;
+        const headers = ["رقم الرسالة", "الفرع", "التاريخ", L.supplierCode, L.supplier, L.po, "الإدارة", "القسم", "نوع السيارة", "العملية", "السائق", "هاتف السائق", L.cage, "الحالة"];
+        const rows = allDeliveries.map(d => [
+            d.bookingCode, d.branch, d.date, d.supplierCode, d.company, d.poNumber, d.deptName, d.sectionCode,
+            d.confirmedVehicleType || d.vehicleType, d.operationType, d.name, d.phone, d.assignedCage || "", d.status
+        ]);
+        downloadCSV(headers, rows, `Deliveries_${document.getElementById('globalDateFilter').value}.csv`);
+    };
+
+    window.exportVisitsCSV = () => {
+        const headers = ["الفرع", "التاريخ", "الوردية", "الاسم", "الهاتف", "البطاقة", "الشركة", "الغرض", "الدخول", "الخروج"];
+        const rows = allVisits.map(v => [
+            v.branch, v.date, v.shift, v.name, v.phone, v.idNumber, v.company, v.purpose, v.checkIn, v.checkOut
+        ]);
+        downloadCSV(headers, rows, `Visits_${document.getElementById('globalDateFilter').value}.csv`);
+    };
+
+    function downloadCSV(headers, rows, filename) {
+        const csvContent = "\uFEFF" + [headers, ...rows].map(r => r.map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+    }
+</script>
+</body>
+</html>
