@@ -185,7 +185,7 @@
 
 <!-- شريط علوي للموبايل: زر القائمة على أقصى اليمين -->
 <div class="mobile-topbar">
-    <button type="button" class="menu-toggle-btn" onclick="toggleMobileSidebar()">? القائمة</button>
+    <button type="button" class="menu-toggle-btn" onclick="toggleMobileSidebar()">☰ القائمة</button>
     <div style="font-weight:800; font-size:15px; color:#38bdf8;" id="mobileCompanyName">Smart Access Portal</div>
 </div>
 
@@ -200,15 +200,15 @@
 
     <nav class="sidebar-nav">
         <button type="button" class="nav-item active" id="btnModeSupplier" onclick="switchMode('SUPPLIER')">
-            <span>??</span>
+            <span>🚚</span>
             <span id="tabSupplierText">حجز موعد توريد</span>
         </button>
         <button type="button" class="nav-item" id="btnModeTrack" onclick="switchMode('TRACK')">
-            <span>??</span>
+            <span>📺</span>
             <span>متابعة الطابور الحي</span>
         </button>
         <button type="button" class="nav-item" id="btnModeVisitor" onclick="switchMode('VISITOR')">
-            <span>??</span>
+            <span>🪪</span>
             <span>تسجيل زائر بوابة</span>
         </button>
     </nav>
@@ -224,20 +224,20 @@
         <!-- ================= 1. نموذج حجز الموردين (نظام 3 شاشات) ================= -->
         <section id="secSupplierForm">
             <div class="card">
-                <h3 id="supFormHeading">?? تسجيل حجز موعد استلام</h3>
+                <h3 id="supFormHeading">🚚 تسجيل حجز موعد استلام</h3>
 
                 <!-- شريط التنقل بين الشاشات الثلاث -->
                 <div class="wizard-stepper" id="wizardStepperBar">
-                    <div class="step-pill active" id="pillStep1" onclick="goToWizardStep(1)">1?? الموعد والمستند</div>
-                    <div class="step-pill" id="pillStep2" onclick="goToWizardStep(2)">2?? السيارة والبالتات</div>
-                    <div class="step-pill" id="pillStep3" onclick="goToWizardStep(3)">3?? المندوب والتأكيد</div>
+                    <div class="step-pill active" id="pillStep1" onclick="goToWizardStep(1)">1️⃣ الموعد والمستند</div>
+                    <div class="step-pill" id="pillStep2" onclick="goToWizardStep(2)">2️⃣ السيارة والبالتات</div>
+                    <div class="step-pill" id="pillStep3" onclick="goToWizardStep(3)">3️⃣ المندوب والتأكيد</div>
                 </div>
 
                 <form id="supplierBookingForm">
                     <!-- ==================== الشاشة 1: الموعد والمستند ==================== -->
                     <div class="wizard-screen active" id="wizardStep1">
                         <div class="alert-box alert-info" id="bookingRulesNotice">
-                            ? <strong>مواعيد الحجز:</strong> الحجز متاح لليوم أو ليومين قادمين. الحجز لنفس اليوم متاح قبل الساعة <strong>12:00 ظهراً</strong>، وبعدها يتطلب كود استثناء من الإدارة.
+                            ℹ️ <strong>مواعيد الحجز:</strong> الحجز متاح لليوم أو ليومين قادمين. الحجز لنفس اليوم متاح قبل الساعة <strong>12:00 ظهراً</strong>، وبعدها يتطلب كود استثناء من الإدارة.
                         </div>
 
                         <div class="grid-2" style="margin-bottom:12px;">
@@ -252,7 +252,7 @@
                         </div>
 
                         <div id="overrideBox" class="alert-box alert-warn" style="display:none;">
-                            ?? <strong>تجاوزت الساعة 12:00 ظهراً لحجز اليوم:</strong> يرجى إدخال كود الاستثناء الصادر من الإدارة لإتمام الحجز:
+                            ⚠️ <strong>تجاوزت الساعة 12:00 ظهراً لحجز اليوم:</strong> يرجى إدخال كود الاستثناء الصادر من الإدارة لإتمام الحجز:
                             <input type="text" id="supOverrideCode" class="form-control" style="margin-top:8px; background:#fff;" placeholder="أدخل كود الاستثناء">
                         </div>
 
@@ -297,7 +297,7 @@
                         </div>
 
                         <div class="wizard-nav">
-                            <button type="button" class="btn btn-next" onclick="goToWizardStep(2)">التالي: بيانات السيارة والبالتات ??</button>
+                            <button type="button" class="btn btn-next" onclick="goToWizardStep(2)">التالي: بيانات السيارة والبالتات ⬅️</button>
                         </div>
                     </div>
 
@@ -330,8 +330,8 @@
                         </div>
 
                         <div class="wizard-nav">
-                            <button type="button" class="btn btn-prev" onclick="goToWizardStep(1)">?? السابق</button>
-                            <button type="button" class="btn btn-next" onclick="goToWizardStep(3)">التالي: بيانات المندوب والتأكيد ??</button>
+                            <button type="button" class="btn btn-prev" onclick="goToWizardStep(1)">➡️ السابق</button>
+                            <button type="button" class="btn btn-next" onclick="goToWizardStep(3)">التالي: بيانات المندوب والتأكيد ⬅️</button>
                         </div>
                     </div>
 
@@ -360,7 +360,7 @@
                                 <label>رقم هاتف القائم بالحجز (الأساسي للرسائل) *</label>
                                 <input type="tel" id="supRegistrarPhone" class="form-control" placeholder="01xxxxxxxxx (يقبل التكرار مع المندوب)" required>
                                 <div class="phone-note">
-                                    ?? <strong>تنويه:</strong> هذا الرقم هو الذي يتم إرسال رسالة رقم الحجز والاستدعاء عليه، ويكون <strong>رقم المندوب</strong> حلاً بديلاً للإرسال في حالة عدم الوصول للقائم بالحجز.
+                                    📱 <strong>تنويه:</strong> هذا الرقم هو الذي يتم إرسال رسالة رقم الحجز والاستدعاء عليه، ويكون <strong>رقم المندوب</strong> حلاً بديلاً للإرسال في حالة عدم الوصول للقائم بالحجز.
                                 </div>
                             </div>
                         </div>
@@ -370,7 +370,7 @@
                                 <label>البريد الإلكتروني (اختياري لإشعارات الحجز التلقائية)</label>
                                 <input type="email" id="supEmail" class="form-control" placeholder="example@company.com">
                                 <div class="email-note">
-                                    ?? يمكن إرسال رسالة الحجز والاستدعاء أوتوماتيكياً عبر هذا الميل المسجل.
+                                    📧 يمكن إرسال رسالة الحجز والاستدعاء أوتوماتيكياً عبر هذا الميل المسجل.
                                 </div>
                             </div>
                             <div>
@@ -380,21 +380,21 @@
                         </div>
 
                         <div class="wizard-nav">
-                            <button type="button" class="btn btn-prev" onclick="goToWizardStep(2)">?? السابق</button>
-                            <button type="submit" class="btn btn-supplier" id="submitSupBtn">? تأكيد الحجز واستخراج رقم الرسالة</button>
+                            <button type="button" class="btn btn-prev" onclick="goToWizardStep(2)">➡️ السابق</button>
+                            <button type="submit" class="btn btn-supplier" id="submitSupBtn">✅ تأكيد الحجز واستخراج رقم الرسالة</button>
                         </div>
                     </div>
                 </form>
 
                 <!-- بطاقة نجاح الحجز -->
                 <div id="bookingSuccessTicket" class="ticket-box" style="display:none;">
-                    <div style="font-size:14px; color:#86efac; font-weight:800;">? تم تأكيد حجزك بنجاح!</div>
+                    <div style="font-size:14px; color:#86efac; font-weight:800;">✅ تم تأكيد حجزك بنجاح!</div>
                     <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">احتفظ برقم الرسالة التالي لمتابعة دورك على الشاشة:</div>
                     <div class="ticket-code" id="ticketBookingCode">----</div>
                     <div id="ticketDetailsText" style="font-size:13px; color:#e2e8f0; margin-bottom:14px; line-height:1.7;"></div>
                     <div style="display:flex; flex-direction:column; gap:8px;">
-                        <button class="btn btn-primary" onclick="goToLiveQueueWithCode()">?? متابعة دوري الآن في الطابور الحي</button>
-                        <a id="ticketEmailBtn" href="#" style="display:none; text-decoration:none; background:#0d9488; color:#fff; padding:11px; border-radius:12px; font-size:14px; font-weight:800;">?? إرسال نسخة التذكرة لبريدي الإلكتروني المسجل</a>
+                        <button class="btn btn-primary" onclick="goToLiveQueueWithCode()">📺 متابعة دوري الآن في الطابور الحي</button>
+                        <a id="ticketEmailBtn" href="#" style="display:none; text-decoration:none; background:#0d9488; color:#fff; padding:11px; border-radius:12px; font-size:14px; font-weight:800;">📧 إرسال نسخة التذكرة لبريدي الإلكتروني المسجل</a>
                         <button class="btn" style="background:#334155; color:#fff;" onclick="resetWizardForNewBooking()">+ تسجيل حجز جديد</button>
                     </div>
                 </div>
@@ -404,7 +404,7 @@
         <!-- ================= 2. متابعة الطابور الحي ================= -->
         <section id="secLiveTrack" style="display:none;">
             <div class="card">
-                <h3>?? شاشة متابعة الطابور الحي والمنصات</h3>
+                <h3>📺 شاشة متابعة الطابور الحي والمنصات</h3>
                 <div class="grid-2" style="margin-bottom:14px;">
                     <div>
                         <label>اختر الفرع</label>
@@ -422,7 +422,7 @@
         <!-- ================= 3. تسجيل زائر بوابة ================= -->
         <section id="secVisitorForm" style="display:none;">
             <div class="card">
-                <h3>?? تسجيل دخول زائر جديد</h3>
+                <h3>🪪 تسجيل دخول زائر جديد</h3>
                 <form id="visitorRegForm">
                     <div class="grid-2" style="margin-bottom:12px;">
                         <div>
@@ -458,7 +458,7 @@
                         <label>صورة البطاقة الشخصية (اختياري)</label>
                         <input type="file" id="visImageFile" class="form-control" accept="image/*" onchange="compressSelectedImage(this, 'vis')">
                     </div>
-                    <button type="submit" class="btn btn-primary" id="submitVisBtn">?? تسجيل الدخول للبوابة</button>
+                    <button type="submit" class="btn btn-primary" id="submitVisBtn">✅ تسجيل الدخول للبوابة</button>
                 </form>
             </div>
         </section>
@@ -520,6 +520,35 @@
         oneTimePoOverrides: {}
     };
 
+    // ==================== دالة جلب تسعيرة التسجيل الديناميكية ====================
+    async function getEffectiveRegistrationCosts(tenantData) {
+        if (tenantId === "default") {
+            return { supplierCost: 0, visitorCost: 0 };
+        }
+        let supplierCost = 1;
+        let visitorCost = 0.5;
+        try {
+            const pSnap = await getDoc(doc(db, "platform_config", "pricing"));
+            if (pSnap.exists()) {
+                const p = pSnap.data();
+                if (p.supplierRegCost !== undefined) supplierCost = Math.max(0, Number(p.supplierRegCost) || 0);
+                if (p.visitorRegCost !== undefined) visitorCost = Math.max(0, Number(p.visitorRegCost) || 0);
+            }
+        } catch (e) {
+            console.warn("Global pricing read fallback:", e);
+        }
+
+        if (tenantData && tenantData.useCustomPricing === true) {
+            if (tenantData.customSupplierCost !== undefined) {
+                supplierCost = Math.max(0, Number(tenantData.customSupplierCost) || 0);
+            }
+            if (tenantData.customVisitorCost !== undefined) {
+                visitorCost = Math.max(0, Number(tenantData.customVisitorCost) || 0);
+            }
+        }
+        return { supplierCost, visitorCost };
+    }
+
     window.toggleMobileSidebar = () => {
         document.getElementById('appSidebar').classList.toggle('open');
         document.getElementById('sidebarOverlay').classList.toggle('show');
@@ -548,7 +577,7 @@
                 if (!document.getElementById('supCode').value.trim() ||
                     !document.getElementById('supCompany').value.trim() ||
                     !document.getElementById('supPo').value.trim()) {
-                    alert("?? يرجى استكمال كود المورد واسم الشركة ورقم أمر التوريد (PO) قبل الانتقال.");
+                    alert("⚠️ يرجى استكمال كود المورد واسم الشركة ورقم أمر التوريد (PO) قبل الانتقال.");
                     return;
                 }
             }
@@ -556,7 +585,7 @@
                 if (!document.getElementById('supTrucksCount').value ||
                     document.getElementById('supPalletsCount').value === "" ||
                     !document.getElementById('supNationalId').value.trim()) {
-                    alert("?? يرجى إدخال عدد السيارات وعدد البالتات والرقم القومي قبل الانتقال.");
+                    alert("⚠️ يرجى إدخال عدد السيارات وعدد البالتات والرقم القومي قبل الانتقال.");
                     return;
                 }
             }
@@ -618,7 +647,7 @@
 
         const L = portalSettings.customLabels;
         document.getElementById('tabSupplierText').textContent = `حجز موعد (${L.supplier})`;
-        document.getElementById('supFormHeading').textContent = `?? تسجيل حجز (${L.supplier})`;
+        document.getElementById('supFormHeading').textContent = `🚚 تسجيل حجز (${L.supplier})`;
         document.getElementById('lblSupCode').textContent = `${L.supplierCode} *`;
         document.getElementById('lblSupCompany').textContent = `اسم ${L.supplier} / الشركة *`;
         document.getElementById('lblPoInput').textContent = `${L.po} *`;
@@ -707,7 +736,7 @@
                 if (p.supplierEmail) document.getElementById('supEmail').value = p.supplierEmail;
 
                 if (p.isBlocked) {
-                    alertEl.textContent = "? عذراً، هذا الحساب موقوف مؤقتاً بسبب تكرار التأخير. يرجى مراجعة الإدارة.";
+                    alertEl.textContent = "⛔ عذراً، هذا الحساب موقوف مؤقتاً بسبب تكرار التأخير. يرجى مراجعة الإدارة.";
                     alertEl.style.display = 'block';
                 }
             }
@@ -777,7 +806,7 @@
                 delete updatedOverrides[poNumber];
                 await setDoc(doc(db, "tenant_settings", tenantId), { oneTimePoOverrides: updatedOverrides }, { merge: true });
             } else {
-                alert("? كود الاستثناء غير صحيح! الحجز لنفس اليوم بعد الساعة 12:00 ظهراً يتطلب كوداً صحيحاً من الإدارة.");
+                alert("❌ كود الاستثناء غير صحيح! الحجز لنفس اليوم بعد الساعة 12:00 ظهراً يتطلب كوداً صحيحاً من الإدارة.");
                 goToWizardStep(1);
                 return;
             }
@@ -790,9 +819,9 @@
             const profRef = doc(db, "supplier_profiles", `${tenantId}_${supplierCode}`);
             const profSnap = await getDoc(profRef);
             if (profSnap.exists() && profSnap.data().isBlocked) {
-                alert("? لا يمكن إتمام الحجز لأن حساب المورد موقوف من الإدارة.");
+                alert("⛔ لا يمكن إتمام الحجز لأن حساب المورد موقوف من الإدارة.");
                 btn.disabled = false;
-                btn.textContent = "? تأكيد الحجز واستخراج رقم الرسالة";
+                btn.textContent = "✅ تأكيد الحجز واستخراج رقم الرسالة";
                 return;
             }
 
@@ -801,16 +830,22 @@
                 const tSnap = await getDoc(tRef);
                 if (tSnap.exists()) {
                     const tData = tSnap.data();
-                    if (tData.isActive === false || Number(tData.walletBalance || 0) <= 0) {
-                        alert("? بوابة الحجز متوقفة حالياً لهذه الشركة. يرجى مراجعة الإدارة.");
+                    const { supplierCost } = await getEffectiveRegistrationCosts(tData);
+                    const currentBalance = Number(tData.walletBalance || 0);
+
+                    if (tData.isActive === false || (supplierCost > 0 && currentBalance < supplierCost)) {
+                        alert("⛔ بوابة الحجز متوقفة حالياً لهذه الشركة. يرجى مراجعة الإدارة.");
                         btn.disabled = false;
-                        btn.textContent = "? تأكيد الحجز واستخراج رقم الرسالة";
+                        btn.textContent = "✅ تأكيد الحجز واستخراج رقم الرسالة";
                         return;
                     }
-                    await updateDoc(tRef, {
-                        walletBalance: increment(-1),
+                    const updatePayload = {
                         totalBookingsCount: increment(1)
-                    });
+                    };
+                    if (supplierCost > 0) {
+                        updatePayload.walletBalance = increment(-supplierCost);
+                    }
+                    await updateDoc(tRef, updatePayload);
                 }
             }
 
@@ -886,8 +921,8 @@
             document.getElementById('ticketBookingCode').textContent = bookingCode;
             document.getElementById('ticketDetailsText').innerHTML = `
                 الفرع: <strong>${branch}</strong> | التاريخ: <strong>${date}</strong> | <strong>${poNumber}</strong> (${operationType})<br>
-                ?? عدد السيارات: <strong>${trucksCount}</strong> | ?? عدد البالتات: <strong>${palletsCount}</strong><br>
-                ?? رقم إرسال الرسالة: <strong>${registrarPhone}</strong> (${registrarName}) | البديل (المندوب): <strong>${repPhone}</strong>
+                🚚 عدد السيارات: <strong>${trucksCount}</strong> | 📦 عدد البالتات: <strong>${palletsCount}</strong><br>
+                📱 رقم إرسال الرسالة: <strong>${registrarPhone}</strong> (${registrarName}) | البديل (المندوب): <strong>${repPhone}</strong>
             `;
 
             const emailBtn = document.getElementById('ticketEmailBtn');
@@ -908,7 +943,7 @@
             alert("حدث خطأ أثناء التسجيل: " + err.message);
         } finally {
             btn.disabled = false;
-            btn.textContent = "? تأكيد الحجز واستخراج رقم الرسالة";
+            btn.textContent = "✅ تأكيد الحجز واستخراج رقم الرسالة";
         }
     });
 
@@ -952,20 +987,20 @@
         }
 
         container.innerHTML = filtered.map((item, idx) => {
-            let statusText = `? في الانتظار (الترتيب: ${idx + 1})`;
+            let statusText = `⏳ في الانتظار (الترتيب: ${idx + 1})`;
             let badgeStyle = "background:#fef3c7; color:#92400e;";
             let cardClass = "";
 
             if (item.status === "CALLED") {
-                statusText = `?? تم استدعاؤك! توجه للبوابة قبل ${item.deadlineTimeStr || ''}`;
+                statusText = `🔔 تم استدعاؤك! توجه للبوابة قبل ${item.deadlineTimeStr || ''}`;
                 badgeStyle = "background:#d1fae5; color:#065f46;";
                 cardClass = "called";
             } else if (item.status === "RECEIVING") {
-                statusText = `?? جاري الاستلام على: ${item.assignedCage || ''}`;
+                statusText = `🚚 جاري الاستلام على: ${item.assignedCage || ''}`;
                 badgeStyle = "background:#dbeafe; color:#1e40af;";
                 cardClass = "receiving";
             } else if (item.status === "PAUSED") {
-                statusText = `?? متوقف مؤقتاً على: ${item.assignedCage || ''}`;
+                statusText = `⏸️ متوقف مؤقتاً على: ${item.assignedCage || ''}`;
                 badgeStyle = "background:#ffedd5; color:#9a3412;";
             }
 
@@ -988,6 +1023,28 @@
         btn.textContent = "جاري التسجيل...";
 
         try {
+            if (tenantId !== "default") {
+                const tRef = doc(db, "tenants", tenantId);
+                const tSnap = await getDoc(tRef);
+                if (tSnap.exists()) {
+                    const tData = tSnap.data();
+                    const { visitorCost } = await getEffectiveRegistrationCosts(tData);
+                    const currentBalance = Number(tData.walletBalance || 0);
+
+                    if (tData.isActive === false || (visitorCost > 0 && currentBalance < visitorCost)) {
+                        alert("⛔ بوابة تسجيل الزوار متوقفة حالياً لهذه الشركة. يرجى مراجعة الإدارة.");
+                        btn.disabled = false;
+                        btn.textContent = "✅ تسجيل الدخول للبوابة";
+                        return;
+                    }
+                    if (visitorCost > 0) {
+                        await updateDoc(tRef, {
+                            walletBalance: increment(-visitorCost)
+                        });
+                    }
+                }
+            }
+
             const nowStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
             await addDoc(collection(db, "visits"), {
                 tenantId,
@@ -1004,14 +1061,14 @@
                 checkOut: "لم يخرج بعد",
                 idImage: compressedVisImg || ""
             });
-            alert("? تم تسجيل دخول الزائر بنجاح.");
+            alert("✅ تم تسجيل دخول الزائر بنجاح.");
             document.getElementById('visitorRegForm').reset();
             compressedVisImg = "";
         } catch (err) {
             alert("حدث خطأ: " + err.message);
         } finally {
             btn.disabled = false;
-            btn.textContent = "?? تسجيل الدخول للبوابة";
+            btn.textContent = "✅ تسجيل الدخول للبوابة";
         }
     });
 
