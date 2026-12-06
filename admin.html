@@ -216,6 +216,9 @@
             </div>
 
             <div class="filter-bar">
+                <select id="activeStaffShiftSelect" class="form-control" style="border-color:#2563eb; background:#eff6ff;" onchange="saveActiveStaffShift()" title="اختر ورديتك الحالية">
+                    <option value="">🕒 اختر الوردية...</option>
+                </select>
                 <select id="globalBranchFilter" class="form-control" onchange="reloadLiveListeners()"></select>
                 <input type="date" id="globalDateFilter" class="form-control" onchange="reloadLiveListeners()">
                 <button class="btn btn-light" onclick="setTodayFilter()">اليوم</button>
@@ -305,6 +308,7 @@
                                 <option value="NORMAL_VIS">زوار عاديين فقط</option>
                                 <option value="SUP_VIS">موردين مربوطين تلقائياً</option>
                             </select>
+                            <button type="button" class="btn btn-warning" onclick="openCloseShiftModal()">🔒 تصفية وإغلاق الوردية</button>
                             <button class="btn btn-success" onclick="exportVisitsCSV()">📥 تصدير Excel</button>
                         </div>
                     </div>
@@ -556,6 +560,19 @@
                     </div>
                 </div>
 
+                <div class="panel-card" style="border: 1.5px solid #fbbf24; background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);">
+                    <div class="panel-header">
+                        <h3 class="panel-title" style="color:#92400e;">🕒 8. إدارة نظام الشفتات والورديات الرسمية</h3>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 140px 140px auto; gap:8px; margin-bottom:12px;">
+                        <input type="text" id="newShiftNameInput" class="form-control" placeholder="اسم الوردية (مثال: صباحي / مسائي / بيتوين)">
+                        <input type="time" id="newShiftStartInput" class="form-control" title="بداية الوردية">
+                        <input type="time" id="newShiftEndInput" class="form-control" title="نهاية الوردية">
+                        <button type="button" class="btn btn-success" onclick="addCompanyShift()">+ إضافة شفت</button>
+                    </div>
+                    <div id="companyShiftsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+
                 <div class="panel-card" style="border: 1.5px solid #93c5fd; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);">
                     <div class="panel-header">
                         <h3 class="panel-title" style="color:#1e3a8a;">🧹 تنظيف الصور المرفقة وتفريغ مساحة التخزين (مع بقاء البيانات)</h3>
@@ -697,6 +714,59 @@
     </div>
 </div>
 
+<!-- نافذة حظر أو رفض زائر / منسق في سجل البوابة -->
+<div class="modal-backdrop" id="blockVisitorModal">
+    <div class="modal-box">
+        <h3 style="margin-top:0; color:var(--danger);">🚫 حظر / رفض دخول زائر أو منسق</h3>
+        <p id="blockVisitorMeta" style="font-size:13px; font-weight:700; color:var(--text-muted);"></p>
+        <div style="margin-bottom:14px;">
+            <label style="font-size:12px; font-weight:800;">سبب الرفض أو الحظر (سيظهر لجميع أفراد الأمن والمشرفين) *</label>
+            <textarea id="blockVisitorReasonInput" class="form-control" style="width:100%; margin-top:4px; min-height:75px;" placeholder="اكتب سبب الرفض أو الحظر بالتفصيل ليطلع عليه أفراد الأمن..."></textarea>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-light" onclick="closeModal('blockVisitorModal')">إلغاء</button>
+            <button type="button" class="btn btn-danger" onclick="confirmBlockVisitor()">🚫 تأكيد الحظر وتسجيل السبب</button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة تعديل شفت -->
+<div class="modal-backdrop" id="editShiftModal">
+    <div class="modal-box">
+        <h3 style="margin-top:0; color:var(--primary);">✏️ تعديل بيانات الوردية (الشفت)</h3>
+        <div style="margin-bottom:10px;">
+            <label style="font-size:12px; font-weight:800;">اسم الشفت *</label>
+            <input type="text" id="editShiftNameInput" class="form-control" style="width:100%; margin-top:4px;">
+        </div>
+        <div class="grid-2" style="margin-bottom:14px;">
+            <div>
+                <label style="font-size:12px; font-weight:800;">وقت البداية *</label>
+                <input type="time" id="editShiftStartInput" class="form-control" style="width:100%; margin-top:4px;">
+            </div>
+            <div>
+                <label style="font-size:12px; font-weight:800;">وقت النهاية *</label>
+                <input type="time" id="editShiftEndInput" class="form-control" style="width:100%; margin-top:4px;">
+            </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-light" onclick="closeModal('editShiftModal')">إلغاء</button>
+            <button type="button" class="btn btn-success" onclick="saveEditedShift()">💾 حفظ التعديلات</button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة تصفية وإغلاق الوردية -->
+<div class="modal-backdrop" id="closeShiftModal">
+    <div class="modal-box">
+        <h3 style="margin-top:0; color:var(--primary);">🔒 تصفية وإغلاق الوردية</h3>
+        <div id="closeShiftSummary" style="font-size:13px; line-height:1.7; margin-bottom:14px;"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+            <button type="button" class="btn btn-light" onclick="closeModal('closeShiftModal')">إلغاء</button>
+            <button type="button" class="btn btn-danger" id="btnCheckoutAllAndClose" onclick="checkoutAllPendingAndCloseShift()">✅ تسجيل خروج المعلقين وإغلاق الوردية</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal-backdrop" id="assignCageModal">
     <div class="modal-box">
         <h3 style="margin-top:0; color:var(--primary);" id="assignModalTitle">🚚 بدء الاستلام وتخصيص المنصة</h3>
@@ -760,6 +830,7 @@
     const secondaryAuth = getAuth(secondaryApp);
 
     let currentAdminEmail = "";
+    let currentAdminName = "";
     let currentUserRole = "company_admin";
     let currentUserAssignedBranch = "ALL";
     window.currentTenantId = "default";
@@ -772,9 +843,11 @@
     let allProfiles = [];
     let allTeamMembers = [];
     let activeTargetDocId = null;
+    let activeTargetVisitId = null;
     let activeTargetStaffEmail = "";
     let editingDeptIndex = -1;
     let editingCageIndex = -1;
+    let editingShiftIndex = -1;
     let cageTickInterval = null;
 
     const DEFAULT_LABELS = {
@@ -806,10 +879,17 @@
         { code: "8", name: "Exceptions - Fresh Food .8", trackId: "FRESH", isFreshDept2: true, sections: ["80"] }
     ];
 
+    const DEFAULT_SHIFTS = [
+        { id: "shift_morning", name: "صباحي", startTime: "08:00", endTime: "16:00" },
+        { id: "shift_between", name: "بيتوين", startTime: "12:00", endTime: "20:00" },
+        { id: "shift_evening", name: "مسائي", startTime: "16:00", endTime: "00:00" }
+    ];
+
     let settingsData = {
         branches: ["الفرع الرئيسي"],
         tracks: [...DEFAULT_TRACKS],
         departments: [...DEFAULT_DEPARTMENTS],
+        shifts: [...DEFAULT_SHIFTS],
         customLabels: { ...DEFAULT_LABELS },
         vehicleTypes: ["جامبو", "دبابة", "فان", "ثلثين / تريلا", "بدون سيارة أو ملاكي"],
         vehicleAlertMinutes: { "جامبو": 20, "دبابة": 10, "فان": 10, "ثلثين / تريلا": 40, "بدون سيارة أو ملاكي": 10 },
@@ -835,6 +915,47 @@
         if (trackId === "ALL") return "مشترك";
         const found = (settingsData.tracks || DEFAULT_TRACKS).find(t => t.id === trackId);
         return found ? found.name : (trackId === "FRESH" ? "فريش" : "باقي الإدارات");
+    }
+
+    function detectCurrentShiftByTime() {
+        const now = new Date();
+        const curMins = now.getHours() * 60 + now.getMinutes();
+        const shifts = settingsData.shifts || DEFAULT_SHIFTS;
+        for (const s of shifts) {
+            if (!s.startTime || !s.endTime) continue;
+            const [sh, sm] = s.startTime.split(':').map(Number);
+            const [eh, em] = s.endTime.split(':').map(Number);
+            const startM = sh * 60 + sm;
+            const endM = eh * 60 + em;
+            if (startM <= endM) {
+                if (curMins >= startM && curMins < endM) return s.name;
+            } else {
+                if (curMins >= startM || curMins < endM) return s.name;
+            }
+        }
+        return shifts[0]?.name || "صباحي";
+    }
+
+    function populateStaffShiftSelector() {
+        const sel = document.getElementById('activeStaffShiftSelect');
+        if (!sel) return;
+        const shifts = settingsData.shifts || DEFAULT_SHIFTS;
+        const savedShift = localStorage.getItem(`staff_shift_${currentAdminEmail}`) || detectCurrentShiftByTime();
+        sel.innerHTML = shifts.map(s => `<option value="${s.name}">🕒 وردية: ${s.name} (${s.startTime} - ${s.endTime})</option>`).join('');
+        if (shifts.some(s => s.name === savedShift)) {
+            sel.value = savedShift;
+        }
+        localStorage.setItem(`staff_shift_${currentAdminEmail}`, sel.value);
+    }
+
+    window.saveActiveStaffShift = () => {
+        const sel = document.getElementById('activeStaffShiftSelect');
+        if (sel) localStorage.setItem(`staff_shift_${currentAdminEmail}`, sel.value);
+    };
+
+    function getActiveStaffShift() {
+        const sel = document.getElementById('activeStaffShiftSelect');
+        return (sel && sel.value) || detectCurrentShiftByTime();
     }
 
     function applyRolePermissionsUI() {
@@ -951,6 +1072,7 @@
     onAuthStateChanged(auth, async (user) => {
         if (user) {
             currentAdminEmail = user.email.toLowerCase();
+            currentAdminName = currentAdminEmail;
             document.getElementById('loggedAdminEmail').textContent = currentAdminEmail;
 
             try {
@@ -966,6 +1088,7 @@
                     window.currentTenantId = aData.tenantId || "default";
                     currentUserRole = aData.role || "company_admin";
                     currentUserAssignedBranch = aData.assignedBranch || "ALL";
+                    currentAdminName = aData.staffName || currentAdminEmail;
                     document.getElementById('loggedAdminName').textContent = aData.staffName || "";
                     if (aData.companyName) {
                         document.getElementById('sidebarCompanyTitle').textContent = aData.companyName;
@@ -974,6 +1097,7 @@
                     window.currentTenantId = "default";
                     currentUserRole = "company_admin";
                     currentUserAssignedBranch = "ALL";
+                    currentAdminName = "مدير النظام";
                     await setDoc(adminRef, {
                         tenantId: "default",
                         companyName: "Smart Access",
@@ -1068,6 +1192,7 @@
                 if (d.branches && d.branches.length) settingsData.branches = d.branches.map(b => typeof b === 'string' ? b : b.name);
                 if (d.tracks && d.tracks.length) settingsData.tracks = d.tracks;
                 if (d.departments && d.departments.length) settingsData.departments = d.departments;
+                if (d.shifts && d.shifts.length) settingsData.shifts = d.shifts;
                 if (d.customLabels) settingsData.customLabels = { ...DEFAULT_LABELS, ...d.customLabels };
                 if (d.vehicleTypes && d.vehicleTypes.length) settingsData.vehicleTypes = d.vehicleTypes.map(v => typeof v === 'string' ? v : v.name);
                 if (d.vehicleAlertMinutes) settingsData.vehicleAlertMinutes = d.vehicleAlertMinutes;
@@ -1080,6 +1205,7 @@
         } catch (e) { console.error("Error loading settings:", e); }
 
         applyAdminCustomLabels();
+        populateStaffShiftSelector();
 
         const branchSel = document.getElementById('globalBranchFilter');
         if (currentUserAssignedBranch && currentUserAssignedBranch !== "ALL") {
@@ -1547,11 +1673,28 @@
 
         tbody.innerHTML = filtered.map(d => {
             const imgBtn = d.idImage ? `<button type="button" class="btn btn-light" onclick="previewBase64Image('${d.idImage}')">📷 مرفق</button>` : '';
+            const cleanPhone = String(d.phone || '').replace(/[^0-9]/g, '');
+            const intlPhone = cleanPhone.startsWith('0') ? '2' + cleanPhone : cleanPhone;
+            const callMsgText = encodeURIComponent(
+                `مرحباً ${d.name || d.company}، يرجى التوجه فوراً لبوابة الاستلام بفرع (${d.branch}) بخصوص رقم الرسالة (${d.bookingCode}) وأمر التوريد (${d.poNumber}). المهلة ${settingsData.graceMinutes || 20} دقيقة.`
+            );
+            const waBtn = cleanPhone
+                ? `<a href="https://wa.me/${intlPhone}?text=${callMsgText}" target="_blank" onclick="callSupplier('${d.id}')" class="btn btn-success" style="text-decoration:none;" title="استدعاء عبر واتساب">💬 واتساب</a>`
+                : '';
+            const smsBtn = cleanPhone
+                ? `<a href="sms:${cleanPhone}?body=${callMsgText}" onclick="callSupplier('${d.id}')" class="btn btn-primary" style="text-decoration:none;" title="استدعاء عبر SMS">📩 SMS</a>`
+                : '';
+            const emailBtn = d.email
+                ? `<a href="mailto:${d.email}?subject=${encodeURIComponent('استدعاء استلام - رسالة رقم ' + d.bookingCode)}&body=${callMsgText}" onclick="callSupplier('${d.id}')" class="btn btn-dark" style="text-decoration:none;" title="استدعاء عبر الإيميل">📧 إيميل</a>`
+                : '';
+            const notifyGroup = `${waBtn} ${smsBtn} ${emailBtn}`;
+
             let actions = '';
 
             if (d.status === "WAITING") {
                 actions = `
                     <button type="button" class="btn btn-warning" onclick="callSupplier('${d.id}')">📣 استدعاء</button>
+                    ${notifyGroup}
                     <button type="button" class="btn btn-success" onclick="openAssignCageModal('${d.id}')">🚚 بدء الاستلام</button>
                     <button type="button" class="btn btn-danger" onclick="openRejectModal('${d.id}')">🚫 رفض</button>
                 `;
@@ -1559,6 +1702,7 @@
                 actions = `
                     <button type="button" class="btn btn-success" onclick="openAssignCageModal('${d.id}')">🚚 تعيين ${L.cage}</button>
                     <button type="button" class="btn btn-warning" onclick="callSupplier('${d.id}')">🔁 إعادة تنبيه</button>
+                    ${notifyGroup}
                     <button type="button" class="btn btn-danger" onclick="openRejectModal('${d.id}')">🚫 رفض</button>
                 `;
             } else if (d.status === "RECEIVING") {
@@ -1596,7 +1740,7 @@
                     </td>
                     <td>
                         <div style="font-weight:700;">${d.name} (${d.phone})</div>
-                        <div style="font-size:11px; color:var(--text-muted);">حجز: ${d.registrarName || '-'}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">حجز: ${d.registrarName || '-'} ${d.email ? '| ' + d.email : ''}</div>
                     </td>
                     <td>${statusBadgeHtml(d)}</td>
                     <td><div class="action-group">${actions} ${imgBtn}</div></td>
@@ -1650,24 +1794,35 @@
         const d = allDeliveries.find(x => x.id === docId);
         if (!d) return;
         activeTargetDocId = docId;
-        document.getElementById('assignModalMeta').textContent = `${d.company} | ${d.poNumber} | الإدارة: ${d.deptName}`;
+
+        const deptObj = settingsData.departments.find(dep => dep.code === d.deptCode || dep.name === d.deptName);
+        const targetTrack = deptObj && deptObj.trackId ? deptObj.trackId : (d.isFreshDept2 ? 'FRESH' : 'OTHER');
+        const targetTrackName = getTrackNameById(targetTrack);
+
+        document.getElementById('assignModalMeta').innerHTML =
+            `${d.company} | ${d.poNumber} | الإدارة: <strong>${d.deptName}</strong> — المسار المختص: <strong style="color:#0d9488;">(${targetTrackName})</strong>`;
 
         const cages = getBranchCages(d.branch);
         const cageSel = document.getElementById('modalCageSelect');
-        cageSel.innerHTML = cages.map(c => {
+
+        const sortedCages = [...cages].sort((a, b) => {
+            const aMatch = (a.track === targetTrack || a.track === 'ALL') ? 0 : 1;
+            const bMatch = (b.track === targetTrack || b.track === 'ALL') ? 0 : 1;
+            return aMatch - bMatch;
+        });
+
+        cageSel.innerHTML = sortedCages.map(c => {
             const isBusy = allDeliveries.some(item =>
                 ["RECEIVING", "PAUSED"].includes(item.status) &&
                 item.branch === d.branch &&
                 (item.assignedCage === c.name || item.assignedCage === c.id)
             );
-            return `<option value="${c.name}">${c.name} (${getTrackNameById(c.track)}) ${isBusy ? '— [مشغول حالياً]' : '— [متاح]'}</option>`;
+            const trackTitle = getTrackNameById(c.track);
+            const matchTag = (c.track === targetTrack || c.track === 'ALL') ? '⭐ مسار مطابق' : '';
+            return `<option value="${c.name}">Cage ${c.name} — [${trackTitle}] ${matchTag} ${isBusy ? '— [مشغول حالياً]' : '— [متاح]'}</option>`;
         }).join('');
 
-        // تحديد المسار المناسب للإدارة تلقائياً واختيار أول منصة متاحة فيه
-        const deptObj = settingsData.departments.find(dep => dep.code === d.deptCode || dep.name === d.deptName);
-        const targetTrack = deptObj && deptObj.trackId ? deptObj.trackId : (d.isFreshDept2 ? 'FRESH' : 'OTHER');
-
-        const availablePreferred = cages.find(c => {
+        const availablePreferred = sortedCages.find(c => {
             const isBusy = allDeliveries.some(item =>
                 ["RECEIVING", "PAUSED"].includes(item.status) &&
                 item.branch === d.branch &&
@@ -1676,16 +1831,22 @@
             return !isBusy && (c.track === targetTrack || c.track === 'ALL');
         });
 
-        const fallbackPreferred = cages.find(c => c.track === targetTrack || c.track === 'ALL');
         if (availablePreferred) {
             cageSel.value = availablePreferred.name;
-        } else if (fallbackPreferred) {
-            cageSel.value = fallbackPreferred.name;
+        } else if (sortedCages.length) {
+            cageSel.value = sortedCages[0].name;
         }
 
         const vehSel = document.getElementById('modalVehicleSelect');
-        vehSel.innerHTML = settingsData.vehicleTypes.map(v => `<option value="${v}">${v}</option>`).join('');
-        vehSel.value = d.confirmedVehicleType || d.vehicleType;
+        const regVeh = d.vehicleType || "";
+        const vehList = regVeh && !settingsData.vehicleTypes.includes(regVeh)
+            ? [regVeh, ...settingsData.vehicleTypes]
+            : settingsData.vehicleTypes;
+
+        vehSel.innerHTML = vehList.map(v =>
+            `<option value="${v}">${v}${v === regVeh ? ' (المختارة أثناء التسجيل)' : ''}</option>`
+        ).join('');
+        vehSel.value = d.confirmedVehicleType || regVeh;
 
         document.getElementById('assignCageModal').classList.add('open');
     };
@@ -1742,7 +1903,9 @@
         if (d && d.linkedVisitId) {
             await updateDoc(doc(db, "visits", d.linkedVisitId), {
                 checkOut: nowStr,
-                checkOutByEmail: currentAdminEmail
+                checkOutByName: currentAdminName || currentAdminEmail,
+                checkOutByEmail: currentAdminEmail,
+                checkOutShift: getActiveStaffShift()
             });
         }
     };
@@ -1764,7 +1927,9 @@
         });
         if (d && d.linkedVisitId) {
             await updateDoc(doc(db, "visits", d.linkedVisitId), {
-                checkOut: `مرفوض (${reason})`
+                checkOut: `مرفوض (${reason})`,
+                checkOutByName: currentAdminName || currentAdminEmail,
+                checkOutByEmail: currentAdminEmail
             });
         }
         closeModal('rejectModal');
@@ -1811,28 +1976,150 @@
 
         tbody.innerHTML = filtered.map(v => {
             const isInside = v.checkOut === "لم يخرج بعد";
-            const imgBtn = v.idImage ? `<button type="button" class="btn btn-light" onclick="previewBase64Image('${v.idImage}')">📷</button>` : '';
-            const outBtn = isInside ? `<button type="button" class="btn btn-danger" onclick="checkoutVisitorAdmin('${v.id}')">تسجيل خروج</button>` : '';
+            const isBlocked = v.isBlockedVisitor === true || String(v.checkOut || '').startsWith('محظور');
+            const imgSource = v.idImage || v.cardImage || "";
+            const imgBtn = imgSource
+                ? `<button type="button" class="btn btn-light" onclick="previewBase64Image('${imgSource}')">🪪 عرض البطاقة / الكارنيه</button>`
+                : '';
+            const outBtn = isInside
+                ? `<button type="button" class="btn btn-success" onclick="checkoutVisitorAdmin('${v.id}')">🚪 تسجيل خروج</button>`
+                : '';
+            const blockBtn = !isBlocked
+                ? `<button type="button" class="btn btn-danger" onclick="openBlockVisitorModal('${v.id}')">🚫 محظور / مرفوض</button>`
+                : '';
+
+            const alertBanner = isBlocked
+                ? `<div style="margin-top:5px; padding:5px 8px; background:#fef2f2; border:1px solid #fca5a5; border-radius:8px; color:#991b1b; font-size:11.5px; font-weight:800;">
+                     🚨 تنبيه أمني (محظور/مرفوض): ${v.blockReason || 'غير محدد'}
+                     <div style="font-size:10.5px; font-weight:600;">بواسطة: ${v.blockedByName || v.blockedByEmail || '-'}</div>
+                   </div>`
+                : '';
+
+            const checkoutInfo = !isInside && v.checkOutByEmail
+                ? `<div style="font-size:10.5px; color:var(--text-muted); margin-top:3px;">خروج بواسطة: ${v.checkOutByName || ''} (${v.checkOutByEmail}) | وردية: ${v.checkOutShift || v.shift || '-'}</div>`
+                : '';
+
             return `
-                <tr>
-                    <td><strong>${v.name}</strong><div style="font-size:11px; color:var(--text-muted);">${v.branch}</div></td>
+                <tr style="${isBlocked ? 'background:#fff5f5;' : ''}">
+                    <td>
+                        <strong>${v.name}</strong>
+                        <div style="font-size:11px; color:var(--text-muted);">${v.branch}</div>
+                        ${alertBanner}
+                    </td>
                     <td>${v.phone}<div style="font-size:11px; color:var(--text-muted);">ID: ${v.idNumber}</div></td>
                     <td><strong>${v.company}</strong><div style="font-size:11px; color:var(--accent);">${v.purpose}</div></td>
                     <td>${v.shift || '-'}</td>
                     <td>${v.checkIn || '-'}</td>
-                    <td><span class="badge ${isInside ? 'b-receiving' : 'b-completed'}">${v.checkOut}</span></td>
-                    <td><div class="action-group">${outBtn} ${imgBtn}</div></td>
+                    <td>
+                        <span class="badge ${isBlocked ? 'b-rejected' : (isInside ? 'b-receiving' : 'b-completed')}">${v.checkOut}</span>
+                        ${checkoutInfo}
+                    </td>
+                    <td><div class="action-group">${imgBtn} ${outBtn} ${blockBtn}</div></td>
                 </tr>
             `;
         }).join('');
     };
 
+    window.openBlockVisitorModal = (visitId) => {
+        const v = allVisits.find(x => x.id === visitId);
+        if (!v) return;
+        activeTargetVisitId = visitId;
+        document.getElementById('blockVisitorMeta').textContent = `الزائر / المنسق: ${v.name} | الشركة: ${v.company} | بطاقة: ${v.idNumber}`;
+        document.getElementById('blockVisitorReasonInput').value = "";
+        document.getElementById('blockVisitorModal').classList.add('open');
+    };
+
+    window.confirmBlockVisitor = async () => {
+        if (!activeTargetVisitId) return;
+        const reason = document.getElementById('blockVisitorReasonInput').value.trim();
+        if (!reason) return alert("⚠️ يجب كتابة سبب الرفض أو الحظر ليظهر لجميع أفراد الأمن.");
+
+        const activeShift = getActiveStaffShift();
+        const nowStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+        await updateDoc(doc(db, "visits", activeTargetVisitId), {
+            isBlockedVisitor: true,
+            blockReason: reason,
+            blockedByName: currentAdminName || currentAdminEmail,
+            blockedByEmail: currentAdminEmail,
+            blockedAtStr: nowStr,
+            checkOut: `محظور/مرفوض (${nowStr})`,
+            checkOutByName: currentAdminName || currentAdminEmail,
+            checkOutByEmail: currentAdminEmail,
+            checkOutShift: activeShift
+        });
+        closeModal('blockVisitorModal');
+    };
+
     window.checkoutVisitorAdmin = async (visitId) => {
         const nowStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        const activeShift = getActiveStaffShift();
         await updateDoc(doc(db, "visits", visitId), {
             checkOut: nowStr,
-            checkOutByEmail: currentAdminEmail
+            checkOutByName: currentAdminName || currentAdminEmail,
+            checkOutByEmail: currentAdminEmail,
+            checkOutShift: activeShift
         });
+    };
+
+    window.openCloseShiftModal = () => {
+        const activeShift = getActiveStaffShift();
+        const pendingVisitors = allVisits.filter(v => v.checkOut === "لم يخرج بعد");
+        const summaryEl = document.getElementById('closeShiftSummary');
+        const btn = document.getElementById('btnCheckoutAllAndClose');
+
+        if (pendingVisitors.length > 0) {
+            summaryEl.innerHTML = `
+                <div style="background:#fef2f2; border:1px solid #fca5a5; padding:10px; border-radius:10px; color:#991b1b; font-weight:800; margin-bottom:8px;">
+                    ⚠️ لا يمكن إغلاق وردية (${activeShift}) لوجود عدد (${pendingVisitors.length}) زائر/منسق معلق لم يُسجل خروجه بعد!
+                </div>
+                <div>الموظف المسؤول عن التصفية: <strong>${currentAdminName}</strong> (${currentAdminEmail})</div>
+                <div>الوردية: <strong>${activeShift}</strong></div>
+            `;
+            btn.textContent = `✅ تصفية الكل (${pendingVisitors.length}) وإغلاق وردية (${activeShift})`;
+        } else {
+            summaryEl.innerHTML = `
+                <div style="background:#ecfdf5; border:1px solid #6ee7b7; padding:10px; border-radius:10px; color:#065f46; font-weight:800; margin-bottom:8px;">
+                    ✅ جميع الزائرين في وردية (${activeShift}) مسجل خروجهم بالكامل. الوردية جاهزة للإغلاق.
+                </div>
+                <div>الموظف المسؤول: <strong>${currentAdminName}</strong> (${currentAdminEmail})</div>
+            `;
+            btn.textContent = `🔒 تأكيد إغلاق وردية (${activeShift})`;
+        }
+        document.getElementById('closeShiftModal').classList.add('open');
+    };
+
+    window.checkoutAllPendingAndCloseShift = async () => {
+        const activeShift = getActiveStaffShift();
+        const pendingVisitors = allVisits.filter(v => v.checkOut === "لم يخرج بعد");
+        const nowStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+        if (pendingVisitors.length > 0) {
+            const batch = writeBatch(db);
+            for (const v of pendingVisitors) {
+                batch.update(doc(db, "visits", v.id), {
+                    checkOut: `${nowStr} (تصفية وردية)`,
+                    checkOutByName: currentAdminName || currentAdminEmail,
+                    checkOutByEmail: currentAdminEmail,
+                    checkOutShift: activeShift
+                });
+            }
+            await batch.commit();
+        }
+
+        await setDoc(doc(collection(db, "shift_closures")), {
+            tenantId: window.currentTenantId,
+            branch: document.getElementById('globalBranchFilter').value,
+            date: document.getElementById('globalDateFilter').value || getTodayIso(),
+            shiftName: activeShift,
+            closedByName: currentAdminName || currentAdminEmail,
+            closedByEmail: currentAdminEmail,
+            autoCheckedOutCount: pendingVisitors.length,
+            closedAt: serverTimestamp()
+        });
+
+        closeModal('closeShiftModal');
+        alert(`✅ تم تصفية (${pendingVisitors.length}) زائر معلق وإغلاق وردية (${activeShift}) بنجاح بواسطة (${currentAdminName}).`);
     };
 
     async function loadSupplierProfiles() {
@@ -2059,88 +2346,131 @@
                 </div>
             `;
         }).join('');
+
+        const shifts = settingsData.shifts || DEFAULT_SHIFTS;
+        const shiftsListEl = document.getElementById('companyShiftsList');
+        if (shiftsListEl) {
+            shiftsListEl.innerHTML = shifts.map((s, idx) => `
+                <div class="dept-item-row" style="background:#fffbeb; border-color:#fcd34d;">
+                    <div>
+                        <strong style="color:#92400e;">🕒 ${s.name}</strong>
+                        <span style="font-size:12px; color:var(--text-main); margin-right:10px; font-family:monospace;">من ${s.startTime} إلى ${s.endTime}</span>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn btn-light" onclick="openEditShiftModal(${idx})">✏️ تعديل</button>
+                        <button type="button" class="btn btn-danger" onclick="removeCompanyShift(${idx})">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
     }
+
+    window.addCompanyShift = async () => {
+        const name = document.getElementById('newShiftNameInput').value.trim();
+        const startTime = document.getElementById('newShiftStartInput').value;
+        const endTime = document.getElementById('newShiftEndInput').value;
+        if (!name || !startTime || !endTime) return alert("يرجى إدخال اسم الوردية ووقت البداية والنهاية.");
+
+        const updatedShifts = [...(settingsData.shifts || DEFAULT_SHIFTS), { id: "shift_" + Date.now(), name, startTime, endTime }];
+        if (await persistTenantSettings({ shifts: updatedShifts })) {
+            settingsData.shifts = updatedShifts;
+            document.getElementById('newShiftNameInput').value = "";
+            populateStaffShiftSelector();
+            renderSettingsSection();
+        }
+    };
+
+    window.openEditShiftModal = (idx) => {
+        const s = (settingsData.shifts || DEFAULT_SHIFTS)[idx];
+        if (!s) return;
+        editingShiftIndex = idx;
+        document.getElementById('editShiftNameInput').value = s.name;
+        document.getElementById('editShiftStartInput').value = s.startTime;
+        document.getElementById('editShiftEndInput').value = s.endTime;
+        document.getElementById('editShiftModal').classList.add('open');
+    };
+
+    window.saveEditedShift = async () => {
+        if (editingShiftIndex < 0) return;
+        const name = document.getElementById('editShiftNameInput').value.trim();
+        const startTime = document.getElementById('editShiftStartInput').value;
+        const endTime = document.getElementById('editShiftEndInput').value;
+        if (!name || !startTime || !endTime) return alert("يرجى إكمال جميع الحقول.");
+
+        const updatedShifts = [...(settingsData.shifts || DEFAULT_SHIFTS)];
+        updatedShifts[editingShiftIndex] = { ...updatedShifts[editingShiftIndex], name, startTime, endTime };
+        if (await persistTenantSettings({ shifts: updatedShifts })) {
+            settingsData.shifts = updatedShifts;
+            closeModal('editShiftModal');
+            populateStaffShiftSelector();
+            renderSettingsSection();
+        }
+    };
+
+    window.removeCompanyShift = async (idx) => {
+        const current = settingsData.shifts || DEFAULT_SHIFTS;
+        if (current.length <= 1) return alert("يجب بقاء وردية واحدة على الأقل.");
+        if (!confirm("هل تريد حذف هذه الوردية؟")) return;
+        const updatedShifts = current.filter((_, i) => i !== idx);
+        if (await persistTenantSettings({ shifts: updatedShifts })) {
+            settingsData.shifts = updatedShifts;
+            populateStaffShiftSelector();
+            renderSettingsSection();
+        }
+    };
 
     window.addCompanyTrack = async () => {
         const name = document.getElementById('newTrackNameInput').value.trim();
-        if (!name) return alert("يرجى كتابة اسم المسار أولاً.");
+        if (!name) return alert("يرجى إدخال اسم المسار الجديد.");
         const id = "TRK_" + Date.now();
         const updatedTracks = [...(settingsData.tracks || DEFAULT_TRACKS), { id, name, isPriority: false }];
         if (await persistTenantSettings({ tracks: updatedTracks })) {
             settingsData.tracks = updatedTracks;
             document.getElementById('newTrackNameInput').value = "";
             renderSettingsSection();
-            alert("✅ تم إضافة المسار بنجاح وأصبح متاحاً في القوائم المنسدلة.");
         }
     };
 
     window.editCompanyTrack = async (idx) => {
-        const current = settingsData.tracks[idx];
-        const newName = prompt("أدخل الاسم الجديد للمسار:", current.name);
-        if (!newName || !newName.trim()) return;
-        const updatedTracks = [...settingsData.tracks];
-        updatedTracks[idx] = { ...current, name: newName.trim() };
-        if (await persistTenantSettings({ tracks: updatedTracks })) {
-            settingsData.tracks = updatedTracks;
+        const current = settingsData.tracks || DEFAULT_TRACKS;
+        const tr = current[idx];
+        if (!tr) return;
+        const newName = prompt("أدخل الاسم الجديد للمسار:", tr.name);
+        if (!newName || !newName.trim() || newName.trim() === tr.name) return;
+        const updated = [...current];
+        updated[idx] = { ...tr, name: newName.trim() };
+        if (await persistTenantSettings({ tracks: updated })) {
+            settingsData.tracks = updated;
             renderSettingsSection();
             renderLiveCages();
         }
     };
 
     window.removeCompanyTrack = async (idx) => {
-        if (settingsData.tracks.length <= 1) return alert("يجب بقاء مسار واحد على الأقل.");
+        const current = settingsData.tracks || DEFAULT_TRACKS;
+        if (current.length <= 1) return alert("يجب بقاء مسار واحد على الأقل.");
         if (!confirm("هل تريد حذف هذا المسار؟")) return;
-        const updatedTracks = settingsData.tracks.filter((_, i) => i !== idx);
-        if (await persistTenantSettings({ tracks: updatedTracks })) {
-            settingsData.tracks = updatedTracks;
+        const updated = current.filter((_, i) => i !== idx);
+        if (await persistTenantSettings({ tracks: updated })) {
+            settingsData.tracks = updated;
             renderSettingsSection();
-        }
-    };
-
-    window.saveCustomLabels = async () => {
-        const updatedLabels = {
-            cage: document.getElementById('lblCageNameInput').value.trim() || DEFAULT_LABELS.cage,
-            po: document.getElementById('lblPoNameInput').value.trim() || DEFAULT_LABELS.po,
-            supplier: document.getElementById('lblSupplierNameInput').value.trim() || DEFAULT_LABELS.supplier,
-            supplierCode: document.getElementById('lblSupplierCodeInput').value.trim() || DEFAULT_LABELS.supplierCode
-        };
-        if (await persistTenantSettings({ customLabels: updatedLabels })) {
-            settingsData.customLabels = updatedLabels;
-            applyAdminCustomLabels();
-            renderSettingsSection();
-            renderLiveCages();
-            alert("✅ تم حفظ وتطبيق المسميات المخصصة بنجاح.");
-        }
-    };
-
-    window.resetCustomLabels = async () => {
-        if (await persistTenantSettings({ customLabels: { ...DEFAULT_LABELS } })) {
-            settingsData.customLabels = { ...DEFAULT_LABELS };
-            applyAdminCustomLabels();
-            renderSettingsSection();
-            renderLiveCages();
         }
     };
 
     window.addCompanyDepartment = async () => {
-        const code = document.getElementById('newDeptCodeInput').value.trim() || String(settingsData.departments.length + 1);
+        const code = document.getElementById('newDeptCodeInput').value.trim();
         const name = document.getElementById('newDeptNameInput').value.trim();
         const secsRaw = document.getElementById('newDeptSecsInput').value.trim();
         const trackId = document.getElementById('newDeptTrackSelect').value || "OTHER";
-        const isFreshDept2 = trackId === "FRESH";
-
-        if (!name) return alert("يرجى كتابة اسم الإدارة.");
-
+        if (!code || !name) return alert("يرجى إدخال كود واسم الإدارة.");
         const sections = secsRaw ? secsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
-        const updatedDepts = [...settingsData.departments, { code, name, trackId, isFreshDept2, sections }];
-
+        const updatedDepts = [...settingsData.departments, { code, name, trackId, isFreshDept2: trackId === "FRESH", sections }];
         if (await persistTenantSettings({ departments: updatedDepts })) {
             settingsData.departments = updatedDepts;
             document.getElementById('newDeptCodeInput').value = "";
             document.getElementById('newDeptNameInput').value = "";
             document.getElementById('newDeptSecsInput').value = "";
             renderSettingsSection();
-            alert("✅ تم إضافة الإدارة بنجاح.");
         }
     };
 
@@ -2150,8 +2480,9 @@
         editingDeptIndex = idx;
         document.getElementById('editDeptCodeInput').value = dept.code || "";
         document.getElementById('editDeptNameInput').value = dept.name || "";
-        document.getElementById('editDeptSecsInput').value = (dept.sections || []).join(", ");
-        document.getElementById('editDeptTrackSelect').value = dept.trackId || (dept.isFreshDept2 ? "FRESH" : "OTHER");
+        document.getElementById('editDeptSecsInput').value = (dept.sections || []).join(', ');
+        const tId = dept.trackId || (dept.isFreshDept2 ? "FRESH" : "OTHER");
+        document.getElementById('editDeptTrackSelect').value = tId;
         document.getElementById('editDeptModal').classList.add('open');
     };
 
@@ -2160,31 +2491,23 @@
         const code = document.getElementById('editDeptCodeInput').value.trim();
         const name = document.getElementById('editDeptNameInput').value.trim();
         const secsRaw = document.getElementById('editDeptSecsInput').value.trim();
-        const trackId = document.getElementById('editDeptTrackSelect').value;
-
-        if (!name) return alert("يرجى كتابة اسم الإدارة.");
+        const trackId = document.getElementById('editDeptTrackSelect').value || "OTHER";
+        if (!code || !name) return alert("يرجى إدخال كود واسم الإدارة.");
 
         const sections = secsRaw ? secsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
         const updatedDepts = [...settingsData.departments];
-        updatedDepts[editingDeptIndex] = {
-            code: code || updatedDepts[editingDeptIndex].code,
-            name,
-            trackId,
-            isFreshDept2: trackId === "FRESH",
-            sections
-        };
+        updatedDepts[editingDeptIndex] = { code, name, trackId, isFreshDept2: trackId === "FRESH", sections };
 
         if (await persistTenantSettings({ departments: updatedDepts })) {
             settingsData.departments = updatedDepts;
             closeModal('editDeptModal');
             renderSettingsSection();
-            alert("✅ تم تعديل بيانات الإدارة بنجاح.");
+            alert("✅ تم تعديل الإدارة بنجاح.");
         }
     };
 
     window.removeCompanyDepartment = async (idx) => {
-        if (settingsData.departments.length <= 1) return alert("يجب بقاء إدارة واحدة على الأقل.");
-        if (!confirm("هل أنت متأكد من حذف هذه الإدارة؟")) return;
+        if (!confirm("هل تريد حذف هذه الإدارة؟")) return;
         const updatedDepts = settingsData.departments.filter((_, i) => i !== idx);
         if (await persistTenantSettings({ departments: updatedDepts })) {
             settingsData.departments = updatedDepts;
@@ -2193,35 +2516,58 @@
     };
 
     window.resetDefaultDepartments = async () => {
-        if (!confirm("هل تريد استعادة قائمة الإدارات القياسية الافتراضية؟")) return;
-        if (await persistTenantSettings({ departments: [...DEFAULT_DEPARTMENTS] })) {
+        if (!confirm("استعادة القائمة القياسية للإدارات؟")) return;
+        if (await persistTenantSettings({ departments: DEFAULT_DEPARTMENTS })) {
             settingsData.departments = [...DEFAULT_DEPARTMENTS];
             renderSettingsSection();
         }
     };
 
+    window.saveCustomLabels = async () => {
+        const customLabels = {
+            cage: document.getElementById('lblCageNameInput').value.trim() || "Cage",
+            po: document.getElementById('lblPoNameInput').value.trim() || "أمر التوريد",
+            supplier: document.getElementById('lblSupplierNameInput').value.trim() || "المورد",
+            supplierCode: document.getElementById('lblSupplierCodeInput').value.trim() || "كود المورد"
+        };
+        if (await persistTenantSettings({ customLabels })) {
+            settingsData.customLabels = customLabels;
+            applyAdminCustomLabels();
+            renderLiveCages();
+            renderDeliveriesTable();
+            alert("✅ تم حفظ المسميات وتطبيقها بنجاح.");
+        }
+    };
+
+    window.resetCustomLabels = async () => {
+        if (await persistTenantSettings({ customLabels: DEFAULT_LABELS })) {
+            settingsData.customLabels = { ...DEFAULT_LABELS };
+            applyAdminCustomLabels();
+            renderSettingsSection();
+            renderLiveCages();
+        }
+    };
+
     window.addBranchItem = async () => {
-        const name = document.getElementById('newBranchNameInput').value.trim();
-        if (!name) return alert("يرجى كتابة اسم الفرع الجديد.");
-        if (settingsData.branches.includes(name)) return alert("هذا الفرع موجود بالفعل.");
-        const updatedBranches = [...settingsData.branches, name];
-        if (await persistTenantSettings({ branches: updatedBranches })) {
-            settingsData.branches = updatedBranches;
+        const val = document.getElementById('newBranchNameInput').value.trim();
+        if (!val || settingsData.branches.includes(val)) return;
+        const updated = [...settingsData.branches, val];
+        if (await persistTenantSettings({ branches: updated })) {
+            settingsData.branches = updated;
             document.getElementById('newBranchNameInput').value = "";
             await loadAdminSettings();
             renderSettingsSection();
-            alert("✅ تم إضافة الفرع بنجاح.");
         }
     };
 
     window.editBranchItem = async (idx) => {
         const oldName = settingsData.branches[idx];
+        if (!oldName) return;
         const newName = prompt("أدخل الاسم الجديد للفرع:", oldName);
         if (!newName || !newName.trim() || newName.trim() === oldName) return;
         const trimmed = newName.trim();
-
-        const updatedBranches = [...settingsData.branches];
-        updatedBranches[idx] = trimmed;
+        const updated = [...settingsData.branches];
+        updated[idx] = trimmed;
 
         const updatedBranchCages = { ...(settingsData.branchCages || {}) };
         if (updatedBranchCages[oldName]) {
@@ -2229,8 +2575,8 @@
             delete updatedBranchCages[oldName];
         }
 
-        if (await persistTenantSettings({ branches: updatedBranches, branchCages: updatedBranchCages })) {
-            settingsData.branches = updatedBranches;
+        if (await persistTenantSettings({ branches: updated, branchCages: updatedBranchCages })) {
+            settingsData.branches = updated;
             settingsData.branchCages = updatedBranchCages;
             await loadAdminSettings();
             renderSettingsSection();
@@ -2239,90 +2585,86 @@
 
     window.removeBranchItem = async (name) => {
         if (settingsData.branches.length <= 1) return alert("يجب بقاء فرع واحد على الأقل.");
-        if (!confirm(`هل أنت متأكد من حذف فرع (${name})؟`)) return;
-        const updatedBranches = settingsData.branches.filter(b => b !== name);
-        if (await persistTenantSettings({ branches: updatedBranches })) {
-            settingsData.branches = updatedBranches;
+        if (!confirm(`حذف فرع (${name})؟`)) return;
+        const updated = settingsData.branches.filter(b => b !== name);
+        if (await persistTenantSettings({ branches: updated })) {
+            settingsData.branches = updated;
             await loadAdminSettings();
             renderSettingsSection();
         }
     };
 
     window.renderBranchCagesOnly = () => {
-        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0] || "الفرع الرئيسي";
-        const cages = getBranchCages(targetBranch);
+        const branch = document.getElementById('settingsBranchSelector').value;
+        const cages = getBranchCages(branch);
         document.getElementById('branchCagesConfigList').innerHTML = cages.map((c, idx) => `
-            <div class="dept-item-row" style="background:#f0fdfa; border-color:#5eead4;">
+            <div class="dept-item-row">
                 <div>
                     <strong>🚪 ${c.name}</strong>
-                    <span style="font-size:11.5px; color:#0f766e; margin-right:6px;">(${getTrackNameById(c.track)})</span>
+                    <span style="font-size:11.5px; color:var(--supplier); font-weight:800; margin-right:8px;">(${getTrackNameById(c.track)})</span>
                 </div>
                 <div style="display:flex; gap:6px;">
                     <button type="button" class="btn btn-light" onclick="openEditCageModal(${idx})">✏️ تعديل</button>
-                    <button type="button" class="btn btn-danger" onclick="removeCageFromBranch('${targetBranch}', ${idx})">حذف</button>
+                    <button type="button" class="btn btn-danger" onclick="removeCageFromBranch(${idx})">حذف</button>
                 </div>
             </div>
         `).join('');
     };
 
-    window.addCageToBranch = async () => {
-        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0] || "الفرع الرئيسي";
-        const cName = document.getElementById('newCageNameInput').value.trim();
-        const cTrack = document.getElementById('newCageTrackSelect').value;
-        if (!cName) return alert("يرجى كتابة اسم المنصة (Cage).");
-
-        const current = [...getBranchCages(targetBranch)];
-        current.push({ id: "cage_" + Date.now(), name: cName, track: cTrack });
-        const updatedBranchCages = { ...(settingsData.branchCages || {}), [targetBranch]: current };
-
-        if (await persistTenantSettings({ branchCages: updatedBranchCages })) {
-            settingsData.branchCages = updatedBranchCages;
-            document.getElementById('newCageNameInput').value = "";
-            renderBranchCagesOnly();
-            renderLiveCages();
-            alert(`✅ تم إضافة المنصة (${cName}) لفرع (${targetBranch}) بنجاح وستظهر فوراً في لوحة الاستلامات.`);
-        }
-    };
-
     window.openEditCageModal = (idx) => {
-        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0];
-        const cages = getBranchCages(targetBranch);
-        const cage = cages[idx];
-        if (!cage) return;
+        const branch = document.getElementById('settingsBranchSelector').value;
+        const cages = getBranchCages(branch);
+        const c = cages[idx];
+        if (!c) return;
         editingCageIndex = idx;
-        document.getElementById('editCageNameInput').value = cage.name;
-        document.getElementById('editCageTrackSelect').value = cage.track;
+        document.getElementById('editCageNameInput').value = c.name;
+        document.getElementById('editCageTrackSelect').value = c.track || "OTHER";
         document.getElementById('editCageModal').classList.add('open');
     };
 
     window.saveEditedCage = async () => {
         if (editingCageIndex < 0) return;
-        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0];
-        const cName = document.getElementById('editCageNameInput').value.trim();
-        const cTrack = document.getElementById('editCageTrackSelect').value;
-        if (!cName) return alert("يرجى كتابة اسم المنصة.");
+        const branch = document.getElementById('settingsBranchSelector').value;
+        const name = document.getElementById('editCageNameInput').value.trim();
+        const track = document.getElementById('editCageTrackSelect').value;
+        if (!name) return alert("يرجى إدخال اسم المنصة.");
 
-        const current = [...getBranchCages(targetBranch)];
-        current[editingCageIndex] = { ...current[editingCageIndex], name: cName, track: cTrack };
-        const updatedBranchCages = { ...(settingsData.branchCages || {}), [targetBranch]: current };
+        const current = [...getBranchCages(branch)];
+        current[editingCageIndex] = { ...current[editingCageIndex], name, track };
+        const updatedMap = { ...(settingsData.branchCages || {}), [branch]: current };
 
-        if (await persistTenantSettings({ branchCages: updatedBranchCages })) {
-            settingsData.branchCages = updatedBranchCages;
+        if (await persistTenantSettings({ branchCages: updatedMap })) {
+            settingsData.branchCages = updatedMap;
             closeModal('editCageModal');
             renderBranchCagesOnly();
             renderLiveCages();
         }
     };
 
-    window.removeCageFromBranch = async (branchName, idx) => {
-        const current = [...getBranchCages(branchName)];
-        if (current.length <= 1) return alert("يجب بقاء منصة واحدة على الأقل في الفرع.");
-        if (!confirm("هل تريد حذف هذه المنصة؟")) return;
-        current.splice(idx, 1);
-        const updatedBranchCages = { ...(settingsData.branchCages || {}), [branchName]: current };
+    window.addCageToBranch = async () => {
+        const branch = document.getElementById('settingsBranchSelector').value;
+        const name = document.getElementById('newCageNameInput').value.trim();
+        const track = document.getElementById('newCageTrackSelect').value;
+        if (!name) return alert("يرجى إدخال اسم المنصة.");
+        const current = [...getBranchCages(branch)];
+        current.push({ id: "cage_" + Date.now(), name, track });
+        const updatedMap = { ...(settingsData.branchCages || {}), [branch]: current };
+        if (await persistTenantSettings({ branchCages: updatedMap })) {
+            settingsData.branchCages = updatedMap;
+            document.getElementById('newCageNameInput').value = "";
+            renderBranchCagesOnly();
+            renderLiveCages();
+        }
+    };
 
-        if (await persistTenantSettings({ branchCages: updatedBranchCages })) {
-            settingsData.branchCages = updatedBranchCages;
+    window.removeCageFromBranch = async (idx) => {
+        const branch = document.getElementById('settingsBranchSelector').value;
+        const current = [...getBranchCages(branch)];
+        if (current.length <= 1) return alert("يجب بقاء منصة واحدة على الأقل.");
+        current.splice(idx, 1);
+        const updatedMap = { ...(settingsData.branchCages || {}), [branch]: current };
+        if (await persistTenantSettings({ branchCages: updatedMap })) {
+            settingsData.branchCages = updatedMap;
             renderBranchCagesOnly();
             renderLiveCages();
         }
@@ -2331,14 +2673,11 @@
     window.addVehicleTypeItem = async () => {
         const name = document.getElementById('newVehNameInput').value.trim();
         const mins = Number(document.getElementById('newVehMinsInput').value) || 15;
-        if (!name) return alert("يرجى كتابة نوع السيارة.");
-        if (settingsData.vehicleTypes.includes(name)) return alert("نوع السيارة مسجل بالفعل.");
-
-        const updatedVeh = [...settingsData.vehicleTypes, name];
+        if (!name || settingsData.vehicleTypes.includes(name)) return;
+        const updatedTypes = [...settingsData.vehicleTypes, name];
         const updatedMins = { ...(settingsData.vehicleAlertMinutes || {}), [name]: mins };
-
-        if (await persistTenantSettings({ vehicleTypes: updatedVeh, vehicleAlertMinutes: updatedMins })) {
-            settingsData.vehicleTypes = updatedVeh;
+        if (await persistTenantSettings({ vehicleTypes: updatedTypes, vehicleAlertMinutes: updatedMins })) {
+            settingsData.vehicleTypes = updatedTypes;
             settingsData.vehicleAlertMinutes = updatedMins;
             document.getElementById('newVehNameInput').value = "";
             renderSettingsSection();
@@ -2347,21 +2686,24 @@
 
     window.editVehicleTypeItem = async (idx) => {
         const oldName = settingsData.vehicleTypes[idx];
+        if (!oldName) return;
         const oldMins = (settingsData.vehicleAlertMinutes && settingsData.vehicleAlertMinutes[oldName]) || 15;
+
         const newName = prompt("تعديل اسم نوع السيارة:", oldName);
         if (!newName || !newName.trim()) return;
-        const newMinsStr = prompt(`تعديل الزمن القياسي بالدقائق لـ (${newName.trim()}):`, String(oldMins));
+        const newMinsStr = prompt("تعديل الزمن القياسي للاستلام (بالدقائق):", String(oldMins));
         const newMins = Number(newMinsStr) || oldMins;
 
-        const updatedVeh = [...settingsData.vehicleTypes];
-        updatedVeh[idx] = newName.trim();
+        const trimmed = newName.trim();
+        const updatedTypes = [...settingsData.vehicleTypes];
+        updatedTypes[idx] = trimmed;
 
         const updatedMins = { ...(settingsData.vehicleAlertMinutes || {}) };
-        delete updatedMins[oldName];
-        updatedMins[newName.trim()] = newMins;
+        if (trimmed !== oldName) delete updatedMins[oldName];
+        updatedMins[trimmed] = newMins;
 
-        if (await persistTenantSettings({ vehicleTypes: updatedVeh, vehicleAlertMinutes: updatedMins })) {
-            settingsData.vehicleTypes = updatedVeh;
+        if (await persistTenantSettings({ vehicleTypes: updatedTypes, vehicleAlertMinutes: updatedMins })) {
+            settingsData.vehicleTypes = updatedTypes;
             settingsData.vehicleAlertMinutes = updatedMins;
             renderSettingsSection();
         }
@@ -2369,13 +2711,12 @@
 
     window.removeVehicleTypeItem = async (idx) => {
         if (settingsData.vehicleTypes.length <= 1) return alert("يجب بقاء نوع سيارة واحد على الأقل.");
-        const name = settingsData.vehicleTypes[idx];
-        const updatedVeh = settingsData.vehicleTypes.filter((_, i) => i !== idx);
+        const vName = settingsData.vehicleTypes[idx];
+        const updatedTypes = settingsData.vehicleTypes.filter((_, i) => i !== idx);
         const updatedMins = { ...(settingsData.vehicleAlertMinutes || {}) };
-        delete updatedMins[name];
-
-        if (await persistTenantSettings({ vehicleTypes: updatedVeh, vehicleAlertMinutes: updatedMins })) {
-            settingsData.vehicleTypes = updatedVeh;
+        delete updatedMins[vName];
+        if (await persistTenantSettings({ vehicleTypes: updatedTypes, vehicleAlertMinutes: updatedMins })) {
+            settingsData.vehicleTypes = updatedTypes;
             settingsData.vehicleAlertMinutes = updatedMins;
             renderSettingsSection();
         }
@@ -2387,55 +2728,53 @@
         if (await persistTenantSettings({ graceMinutes, avgUnloadMinutesPerCage })) {
             settingsData.graceMinutes = graceMinutes;
             settingsData.avgUnloadMinutesPerCage = avgUnloadMinutesPerCage;
-            alert("✅ تم حفظ إعدادات التوقيت بنجاح.");
+            alert("✅ تم حفظ إعدادات التوقيت والمهلة بنجاح.");
         }
     };
 
     window.renderQrCards = () => {
         const base = document.getElementById('basePortalUrlInput').value.trim();
         const grid = document.getElementById('qrCardsGrid');
-        const L = settingsData.customLabels || DEFAULT_LABELS;
-        const branchesToShow = (currentUserAssignedBranch && currentUserAssignedBranch !== "ALL")
-            ? [currentUserAssignedBranch]
-            : settingsData.branches;
+        const list = [{ label: "الرابط العام لشركتك (اختيار الفرع يدوياً)", branch: "" }, ...settingsData.branches.map(b => ({ label: `فرع: ${b}`, branch: b }))];
 
-        grid.innerHTML = branchesToShow.map(b => {
-            const supLink = `${base}?tenant=${encodeURIComponent(window.currentTenantId)}&branch=${encodeURIComponent(b)}`;
-            const visLink = `${base}?tenant=${encodeURIComponent(window.currentTenantId)}&branch=${encodeURIComponent(b)}&mode=visitor`;
-            const qrSupImg = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(supLink)}`;
+        grid.innerHTML = list.map(item => {
+            const sep = base.includes('?') ? '&' : '?';
+            let fullUrl = `${base}${sep}tenant=${encodeURIComponent(window.currentTenantId)}`;
+            if (item.branch) fullUrl += `&branch=${encodeURIComponent(item.branch)}`;
+            const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(fullUrl)}`;
             return `
                 <div class="qr-card">
-                    <h4 style="margin:0; color:var(--primary); font-weight:800;">📍 فرع ${b}</h4>
-                    <img src="${qrSupImg}" alt="QR ${b}">
-                    <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">
-                        <a href="${supLink}" target="_blank" class="btn btn-success" style="justify-content:center; text-decoration:none;">🚚 رابط ${L.supplier}</a>
-                        <a href="${visLink}" target="_blank" class="btn btn-primary" style="justify-content:center; text-decoration:none;">🪪 رابط الزوار</a>
-                    </div>
+                    <div style="font-weight:800; color:var(--primary); font-size:14px;">${item.label}</div>
+                    <img src="${qrApi}" alt="QR">
+                    <div style="font-size:11px; color:var(--text-muted); word-break:break-all; margin-bottom:10px;">${fullUrl}</div>
+                    <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="navigator.clipboard.writeText('${fullUrl}'); alert('تم نسخ الرابط!');">📋 نسخ الرابط</button>
                 </div>
             `;
         }).join('');
     };
 
+    // ==================== تصدير Excel ====================
     window.exportDeliveriesCSV = () => {
-        const L = settingsData.customLabels || DEFAULT_LABELS;
-        const headers = ["رقم الرسالة", "الفرع", "التاريخ", L.supplierCode, L.supplier, L.po, "الإدارة", "القسم", "نوع السيارة", "العملية", "السائق", "هاتف السائق", L.cage, "الحالة"];
+        const headers = ["رقم الرسالة", "التاريخ", "الفرع", "كود المورد", "اسم الشركة", "رقم PO", "الإدارة", "نوع السيارة", "الحالة", "المنصة", "اسم السائق", "هاتف السائق", "وقت التسجيل", "وقت الاستدعاء", "المشرف"];
         const rows = allDeliveries.map(d => [
-            d.bookingCode, d.branch, d.date, d.supplierCode, d.company, d.poNumber, d.deptName, d.sectionCode,
-            d.confirmedVehicleType || d.vehicleType, d.operationType, d.name, d.phone, d.assignedCage || "", d.status
+            d.bookingCode, d.date, d.branch, d.supplierCode, d.company, d.poNumber, d.deptName,
+            d.confirmedVehicleType || d.vehicleType, d.status, d.assignedCage || "-", d.name, d.phone,
+            d.registeredTime || "-", d.calledTimeStr || "-", d.receivedByEmail || "-"
         ]);
-        downloadCSV(headers, rows, `Deliveries_${document.getElementById('globalDateFilter').value}.csv`);
+        downloadCsvFile(`deliveries_${document.getElementById('globalDateFilter').value}.csv`, headers, rows);
     };
 
     window.exportVisitsCSV = () => {
-        const headers = ["الفرع", "التاريخ", "الوردية", "الاسم", "الهاتف", "البطاقة", "الشركة", "الغرض", "الدخول", "الخروج"];
+        const headers = ["الاسم", "الفرع", "الهاتف", "البطاقة", "الشركة", "الغرض", "الوردية", "وقت الدخول", "وقت الخروج", "مسؤول الخروج", "سبب الحظر/الرفض"];
         const rows = allVisits.map(v => [
-            v.branch, v.date, v.shift, v.name, v.phone, v.idNumber, v.company, v.purpose, v.checkIn, v.checkOut
+            v.name, v.branch, v.phone, v.idNumber, v.company, v.purpose, v.shift || "-",
+            v.checkIn || "-", v.checkOut || "-", v.checkOutByName || v.checkOutByEmail || "-", v.blockReason || "-"
         ]);
-        downloadCSV(headers, rows, `Visits_${document.getElementById('globalDateFilter').value}.csv`);
+        downloadCsvFile(`visits_${document.getElementById('globalDateFilter').value}.csv`, headers, rows);
     };
 
-    function downloadCSV(headers, rows, filename) {
-        const csvContent = "\uFEFF" + [headers, ...rows].map(r => r.map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(",")).join("\n");
+    function downloadCsvFile(filename, headers, rows) {
+        const csvContent = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(",")).join("\n");
         const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
