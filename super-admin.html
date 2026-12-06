@@ -63,7 +63,10 @@
                 <label>كلمة المرور</label>
                 <input type="password" id="supPass" class="form-control" required>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">دخول الإدارة العليا</button>
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">دخول مالك النظام</button>
+<button type="button" onclick="resetSuperAdminPassword()" style="background:none; border:none; color:#2563eb; font-size:12px; font-weight:800; margin-top:12px; cursor:pointer; text-decoration:underline; width:100%;">
+    نسيت كلمة المرور؟ إرسال رابط إعادة تعيين
+</button>
         </form>
     </div>
 </div>
@@ -137,7 +140,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
     import { initializeFirestore, collection, doc, setDoc, updateDoc, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
    const firebaseConfig = {
@@ -151,6 +154,20 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    window.resetSuperAdminPassword = async () => {
+        const email = document.getElementById('supEmail').value.trim();
+        if (!email) {
+            alert("يرجى كتابة بريد مالك المنصة في الخانة أعلاه أولاً.");
+            document.getElementById('supEmail').focus();
+            return;
+        }
+        try {
+            await sendPasswordResetEmail(auth, email);
+            alert(`✅ تم إرسال رابط تعيين كلمة مرور جديدة إلى بريدك (${email}).`);
+        } catch (err) {
+            alert("تعذر إرسال رابط الاستعادة: " + err.message);
+        }
+    };
     const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
     const secondaryApp = initializeApp(firebaseConfig, "TenantOwnerCreator");
