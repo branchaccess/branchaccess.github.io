@@ -69,7 +69,6 @@
         .kpi-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
         .kpi-val { font-size: 26px; font-weight: 800; color: var(--primary); margin-top: 4px; font-family: monospace; }
 
-        /* شبكة وتنسيق بطاقات منصات الاستلام Cages المعتمدة */
         .cages-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-bottom: 20px; }
         .cage-card { background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; }
         .cage-card.free { border-color: #cbd5e1; background: #ffffff; }
@@ -546,17 +545,21 @@
 
                     <div class="panel-card">
                         <div class="panel-header">
-                            <h3 class="panel-title">⏱️ 7. إعدادات المهلة والتوقيت</h3>
+                            <h3 class="panel-title">⏱️ 7. إعدادات المهلة والتوقيت ورقم SMS</h3>
                         </div>
-                        <div style="margin-bottom:12px;">
+                        <div style="margin-bottom:10px;">
                             <label style="font-size:12px; font-weight:800;">مهلة الحضور بعد الاستدعاء (بالدقائق)</label>
                             <input type="number" id="setGraceMins" class="form-control" style="width:100%; margin-top:4px;" value="20">
                         </div>
-                        <div style="margin-bottom:12px;">
+                        <div style="margin-bottom:10px;">
                             <label style="font-size:12px; font-weight:800;">متوسط مدة الخدمة الافتراضية لكل سيارة (بالدقائق)</label>
                             <input type="number" id="setAvgUnloadMins" class="form-control" style="width:100%; margin-top:4px;" value="15">
                         </div>
-                        <button type="button" class="btn btn-primary" onclick="saveGeneralTimers()">💾 حفظ إعدادات التوقيت</button>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-size:12px; font-weight:800; color:#1e40af;">📱 رقم الهاتف المخصص لإرسال رسائل SMS</label>
+                            <input type="tel" id="setSmsSenderPhone" class="form-control" style="width:100%; margin-top:4px; direction:ltr; text-align:right;" placeholder="مثال: 01000000000">
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="saveGeneralTimers()">💾 حفظ إعدادات التوقيت ورقم SMS</button>
                     </div>
                 </div>
 
@@ -608,7 +611,6 @@
     </main>
 </div>
 
-<!-- نافذة تعديل الإدارة بالكامل -->
 <div class="modal-backdrop" id="editDeptModal">
     <div class="modal-box">
         <h3 style="margin-top:0; color:var(--primary);">✏️ تعديل بيانات الإدارة والأقسام</h3>
@@ -635,7 +637,6 @@
     </div>
 </div>
 
-<!-- نافذة تعديل منصة Cage -->
 <div class="modal-backdrop" id="editCageModal">
     <div class="modal-box">
         <h3 style="margin-top:0; color:var(--primary);">✏️ تعديل بيانات المنصة</h3>
@@ -654,7 +655,6 @@
     </div>
 </div>
 
-<!-- نافذة تعديل بيانات وصلاحيات الموظف -->
 <div class="modal-backdrop" id="editStaffModal">
     <div class="modal-box">
         <h3 style="margin-top:0; color:var(--primary);">✏️ تعديل بيانات وصلاحيات الموظف</h3>
@@ -682,7 +682,6 @@
     </div>
 </div>
 
-<!-- نافذة استعادة / إعادة تعيين كلمة مرور الموظف -->
 <div class="modal-backdrop" id="resetStaffPassModal">
     <div class="modal-box">
         <h3 style="margin-top:0; color:var(--primary);">🔑 إعادة تعيين كلمة مرور الموظف</h3>
@@ -714,7 +713,6 @@
     </div>
 </div>
 
-<!-- نافذة حظر أو رفض زائر / منسق في سجل البوابة -->
 <div class="modal-backdrop" id="blockVisitorModal">
     <div class="modal-box">
         <h3 style="margin-top:0; color:var(--danger);">🚫 حظر / رفض دخول زائر أو منسق</h3>
@@ -730,7 +728,6 @@
     </div>
 </div>
 
-<!-- نافذة تعديل شفت -->
 <div class="modal-backdrop" id="editShiftModal">
     <div class="modal-box">
         <h3 style="margin-top:0; color:var(--primary);">✏️ تعديل بيانات الوردية (الشفت)</h3>
@@ -755,7 +752,6 @@
     </div>
 </div>
 
-<!-- نافذة تصفية وإغلاق الوردية -->
 <div class="modal-backdrop" id="closeShiftModal">
     <div class="modal-box">
         <h3 style="margin-top:0; color:var(--primary);">🔒 تصفية وإغلاق الوردية</h3>
@@ -807,7 +803,6 @@
         <button type="button" class="btn btn-dark" onclick="closeModal('imagePreviewModal')">إغلاق</button>
     </div>
 </div>
-
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updatePassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
@@ -896,6 +891,7 @@
         branchCages: {},
         graceMinutes: 20,
         avgUnloadMinutesPerCage: 15,
+        smsSenderPhone: "",
         overrideSecretSalt: "73",
         oneTimePoOverrides: {}
     };
@@ -1199,6 +1195,7 @@
                 if (d.branchCages) settingsData.branchCages = d.branchCages;
                 if (d.graceMinutes) settingsData.graceMinutes = Number(d.graceMinutes) || 20;
                 if (d.avgUnloadMinutesPerCage) settingsData.avgUnloadMinutesPerCage = Number(d.avgUnloadMinutesPerCage) || 15;
+                if (d.smsSenderPhone) settingsData.smsSenderPhone = String(d.smsSenderPhone);
                 if (d.overrideSecretSalt) settingsData.overrideSecretSalt = String(d.overrideSecretSalt);
                 if (d.oneTimePoOverrides) settingsData.oneTimePoOverrides = d.oneTimePoOverrides;
             }
@@ -1675,34 +1672,38 @@
             const imgBtn = d.idImage ? `<button type="button" class="btn btn-light" onclick="previewBase64Image('${d.idImage}')">📷 مرفق</button>` : '';
             const cleanPhone = String(d.phone || '').replace(/[^0-9]/g, '');
             const intlPhone = cleanPhone.startsWith('0') ? '2' + cleanPhone : cleanPhone;
+            const senderNote = settingsData.smsSenderPhone ? ` (للاستفسار: ${settingsData.smsSenderPhone})` : '';
+            const deadlineNote = d.deadlineTimeStr ? ` قبل الساعة ${d.deadlineTimeStr}` : '';
+
             const callMsgText = encodeURIComponent(
-                `مرحباً ${d.name || d.company}، يرجى التوجه فوراً لبوابة الاستلام بفرع (${d.branch}) بخصوص رقم الرسالة (${d.bookingCode}) وأمر التوريد (${d.poNumber}). المهلة ${settingsData.graceMinutes || 20} دقيقة.`
+                `مرحباً ${d.name || d.company}، تم استدعاء طلبكم رقم (${d.bookingCode}) - ${L.po} (${d.poNumber}). يرجى التوجه لبوابة الاستلام بفرع (${d.branch})${deadlineNote} (المهلة ${d.graceMinutes || settingsData.graceMinutes || 20} دقيقة)${senderNote}.`
             );
+
             const waBtn = cleanPhone
-                ? `<a href="https://wa.me/${intlPhone}?text=${callMsgText}" target="_blank" onclick="callSupplier('${d.id}')" class="btn btn-success" style="text-decoration:none;" title="استدعاء عبر واتساب">💬 واتساب</a>`
+                ? `<a href="https://wa.me/${intlPhone}?text=${callMsgText}" target="_blank" class="btn btn-success" style="text-decoration:none;" title="إرسال واتساب للمورد">💬 واتساب</a>`
                 : '';
             const smsBtn = cleanPhone
-                ? `<a href="sms:${cleanPhone}?body=${callMsgText}" onclick="callSupplier('${d.id}')" class="btn btn-primary" style="text-decoration:none;" title="استدعاء عبر SMS">📩 SMS</a>`
+                ? `<a href="sms:${cleanPhone}?body=${callMsgText}" onclick="confirmSmsSenderNotice()" class="btn btn-primary" style="text-decoration:none;" title="إرسال SMS من الرقم المعتمد ${settingsData.smsSenderPhone || ''}">📩 SMS</a>`
                 : '';
             const emailBtn = d.email
-                ? `<a href="mailto:${d.email}?subject=${encodeURIComponent('استدعاء استلام - رسالة رقم ' + d.bookingCode)}&body=${callMsgText}" onclick="callSupplier('${d.id}')" class="btn btn-dark" style="text-decoration:none;" title="استدعاء عبر الإيميل">📧 إيميل</a>`
+                ? `<a href="mailto:${d.email}?subject=${encodeURIComponent('استدعاء استلام - رسالة رقم ' + d.bookingCode)}&body=${callMsgText}" class="btn btn-dark" style="text-decoration:none;" title="إرسال إيميل">📧 إيميل</a>`
                 : '';
-            const notifyGroup = `${waBtn} ${smsBtn} ${emailBtn}`;
 
             let actions = '';
 
             if (d.status === "WAITING") {
                 actions = `
                     <button type="button" class="btn btn-warning" onclick="callSupplier('${d.id}')">📣 استدعاء</button>
-                    ${notifyGroup}
                     <button type="button" class="btn btn-success" onclick="openAssignCageModal('${d.id}')">🚚 بدء الاستلام</button>
                     <button type="button" class="btn btn-danger" onclick="openRejectModal('${d.id}')">🚫 رفض</button>
                 `;
             } else if (d.status === "CALLED") {
                 actions = `
+                    ${waBtn}
+                    ${smsBtn}
+                    ${emailBtn}
                     <button type="button" class="btn btn-success" onclick="openAssignCageModal('${d.id}')">🚚 تعيين ${L.cage}</button>
-                    <button type="button" class="btn btn-warning" onclick="callSupplier('${d.id}')">🔁 إعادة تنبيه</button>
-                    ${notifyGroup}
+                    <button type="button" class="btn btn-warning" onclick="callSupplier('${d.id}')">🔁 تجديد المهلة</button>
                     <button type="button" class="btn btn-danger" onclick="openRejectModal('${d.id}')">🚫 رفض</button>
                 `;
             } else if (d.status === "RECEIVING") {
@@ -1747,6 +1748,12 @@
                 </tr>
             `;
         }).join('');
+    };
+
+    window.confirmSmsSenderNotice = () => {
+        if (settingsData.smsSenderPhone) {
+            console.log("SMS triggered using configured sender number:", settingsData.smsSenderPhone);
+        }
     };
 
     window.callSupplier = async (docId) => {
@@ -2278,6 +2285,7 @@
 
         document.getElementById('setGraceMins').value = settingsData.graceMinutes;
         document.getElementById('setAvgUnloadMins').value = settingsData.avgUnloadMinutesPerCage;
+        document.getElementById('setSmsSenderPhone').value = settingsData.smsSenderPhone || "";
 
         populateTrackSelects();
 
@@ -2725,10 +2733,12 @@
     window.saveGeneralTimers = async () => {
         const graceMinutes = Number(document.getElementById('setGraceMins').value) || 20;
         const avgUnloadMinutesPerCage = Number(document.getElementById('setAvgUnloadMins').value) || 15;
-        if (await persistTenantSettings({ graceMinutes, avgUnloadMinutesPerCage })) {
+        const smsSenderPhone = document.getElementById('setSmsSenderPhone').value.trim();
+        if (await persistTenantSettings({ graceMinutes, avgUnloadMinutesPerCage, smsSenderPhone })) {
             settingsData.graceMinutes = graceMinutes;
             settingsData.avgUnloadMinutesPerCage = avgUnloadMinutesPerCage;
-            alert("✅ تم حفظ إعدادات التوقيت والمهلة بنجاح.");
+            settingsData.smsSenderPhone = smsSenderPhone;
+            alert("✅ تم حفظ إعدادات التوقيت ورقم إرسال SMS بنجاح.");
         }
     };
 
