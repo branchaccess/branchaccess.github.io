@@ -3,57 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>إدارة منصة Smart Access | Super Admin</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <title>Smart Access | Super Admin - إدارة المنصة والتسعير</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #0f172a;
+            --primary-light: #1e293b;
             --accent: #2563eb;
-            --success: #16a34a;
+            --accent-hover: #1d4ed8;
+            --success: #059669;
+            --warning: #d97706;
             --danger: #dc2626;
-            --warning: #f59e0b;
             --bg: #f1f5f9;
-            --border: #cbd5e1;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
         }
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-        body { margin: 0; background: var(--bg); color: #1e293b; }
+        body { margin: 0; background: var(--bg); color: var(--text-main); }
 
-        .login-overlay { position: fixed; inset: 0; background: linear-gradient(135deg, #090d16 0%, #1e293b 100%); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
-        .login-card { background: #fff; width: 100%; max-width: 400px; border-radius: 22px; padding: 28px 24px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .login-overlay {
+            position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 9999;
+        }
+        .login-card {
+            background: #fff; width: 100%; max-width: 410px; border-radius: 20px;
+            padding: 30px 26px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45);
+        }
+        .form-control {
+            width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+            font-size: 13.5px; outline: none; transition: 0.2s; background: #fff;
+        }
+        .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        label { display: block; font-size: 12.5px; font-weight: 800; margin-bottom: 5px; color: #334155; }
 
-        .topbar { background: var(--primary); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .topbar h2 { margin: 0; font-size: 18px; color: #38bdf8; }
-
-        .container { max-width: 1200px; margin: 22px auto; padding: 0 16px; }
-        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
-        .card h3 { margin-top: 0; font-size: 16px; color: var(--primary); border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
-
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-        .form-control { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 4px; }
-        label { font-size: 12px; font-weight: 800; color: #475569; }
-
-        .btn { padding: 9px 15px; border: none; border-radius: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .btn {
+            border: none; border-radius: 10px; padding: 9px 15px; font-size: 13px; font-weight: 800;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
         .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
         .btn-success { background: var(--success); color: #fff; }
-        .btn-danger { background: var(--danger); color: #fff; }
         .btn-warning { background: var(--warning); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-light { background: #e2e8f0; color: #1e293b; }
 
-        .table-responsive { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th { background: #f8fafc; padding: 11px; text-align: right; border-bottom: 2px solid #e2e8f0; color: #64748b; }
-        td { padding: 11px; border-bottom: 1px solid #f1f5f9; }
-        .badge { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+        .topbar {
+            background: var(--primary); color: #fff; padding: 14px 24px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .container { max-width: 1320px; margin: 22px auto; padding: 0 18px; }
+
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px; margin-bottom: 20px;
+        }
+        .kpi-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 16px 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .kpi-title { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+        .kpi-val { font-size: 26px; font-weight: 900; color: var(--primary); margin-top: 4px; }
+
+        .panel {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .panel-header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            border-bottom: 1.5px solid var(--bg); padding-bottom: 12px; margin-bottom: 16px;
+        }
+        .panel-title { font-size: 16px; font-weight: 900; color: var(--primary); margin: 0; }
+
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 820px; }
+        th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: right; font-size: 13px; }
+        th { background: #f8fafc; font-weight: 900; color: #334155; }
+        tr:hover td { background: #f8fafc; }
+
+        .badge { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; display: inline-block; }
         .b-active { background: #dcfce7; color: #166534; }
-        .b-stopped { background: #fee2e2; color: #991b1b; }
+        .b-suspended { background: #fee2e2; color: #991b1b; }
+        .b-custom { background: #fef3c7; color: #92400e; }
+
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+            display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9998;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: #fff; width: 100%; max-width: 440px; border-radius: 18px; padding: 22px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
     </style>
 </head>
 <body>
 
 <div class="login-overlay" id="superLoginOverlay">
     <div class="login-card">
-        <div style="font-size:40px;">👑</div>
+        <div style="font-size:40px;">🛡️</div>
         <h2 style="margin:6px 0;">Super Admin Portal</h2>
-        <p style="font-size:13px; color:#64748b; margin-bottom:18px;">لوحة مالك المنصة لإدارة الشركات والاشتراكات</p>
+        <p style="font-size:13px; color:#64748b; margin-bottom:18px;">لوحة مالك المنصة لإدارة الشركات والتسعير والاشتراكات</p>
         <form id="superLoginForm">
             <div style="text-align:right; margin-bottom:12px;">
                 <label>بريد مالك المنصة</label>
@@ -63,72 +119,136 @@
                 <label>كلمة المرور</label>
                 <input type="password" id="supPass" class="form-control" required>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">دخول مالك النظام</button>
-<button type="button" onclick="resetSuperAdminPassword()" style="background:none; border:none; color:#2563eb; font-size:12px; font-weight:800; margin-top:12px; cursor:pointer; text-decoration:underline; width:100%;">
-    نسيت كلمة المرور؟ إرسال رابط إعادة تعيين
-</button>
+            <button type="submit" id="supLoginBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">دخول الإدارة العليا</button>
+            <button type="button" onclick="resetSuperAdminPassword()" style="background:none; border:none; color:#2563eb; font-size:12px; font-weight:800; margin-top:12px; cursor:pointer; text-decoration:underline; width:100%;">
+                نسيت كلمة المرور؟ إرسال رابط إعادة تعيين
+            </button>
         </form>
     </div>
 </div>
 
 <div id="superMain" style="display:none;">
     <header class="topbar">
-        <h2>👑 منصة Smart Access — الإدارة العليا للشركات</h2>
+        <h2 style="margin:0; font-size:18px;">🛡️ منصة Smart Access — الإدارة العليا لمالك المنصة</h2>
         <div style="display:flex; align-items:center; gap:12px;">
-            <span id="superAdminLabel" style="font-size:12px; color:#cbd5e1;"></span>
-            <button class="btn btn-danger" onclick="logoutSuper()">خروج</button>
+            <span id="superAdminLabel" style="font-size:12.5px; color:#cbd5e1; font-weight:700;"></span>
+            <button type="button" class="btn btn-danger" onclick="logoutSuper()">خروج</button>
         </div>
     </header>
 
     <div class="container">
-        <div class="card">
-            <h3>➕ إنشاء شركة جديدة + حساب مديرها الأساسي</h3>
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">🏢 إجمالي الشركات المشتركة</div>
+                <div class="kpi-val" id="kpiTenantsCount">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">✅ الشركات النشطة حالياً</div>
+                <div class="kpi-val" style="color:var(--success);" id="kpiActiveTenants">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">🪙 إجمالي النقاط في محافظ الشركات</div>
+                <div class="kpi-val" style="color:var(--accent);" id="kpiTotalPoints">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">💵 القيمة المالية لإجمالي الأرصدة</div>
+                <div class="kpi-val" style="color:var(--warning);" id="kpiTotalValueEgp">0 ج.م</div>
+            </div>
+        </div>
+
+        <!-- لوحة التحكم في التسعير وتكلفة النقاط -->
+        <div class="panel" style="border-top: 4px solid var(--warning);">
+            <div class="panel-header">
+                <h3 class="panel-title">💰 التحكم في سعر النقاط وتكلفة كل تسجيل (التسعيرة العامة للمنصة)</h3>
+                <span id="pricingLastUpdated" style="font-size:11.5px; color:var(--text-muted); font-weight:700;"></span>
+            </div>
+            <div class="grid-4">
+                <div>
+                    <label>💵 سعر النقطة الواحدة (بالجنيه / العملة)</label>
+                    <input type="number" step="0.01" min="0" id="cfgPointPrice" class="form-control" value="2">
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">يُستخدم لحساب تكلفة باقات الشحن.</div>
+                </div>
+                <div>
+                    <label>🚚 تكلفة تسجيل المورد الواحد (بالنقاط)</label>
+                    <input type="number" step="0.1" min="0" id="cfgSupplierCost" class="form-control" value="1">
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">تُخصم تلقائياً عند تسجيل أي مورد (0 = مجاني).</div>
+                </div>
+                <div>
+                    <label>🪪 تكلفة تسجيل الزائر الواحد (بالنقاط)</label>
+                    <input type="number" step="0.1" min="0" id="cfgVisitorCost" class="form-control" value="0.5">
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">تُخصم تلقائياً عند تسجيل زائر بوابة (0 = مجاني).</div>
+                </div>
+                <div>
+                    <label>🎁 الرصيد الافتراضي للشركة الجديدة (نقطة)</label>
+                    <input type="number" step="1" min="0" id="cfgDefaultTrialPoints" class="form-control" value="50">
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">يُمنح تلقائياً عند إنشاء حساب شركة جديد.</div>
+                </div>
+            </div>
+            <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                <div id="pricingSummaryHint" style="font-size:12.5px; font-weight:800; color:#0f766e;"></div>
+                <button type="button" id="btnSavePricing" class="btn btn-warning" onclick="saveGlobalPricing()">💾 حفظ وتطبيق التسعيرة على المنصة</button>
+            </div>
+        </div>
+
+        <!-- إضافة شركة جديدة -->
+        <div class="panel" style="border-top: 4px solid var(--accent);">
+            <div class="panel-header">
+                <h3 class="panel-title">➕ إنشاء حساب شركة جديدة (عميل جديد أو حساب عرض Demo)</h3>
+            </div>
             <form id="createTenantForm">
-                <div class="grid-3" style="margin-bottom:12px;">
+                <div class="grid-4">
                     <div>
-                        <label>معرّف الشركة بالإنجليزية (بدون مسافات) *</label>
-                        <input type="text" id="newTenantId" class="form-control" placeholder="مثال: noda_market" required>
+                        <label>اسم الشركة / المؤسسة *</label>
+                        <input type="text" id="newCompanyName" class="form-control" placeholder="مثال: شركة النيل للتوريدات" required>
                     </div>
                     <div>
-                        <label>اسم الشركة التجاري *</label>
-                        <input type="text" id="newCompanyName" class="form-control" placeholder="مثال: أسواق نودا" required>
+                        <label>معرّف الشركة بالإنجليزية (Tenant ID) *</label>
+                        <input type="text" id="newTenantId" class="form-control" placeholder="مثال: nile_co" pattern="[a-zA-Z0-9_-]+" required>
                     </div>
                     <div>
-                        <label>الرصيد الافتتاحي (نقاط الحجز) *</label>
-                        <input type="number" id="newWalletBalance" class="form-control" value="100" required>
+                        <label>بريد مدير الشركة (Admin Email) *</label>
+                        <input type="email" id="newCompanyAdminEmail" class="form-control" placeholder="admin@company.com" required>
+                    </div>
+                    <div>
+                        <label>كلمة مرور مدير الشركة *</label>
+                        <input type="text" id="newCompanyAdminPass" class="form-control" minlength="6" placeholder="6 أحرف أو أرقام على الأقل" required>
+                    </div>
+                    <div>
+                        <label>رصيد النقاط الافتتاحي *</label>
+                        <input type="number" step="1" min="0" id="newCompanyInitialPoints" class="form-control" value="50" required>
+                    </div>
+                    <div>
+                        <label>الحد الأقصى للفروع المسموحة</label>
+                        <input type="number" min="1" id="newCompanyMaxBranches" class="form-control" value="3">
+                    </div>
+                    <div>
+                        <label>هاتف التواصل مع العميل</label>
+                        <input type="text" id="newCompanyPhone" class="form-control" placeholder="010xxxxxxxx">
+                    </div>
+                    <div style="display:flex; align-items:flex-end;">
+                        <button type="submit" id="btnCreateTenant" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">🚀 إنشاء الشركة وتفعيل المدير</button>
                     </div>
                 </div>
-                <div class="grid-3" style="margin-bottom:14px;">
-                    <div>
-                        <label>اسم مدير الشركة *</label>
-                        <input type="text" id="newOwnerName" class="form-control" placeholder="مثال: أ. محمود سالم" required>
-                    </div>
-                    <div>
-                        <label>بريد مدير الشركة للدخول *</label>
-                        <input type="email" id="newOwnerEmail" class="form-control" placeholder="manager@company.com" required>
-                    </div>
-                    <div>
-                        <label>كلمة مرور مدير الشركة (6 أحرف فأكثر) *</label>
-                        <input type="password" id="newOwnerPass" class="form-control" minlength="6" placeholder="••••••" required>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-success" id="createTenantBtn">✅ إنشاء الشركة وتفعيل حساب المدير</button>
             </form>
         </div>
 
-        <div class="card">
-            <h3>🏢 الشركات المشتركة في المنصة</h3>
-            <div class="table-responsive">
+        <!-- جدول الشركات المسجلة -->
+        <div class="panel">
+            <div class="panel-header">
+                <h3 class="panel-title">🏢 الشركات المشتركة وإدارة المحافظ والتسعير الخاص</h3>
+                <input type="text" id="tenantSearchInput" class="form-control" style="max-width:280px;" placeholder="بحث باسم الشركة أو المعرّف أو البريد..." oninput="renderTenantsTable()">
+            </div>
+            <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th>معرّف الشركة (Tenant ID)</th>
-                            <th>اسم الشركة</th>
-                            <th>المدير الأساسي</th>
-                            <th>الرصيد المتبقي</th>
-                            <th>إجمالي الحجوزات</th>
+                            <th>الشركة / المعرّف</th>
+                            <th>بريد المدير</th>
+                            <th>رصيد النقاط الحالي</th>
+                            <th>قيمة الرصيد</th>
+                            <th>تسعيرة التسجيل (مورد / زائر)</th>
                             <th>الحالة</th>
-                            <th>التحكم</th>
+                            <th>إجراءات التحكم</th>
                         </tr>
                     </thead>
                     <tbody id="tenantsTbody"></tbody>
@@ -138,22 +258,111 @@
     </div>
 </div>
 
+<!-- نافذة شحن أو خصم نقاط لشركة -->
+<div class="modal-backdrop" id="walletAdjustModal">
+    <div class="modal-box">
+        <h3 style="margin-top:0; color:var(--primary);">🪙 تعديل رصيد النقاط للشركة</h3>
+        <p id="walletModalCompanyInfo" style="font-size:13px; font-weight:800; color:var(--accent);"></p>
+        <div style="margin-bottom:12px;">
+            <label>نوع العملية</label>
+            <select id="walletOpType" class="form-control" onchange="updateWalletCalcPreview()">
+                <option value="ADD">➕ شحن / إضافة نقاط للرصيد</option>
+                <option value="SUB">➖ خصم / سحب نقاط من الرصيد</option>
+            </select>
+        </div>
+        <div style="margin-bottom:12px;">
+            <label>عدد النقاط *</label>
+            <input type="number" step="1" min="1" id="walletPointsAmount" class="form-control" value="100" oninput="updateWalletCalcPreview()">
+        </div>
+        <div id="walletFinancialPreview" style="background:#f8fafc; border:1px solid #cbd5e1; padding:10px; border-radius:10px; font-size:12.5px; font-weight:800; margin-bottom:14px;"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-light" onclick="closeModal('walletAdjustModal')">إلغاء</button>
+            <button type="button" class="btn btn-success" onclick="confirmWalletAdjustment()">✅ تأكيد وتحديث الرصيد</button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة تخصيص تسعيرة خاصة لشركة محددة -->
+<div class="modal-backdrop" id="customPricingModal">
+    <div class="modal-box">
+        <h3 style="margin-top:0; color:var(--primary);">⚙️ تسعيرة مخصصة للشركة</h3>
+        <p id="customPricingCompanyInfo" style="font-size:13px; font-weight:800; color:var(--accent);"></p>
+        <div style="margin-bottom:12px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="useCustomPricingCheck" onchange="toggleCustomPricingInputs()">
+                تفعيل تسعيرة خاصة لهذه الشركة (تتجاوز التسعيرة العامة)
+            </label>
+        </div>
+        <div id="customPricingFieldsWrap">
+            <div style="margin-bottom:10px;">
+                <label>تكلفة تسجيل المورد لهذه الشركة (نقطة)</label>
+                <input type="number" step="0.1" min="0" id="custSupCostInput" class="form-control">
+            </div>
+            <div style="margin-bottom:14px;">
+                <label>تكلفة تسجيل الزائر لهذه الشركة (نقطة)</label>
+                <input type="number" step="0.1" min="0" id="custVisCostInput" class="form-control">
+            </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-light" onclick="closeModal('customPricingModal')">إلغاء</button>
+            <button type="button" class="btn btn-primary" onclick="saveTenantCustomPricing()">💾 حفظ إعدادات الشركة</button>
+        </div>
+    </div>
+</div>
+
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-    import { initializeFirestore, collection, doc, setDoc, updateDoc, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { initializeFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-   const firebaseConfig = {
-  apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
-  authDomain: "branch-access-system.firebaseapp.com",
-  projectId: "branch-access-system",
-  storageBucket: "branch-access-system.firebasestorage.app",
-  messagingSenderId: "884088369182",
-  appId: "1:884088369182:web:683631d427d99a526f3e0f"
-};
+    const firebaseConfig = {
+        apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
+        authDomain: "branch-access-system.firebaseapp.com",
+        projectId: "branch-access-system",
+        storageBucket: "branch-access-system.firebasestorage.app",
+        messagingSenderId: "884088369182",
+        appId: "1:884088369182:web:683631d427d99a526f3e0f"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+    const secondaryApp = initializeApp(firebaseConfig, "TenantCreatorApp");
+    const secondaryAuth = getAuth(secondaryApp);
+
+    let allTenants = [];
+    let unsubTenants = null;
+    let activeTargetTenantId = null;
+
+    let globalPricing = {
+        pointPrice: 2,
+        supplierRegCost: 1,
+        visitorRegCost: 0.5,
+        defaultTrialPoints: 50
+    };
+
+    window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+    document.getElementById('superLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('supLoginBtn');
+        btn.disabled = true;
+        btn.textContent = "جاري التحقق...";
+        try {
+            await signInWithEmailAndPassword(
+                auth,
+                document.getElementById('supEmail').value.trim(),
+                document.getElementById('supPass').value
+            );
+        } catch (err) {
+            alert("بيانات الدخول غير صحيحة: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "دخول الإدارة العليا";
+        }
+    });
+
     window.resetSuperAdminPassword = async () => {
         const email = document.getElementById('supEmail').value.trim();
         if (!email) {
@@ -168,27 +377,28 @@
             alert("تعذر إرسال رابط الاستعادة: " + err.message);
         }
     };
-    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
-    const secondaryApp = initializeApp(firebaseConfig, "TenantOwnerCreator");
-    const secondaryAuth = getAuth(secondaryApp);
-
-    document.getElementById('superLoginForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try {
-            await signInWithEmailAndPassword(auth, document.getElementById('supEmail').value.trim(), document.getElementById('supPass').value);
-        } catch (err) {
-            alert("بيانات الدخول غير صحيحة: " + err.message);
-        }
-    });
-
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
         if (user) {
-            document.getElementById('superAdminLabel').textContent = user.email;
-            document.getElementById('superLoginOverlay').style.display = 'none';
-            document.getElementById('superMain').style.display = 'block';
-            listenToTenants();
+            const email = user.email.toLowerCase();
+            try {
+                const supSnap = await getDoc(doc(db, "super_admins", email));
+                if (!supSnap.exists() || supSnap.data().isActive === false) {
+                    alert("⛔ غير مصرح لهذا الحساب بالدخول إلى لوحة الإدارة العليا.");
+                    await signOut(auth);
+                    return;
+                }
+                document.getElementById('superAdminLabel').textContent = `👑 مالك المنصة: ${email}`;
+                document.getElementById('superLoginOverlay').style.display = 'none';
+                document.getElementById('superMain').style.display = 'block';
+                await loadGlobalPricing();
+                listenToTenants();
+            } catch (err) {
+                alert("⛔ خطأ في التحقق من صلاحية السوبر أدمن: " + err.message);
+                await signOut(auth);
+            }
         } else {
+            if (unsubTenants) unsubTenants();
             document.getElementById('superLoginOverlay').style.display = 'flex';
             document.getElementById('superMain').style.display = 'none';
         }
@@ -196,50 +406,163 @@
 
     window.logoutSuper = () => signOut(auth);
 
+    // ==================== إدارة التسعير وتكلفة النقاط ====================
+    async function loadGlobalPricing() {
+        try {
+            const snap = await getDoc(doc(db, "platform_config", "pricing"));
+            if (snap.exists()) {
+                const d = snap.data();
+                globalPricing = {
+                    pointPrice: Number(d.pointPrice ?? 2),
+                    supplierRegCost: Number(d.supplierRegCost ?? 1),
+                    visitorRegCost: Number(d.visitorRegCost ?? 0.5),
+                    defaultTrialPoints: Number(d.defaultTrialPoints ?? 50)
+                };
+            }
+        } catch (e) {
+            console.warn("Pricing load fallback:", e);
+        }
+        document.getElementById('cfgPointPrice').value = globalPricing.pointPrice;
+        document.getElementById('cfgSupplierCost').value = globalPricing.supplierRegCost;
+        document.getElementById('cfgVisitorCost').value = globalPricing.visitorRegCost;
+        document.getElementById('cfgDefaultTrialPoints').value = globalPricing.defaultTrialPoints;
+        document.getElementById('newCompanyInitialPoints').value = globalPricing.defaultTrialPoints;
+        refreshPricingSummaryHint();
+    }
+
+    function refreshPricingSummaryHint() {
+        const pPrice = Number(document.getElementById('cfgPointPrice').value) || 0;
+        const sCost = Number(document.getElementById('cfgSupplierCost').value) || 0;
+        const vCost = Number(document.getElementById('cfgVisitorCost').value) || 0;
+        const supMoney = (pPrice * sCost).toFixed(2);
+        const visMoney = (pPrice * vCost).toFixed(2);
+        document.getElementById('pricingSummaryHint').textContent =
+            `📊 التكلفة الفعلية للعميل: تسجيل المورد = ${sCost} نقطة (${supMoney} ج.م) | تسجيل الزائر = ${vCost} نقطة (${visMoney} ج.م)`;
+    }
+
+    ['cfgPointPrice', 'cfgSupplierCost', 'cfgVisitorCost'].forEach(id => {
+        document.getElementById(id).addEventListener('input', refreshPricingSummaryHint);
+    });
+
+    window.saveGlobalPricing = async () => {
+        const btn = document.getElementById('btnSavePricing');
+        btn.disabled = true;
+        btn.textContent = "جاري الحفظ...";
+
+        const updated = {
+            pointPrice: Math.max(0, Number(document.getElementById('cfgPointPrice').value) || 0),
+            supplierRegCost: Math.max(0, Number(document.getElementById('cfgSupplierCost').value) || 0),
+            visitorRegCost: Math.max(0, Number(document.getElementById('cfgVisitorCost').value) || 0),
+            defaultTrialPoints: Math.max(0, Number(document.getElementById('cfgDefaultTrialPoints').value) || 0),
+            updatedAt: serverTimestamp()
+        };
+
+        try {
+            await setDoc(doc(db, "platform_config", "pricing"), updated, { merge: true });
+            globalPricing = updated;
+            document.getElementById('newCompanyInitialPoints').value = updated.defaultTrialPoints;
+            refreshPricingSummaryHint();
+            updateGlobalKpis();
+            renderTenantsTable();
+            alert("✅ تم حفظ التسعيرة الجديدة وتطبيقها فوراً على المنصة!");
+        } catch (err) {
+            alert("❌ تعذر حفظ التسعيرة (تأكد من قواعد firestore.rules): " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "💾 حفظ وتطبيق التسعيرة على المنصة";
+        }
+    };
+
+    // ==================== إدارة الشركات والمحافظ ====================
     function listenToTenants() {
-        onSnapshot(collection(db, "tenants"), (snap) => {
-            const tbody = document.getElementById('tenantsTbody');
-            const rows = [];
-            snap.forEach(d => {
-                const t = d.data();
-                const isActive = t.isActive !== false;
-                rows.push(`
-                    <tr>
-                        <td style="font-family:monospace; font-weight:800; color:#2563eb;">${d.id}</td>
-                        <td><strong>${t.companyName || d.id}</strong></td>
-                        <td>${t.ownerEmail || '-'}</td>
-                        <td><strong style="font-size:15px; color:${(t.walletBalance || 0) <= 15 ? '#dc2626' : '#16a34a'};">${t.walletBalance || 0}</strong> نقطة</td>
-                        <td>${t.totalBookingsCount || 0}</td>
-                        <td><span class="badge ${isActive ? 'b-active' : 'b-stopped'}">${isActive ? '✅ نشط' : '⛔ موقوف'}</span></td>
-                        <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button class="btn btn-success" onclick="rechargeTenant('${d.id}')">+ شحن رصيد</button>
-                            <button class="btn ${isActive ? 'btn-warning' : 'btn-primary'}" onclick="toggleTenantStatus('${d.id}', ${!isActive})">${isActive ? 'إيقاف' : 'تفعيل'}</button>
-                        </td>
-                    </tr>
-                `);
-            });
-            tbody.innerHTML = rows.join('') || `<tr><td colspan="7" style="text-align:center; padding:20px;">لا توجد شركات مسجلة بعد.</td></tr>`;
+        if (unsubTenants) unsubTenants();
+        unsubTenants = onSnapshot(collection(db, "tenants"), (snap) => {
+            allTenants = [];
+            snap.forEach(d => allTenants.push({ id: d.id, ...d.data() }));
+            updateGlobalKpis();
+            renderTenantsTable();
         });
     }
 
+    function updateGlobalKpis() {
+        const total = allTenants.length;
+        const active = allTenants.filter(t => t.isActive !== false).length;
+        const totalPts = allTenants.reduce((acc, t) => acc + Number(t.walletBalance || 0), 0);
+        const totalMoney = (totalPts * globalPricing.pointPrice).toFixed(2);
+
+        document.getElementById('kpiTenantsCount').textContent = total;
+        document.getElementById('kpiActiveTenants').textContent = active;
+        document.getElementById('kpiTotalPoints').textContent = `${totalPts} نقطة`;
+        document.getElementById('kpiTotalValueEgp').textContent = `${totalMoney} ج.م`;
+    }
+
+    window.renderTenantsTable = () => {
+        const tbody = document.getElementById('tenantsTbody');
+        const q = document.getElementById('tenantSearchInput').value.trim().toLowerCase();
+
+        const filtered = allTenants.filter(t =>
+            !q ||
+            String(t.companyName || '').toLowerCase().includes(q) ||
+            String(t.id || '').toLowerCase().includes(q) ||
+            String(t.adminEmail || '').toLowerCase().includes(q)
+        );
+
+        if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:22px; color:var(--text-muted);">لا توجد شركات مطابقة.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(t => {
+            const isActive = t.isActive !== false;
+            const bal = Number(t.walletBalance || 0);
+            const moneyVal = (bal * globalPricing.pointPrice).toFixed(2);
+            const hasCustom = t.useCustomPricing === true;
+            const supRate = hasCustom ? Number(t.customSupplierCost ?? globalPricing.supplierRegCost) : globalPricing.supplierRegCost;
+            const visRate = hasCustom ? Number(t.customVisitorCost ?? globalPricing.visitorRegCost) : globalPricing.visitorRegCost;
+
+            return `
+                <tr>
+                    <td>
+                        <strong>${t.companyName || t.id}</strong>
+                        <div style="font-size:11px; color:var(--text-muted); font-family:monospace;">ID: ${t.id}</div>
+                    </td>
+                    <td style="font-family:monospace;">${t.adminEmail || '-'}</td>
+                    <td><strong style="font-size:15px; color:${bal <= 10 ? 'var(--danger)' : 'var(--accent)'};">${bal} نقطة</strong></td>
+                    <td style="font-weight:700;">${moneyVal} ج.م</td>
+                    <td>
+                        ${hasCustom ? '<span class="badge b-custom">تسعيرة خاصة</span> ' : ''}
+                        <span style="font-size:12px; font-weight:700;">مورد: ${supRate} | زائر: ${visRate}</span>
+                    </td>
+                    <td><span class="badge ${isActive ? 'b-active' : 'b-suspended'}">${isActive ? '✅ نشطة' : '⛔ موقوفة'}</span></td>
+                    <td>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-success" onclick="openWalletModal('${t.id}')">🪙 شحن / خصم</button>
+                            <button type="button" class="btn btn-light" onclick="openCustomPricingModal('${t.id}')">⚙️ تسعير خاص</button>
+                            <button type="button" class="btn ${isActive ? 'btn-danger' : 'btn-primary'}" onclick="toggleTenantStatus('${t.id}', ${!isActive})">${isActive ? 'إيقاف' : 'تفعيل'}</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    };
+
     document.getElementById('createTenantForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const btn = document.getElementById('createTenantBtn');
-        const tenantId = document.getElementById('newTenantId').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        const btn = document.getElementById('btnCreateTenant');
         const companyName = document.getElementById('newCompanyName').value.trim();
-        const walletBalance = Number(document.getElementById('newWalletBalance').value) || 0;
-        const staffName = document.getElementById('newOwnerName').value.trim();
-        const ownerEmail = document.getElementById('newOwnerEmail').value.trim().toLowerCase();
-        const ownerPass = document.getElementById('newOwnerPass').value;
-
-        if (!tenantId) return alert("يرجى إدخال معرّف الشركة بالإنجليزية.");
+        const tenantId = document.getElementById('newTenantId').value.trim().toLowerCase();
+        const adminEmail = document.getElementById('newCompanyAdminEmail').value.trim().toLowerCase();
+        const adminPass = document.getElementById('newCompanyAdminPass').value;
+        const walletBalance = Math.max(0, Number(document.getElementById('newCompanyInitialPoints').value) || 0);
+        const maxBranches = Math.max(1, Number(document.getElementById('newCompanyMaxBranches').value) || 3);
+        const phone = document.getElementById('newCompanyPhone').value.trim();
 
         btn.disabled = true;
         btn.textContent = "جاري الإنشاء...";
 
         try {
             try {
-                await createUserWithEmailAndPassword(secondaryAuth, ownerEmail, ownerPass);
+                await createUserWithEmailAndPassword(secondaryAuth, adminEmail, adminPass);
                 await signOut(secondaryAuth);
             } catch (authErr) {
                 if (authErr.code !== "auth/email-already-in-use") throw authErr;
@@ -247,53 +570,117 @@
 
             await setDoc(doc(db, "tenants", tenantId), {
                 companyName,
-                ownerEmail,
+                adminEmail,
+                phone,
                 walletBalance,
-                totalBookingsCount: 0,
+                maxBranches,
                 isActive: true,
+                useCustomPricing: false,
                 createdAt: serverTimestamp()
-            });
-
-            await setDoc(doc(db, "admins", ownerEmail), {
-                tenantId,
-                companyName,
-                staffName,
-                role: "company_admin",
-                assignedBranch: "ALL",
-                isActive: true,
-                createdAt: serverTimestamp()
-            });
-
-            await setDoc(doc(db, "tenant_settings", tenantId), {
-                companyName,
-                branches: ["الفرع الرئيسي"],
-                graceMinutes: 20,
-                avgUnloadMinutesPerCage: 15,
-                overrideSecretSalt: "73"
             }, { merge: true });
 
-            alert(`✅ تم إنشاء شركة (${companyName}) بنجاح!\nمعرّف الشركة: ${tenantId}\nبريد المدير: ${ownerEmail}`);
+            await setDoc(doc(db, "admins", adminEmail), {
+                tenantId,
+                companyName,
+                staffName: `مدير ${companyName}`,
+                role: "company_admin",
+                assignedBranch: "ALL",
+                canDirectRegister: true,
+                isActive: true,
+                createdAt: serverTimestamp()
+            }, { merge: true });
+
+            await setDoc(doc(db, "tenant_settings", tenantId), {
+                branches: ["الفرع الرئيسي"],
+                graceMinutes: 20,
+                avgUnloadMinutesPerCage: 15
+            }, { merge: true });
+
+            alert(`✅ تم إنشاء الشركة (${companyName}) بنجاح!\nبيانات دخول مدير الشركة في admin.html:\nالبريد: ${adminEmail}\nكلمة المرور: ${adminPass}`);
             document.getElementById('createTenantForm').reset();
+            document.getElementById('newCompanyInitialPoints').value = globalPricing.defaultTrialPoints;
         } catch (err) {
-            alert("حدث خطأ: " + err.message);
+            alert("❌ خطأ أثناء إنشاء الشركة: " + err.message);
         } finally {
             btn.disabled = false;
-            btn.textContent = "✅ إنشاء الشركة وتفعيل حساب المدير";
+            btn.textContent = "🚀 إنشاء الشركة وتفعيل المدير";
         }
     });
 
-    window.rechargeTenant = async (tenantId) => {
-        const amountStr = prompt(`أدخل عدد النقاط المراد إضافتها لرصيد شركة (${tenantId}):`, "100");
-        const amount = Number(amountStr);
-        if (!amount || amount <= 0) return;
-        await updateDoc(doc(db, "tenants", tenantId), {
-            walletBalance: increment(amount)
-        });
-        alert(`✅ تم شحن ${amount} نقطة بنجاح.`);
+    window.openWalletModal = (tenantId) => {
+        const t = allTenants.find(x => x.id === tenantId);
+        if (!t) return;
+        activeTargetTenantId = tenantId;
+        document.getElementById('walletModalCompanyInfo').textContent = `الشركة: ${t.companyName} | الرصيد الحالي: ${t.walletBalance || 0} نقطة`;
+        document.getElementById('walletOpType').value = "ADD";
+        document.getElementById('walletPointsAmount').value = 100;
+        updateWalletCalcPreview();
+        document.getElementById('walletAdjustModal').classList.add('open');
     };
 
-    window.toggleTenantStatus = async (tenantId, newState) => {
-        await updateDoc(doc(db, "tenants", tenantId), { isActive: newState });
+    window.updateWalletCalcPreview = () => {
+        const op = document.getElementById('walletOpType').value;
+        const pts = Math.max(0, Number(document.getElementById('walletPointsAmount').value) || 0);
+        const totalCost = (pts * globalPricing.pointPrice).toFixed(2);
+        document.getElementById('walletFinancialPreview').textContent =
+            op === "ADD"
+                ? `💵 قيمة الشحن المطلوبة من العميل: ${pts} نقطة × ${globalPricing.pointPrice} ج.م = ${totalCost} ج.م`
+                : `⚠️ سيتم خصم ${pts} نقطة (بقيمة ${totalCost} ج.م) من رصيد الشركة.`;
+    };
+
+    window.confirmWalletAdjustment = async () => {
+        if (!activeTargetTenantId) return;
+        const t = allTenants.find(x => x.id === activeTargetTenantId);
+        const op = document.getElementById('walletOpType').value;
+        const pts = Math.max(1, Number(document.getElementById('walletPointsAmount').value) || 0);
+        const currentBal = Number(t?.walletBalance || 0);
+
+        if (op === "SUB" && pts > currentBal) {
+            return alert("⚠️ لا يمكن خصم عدد نقاط أكبر من رصيد الشركة الحالي.");
+        }
+
+        const delta = op === "ADD" ? pts : -pts;
+        await updateDoc(doc(db, "tenants", activeTargetTenantId), {
+            walletBalance: increment(delta)
+        });
+        closeModal('walletAdjustModal');
+    };
+
+    window.openCustomPricingModal = (tenantId) => {
+        const t = allTenants.find(x => x.id === tenantId);
+        if (!t) return;
+        activeTargetTenantId = tenantId;
+        document.getElementById('customPricingCompanyInfo').textContent = `الشركة: ${t.companyName}`;
+        document.getElementById('useCustomPricingCheck').checked = t.useCustomPricing === true;
+        document.getElementById('custSupCostInput').value = t.customSupplierCost ?? globalPricing.supplierRegCost;
+        document.getElementById('custVisCostInput').value = t.customVisitorCost ?? globalPricing.visitorRegCost;
+        toggleCustomPricingInputs();
+        document.getElementById('customPricingModal').classList.add('open');
+    };
+
+    window.toggleCustomPricingInputs = () => {
+        const enabled = document.getElementById('useCustomPricingCheck').checked;
+        document.getElementById('customPricingFieldsWrap').style.opacity = enabled ? '1' : '0.45';
+        document.getElementById('custSupCostInput').disabled = !enabled;
+        document.getElementById('custVisCostInput').disabled = !enabled;
+    };
+
+    window.saveTenantCustomPricing = async () => {
+        if (!activeTargetTenantId) return;
+        const useCustomPricing = document.getElementById('useCustomPricingCheck').checked;
+        const customSupplierCost = Math.max(0, Number(document.getElementById('custSupCostInput').value) || 0);
+        const customVisitorCost = Math.max(0, Number(document.getElementById('custVisCostInput').value) || 0);
+
+        await updateDoc(doc(db, "tenants", activeTargetTenantId), {
+            useCustomPricing,
+            customSupplierCost,
+            customVisitorCost
+        });
+        closeModal('customPricingModal');
+    };
+
+    window.toggleTenantStatus = async (tenantId, newStatus) => {
+        await updateDoc(doc(db, "tenants", tenantId), { isActive: newStatus });
     };
 </script>
 </body>
