@@ -130,11 +130,11 @@
 
         .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
         .modal-backdrop.open { display: flex; }
-        .modal-box { background: #fff; width: 100%; max-width: 500px; border-radius: 18px; padding: 20px; box-shadow: 0 20px 35px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
+        .modal-box { background: #fff; width: 100%; max-width: 520px; border-radius: 18px; padding: 20px; box-shadow: 0 20px 35px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
 
-        .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-        .qr-card { border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 16px; text-align: center; background: #fff; }
-        .qr-card img { width: 160px; height: 160px; margin: 8px auto; display: block; border: 1px solid #f1f5f9; border-radius: 10px; }
+        .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px; }
+        .qr-card { border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 16px; text-align: center; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+        .qr-card img { width: 165px; height: 165px; margin: 8px auto; display: block; border: 1px solid #f1f5f9; border-radius: 10px; }
 
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
@@ -261,6 +261,7 @@
                     <div class="panel-header">
                         <h3 class="panel-title" id="deliveriesListTitle">📋 قائمة الموردين المسجلين</h3>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary" id="btnOpenDirectRegister" onclick="openDirectSupplierModal()">➕ تسجيل مورد مباشر</button>
                             <input type="text" id="supSearchInput" class="form-control" placeholder="بحث برقم الرسالة / PO / الشركة..." oninput="renderDeliveriesTable()">
                             <select id="supStatusFilter" class="form-control" onchange="renderDeliveriesTable()">
                                 <option value="ALL">كل الحالات</option>
@@ -300,6 +301,7 @@
                     <div class="panel-header">
                         <h3 class="panel-title">🪪 سجل حركة الزوار والبوابات</h3>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary" id="btnOpenDirectRegisterVisits" style="display:none;" onclick="openDirectSupplierModal()">➕ تسجيل مورد مباشر</button>
                             <input type="text" id="visSearchInput" class="form-control" placeholder="بحث بالاسم / البطاقة / الشركة..." oninput="renderVisitsTable()">
                             <select id="visFilterType" class="form-control" onchange="renderVisitsTable()">
                                 <option value="ALL">الكل (زوار + موردين)</option>
@@ -408,19 +410,23 @@
                             </div>
                             <div>
                                 <label style="font-size:11.5px; font-weight:800;">الدور والصلاحية *</label>
-                                <select id="staffRoleSelect" class="form-control" style="width:100%; margin-top:4px;">
+                                <select id="staffRoleSelect" class="form-control" style="width:100%; margin-top:4px;" onchange="syncDefaultDirectRegCheckbox()">
                                     <option value="supervisor">🚚 مشرف استلامات وبوابة</option>
                                     <option value="security">🪪 فرد أمن بوابة فقط</option>
                                     <option value="company_admin">🛡️ مدير شركة (كامل الصلاحيات)</option>
                                 </select>
                             </div>
                         </div>
-                        <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+                        <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
                             <div style="min-width:220px;">
                                 <label style="font-size:11.5px; font-weight:800;">الفرع المخصص للموظف</label>
                                 <select id="staffBranchSelect" class="form-control" style="width:100%; margin-top:4px;"></select>
                             </div>
-                            <button type="submit" class="btn btn-success" style="padding:10px 18px;" id="addStaffBtn">✅ إنشاء الحساب وتفعيله</button>
+                            <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; color:#1e3a8a; cursor:pointer; margin-top:16px;">
+                                <input type="checkbox" id="staffCanDirectRegCheck" checked>
+                                السماح بتسجيل الموردين مباشرة من لوحة التحكم
+                            </label>
+                            <button type="submit" class="btn btn-success" style="padding:10px 18px; margin-top:14px;" id="addStaffBtn">✅ إنشاء الحساب وتفعيله</button>
                         </div>
                     </form>
                 </div>
@@ -599,16 +605,139 @@
             </section>
 
             <section id="secQr" style="display:none;">
+                <div class="panel-card owner-only-el" style="border: 1.5px solid #93c5fd; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);">
+                    <div class="panel-header">
+                        <h3 class="panel-title" style="color:#1e3a8a;">➕ إضافة رابط ورمز QR مخصص جديد</h3>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 160px 160px auto; gap:8px;">
+                        <input type="text" id="newCustomQrLabel" class="form-control" placeholder="عنوان اللوحة / البوابة (مثال: بوابة استلام الفريش - فرع أكتوبر)">
+                        <select id="newCustomQrBranch" class="form-control"></select>
+                        <select id="newCustomQrMode" class="form-control">
+                            <option value="SUPPLIER">🚚 موردين فقط</option>
+                            <option value="VISITOR">🪪 زوار فقط</option>
+                            <option value="ALL">🌐 بوابة شاملة</option>
+                        </select>
+                        <button type="button" class="btn btn-success" onclick="addCustomQrCard()">+ إنشاء QR</button>
+                    </div>
+                </div>
+
                 <div class="panel-card">
                     <div class="panel-header">
-                        <h3 class="panel-title">📱 روابط ورموز QR الخاصة بشركتك للتعليق على البوابات</h3>
-                        <input type="text" id="basePortalUrlInput" class="form-control" style="min-width:280px;" placeholder="رابط صفحة index.html على استضافتك" oninput="renderQrCards()">
+                        <h3 class="panel-title">📱 روابط ورموز QR المختصرة الخاصة بالفروع والبوابات</h3>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <input type="text" id="basePortalUrlInput" class="form-control" style="min-width:260px; direction:ltr; text-align:left;" placeholder="https://example.com/" oninput="renderQrCards()">
+                            <button type="button" class="btn btn-light" onclick="savePortalShortBase()">💾 حفظ الرابط المختصر</button>
+                        </div>
                     </div>
                     <div class="qr-grid" id="qrCardsGrid"></div>
                 </div>
             </section>
         </div>
     </main>
+</div>
+
+<!-- نافذة التسجيل المباشر للموردين من لوحة الأدمن -->
+<div class="modal-backdrop" id="directSupplierModal">
+    <div class="modal-box" style="max-width:580px;">
+        <h3 style="margin-top:0; color:var(--primary);">➕ تسجيل مورد مباشر (دخول فوري للطابور)</h3>
+        <form id="directSupplierForm">
+            <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:800;">الفرع *</label>
+                    <select id="dirSupBranch" class="form-control" style="width:100%; margin-top:4px;" required></select>
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:800;">تاريخ الاستلام *</label>
+                    <input type="date" id="dirSupDate" class="form-control" style="width:100%; margin-top:4px;" required>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:800;">كود المورد *</label>
+                    <input type="text" id="dirSupCode" class="form-control" style="width:100%; margin-top:4px;" placeholder="مثال: 10540" required>
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:800;">اسم الشركة الموردة *</label>
+                    <input type="text" id="dirSupCompany" class="form-control" style="width:100%; margin-top:4px;" placeholder="اسم الشركة" required>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:800;">رقم أمر التوريد (PO) *</label>
+                    <input type="text" id="dirSupPo" class="form-control" style="width:100%; margin-top:4px;" placeholder="PO Number" required>
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:800;">الإدارة المختصة *</label>
+                    <select id="dirSupDept" class="form-control" style="width:100%; margin-top:4px;" required></select>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:800;">نوع السيارة *</label>
+                    <select id="dirSupVehicle" class="form-control" style="width:100%; margin-top:4px;" required></select>
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:800;">نوع العملية</label>
+                    <select id="dirSupOpType" class="form-control" style="width:100%; margin-top:4px;">
+                        <option value="توريد">توريد</option>
+                        <option value="مرتجع">مرتجع</option>
+                        <option value="استبدال">استبدال</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:800;">اسم السائق / المنسق *</label>
+                    <input type="text" id="dirSupDriverName" class="form-control" style="width:100%; margin-top:4px;" required>
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:800;">رقم الهاتف (واتساب / SMS) *</label>
+                    <input type="tel" id="dirSupPhone" class="form-control" style="width:100%; margin-top:4px;" placeholder="01xxxxxxxxx" required>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:14px;">
+                <div>
+                    <label style="font-size:12px; font-weight:800;">البريد الإلكتروني للمورد (اختياري)</label>
+                    <input type="email" id="dirSupEmail" class="form-control" style="width:100%; margin-top:4px;" placeholder="supplier@company.com">
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:800;">رقم البطاقة / اللوحة (اختياري)</label>
+                    <input type="text" id="dirSupIdOrPlate" class="form-control" style="width:100%; margin-top:4px;" placeholder="الرقم القومي أو رقم اللوحة">
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button type="button" class="btn btn-light" onclick="closeModal('directSupplierModal')">إلغاء</button>
+                <button type="submit" class="btn btn-success" id="btnSubmitDirectSup">✅ حفظ وإصدار رقم الرسالة</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- نافذة تعديل بطاقة QR -->
+<div class="modal-backdrop" id="editQrModal">
+    <div class="modal-box">
+        <h3 style="margin-top:0; color:var(--primary);">✏️ تعديل بيانات رابط ورمز QR</h3>
+        <div style="margin-bottom:10px;">
+            <label style="font-size:12px; font-weight:800;">العنوان الظاهر على بطاقة QR *</label>
+            <input type="text" id="editQrLabelInput" class="form-control" style="width:100%; margin-top:4px;">
+        </div>
+        <div style="margin-bottom:10px;">
+            <label style="font-size:12px; font-weight:800;">الفرع المرتبط</label>
+            <select id="editQrBranchSelect" class="form-control" style="width:100%; margin-top:4px;"></select>
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="font-size:12px; font-weight:800;">نوع البوابة</label>
+            <select id="editQrModeSelect" class="form-control" style="width:100%; margin-top:4px;">
+                <option value="SUPPLIER">🚚 موردين فقط</option>
+                <option value="VISITOR">🪪 زوار فقط</option>
+                <option value="ALL">🌐 بوابة شاملة</option>
+            </select>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-light" onclick="closeModal('editQrModal')">إلغاء</button>
+            <button type="button" class="btn btn-success" onclick="saveEditedQrCard()">💾 حفظ التعديلات</button>
+        </div>
+    </div>
 </div>
 
 <div class="modal-backdrop" id="editDeptModal">
@@ -671,9 +800,15 @@
                 <option value="company_admin">🛡️ مدير شركة (كامل الصلاحيات)</option>
             </select>
         </div>
-        <div style="margin-bottom:16px;">
+        <div style="margin-bottom:12px;">
             <label style="font-size:12px; font-weight:800;">الفرع المخصص</label>
             <select id="editStaffBranchSelect" class="form-control" style="width:100%; margin-top:4px;"></select>
+        </div>
+        <div style="margin-bottom:16px;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; color:#1e3a8a; cursor:pointer;">
+                <input type="checkbox" id="editStaffCanDirectRegCheck">
+                السماح بتسجيل الموردين مباشرة من لوحة التحكم
+            </label>
         </div>
         <div style="display:flex; gap:8px; justify-content:flex-end;">
             <button type="button" class="btn btn-light" onclick="closeModal('editStaffModal')">إلغاء</button>
@@ -828,6 +963,7 @@
     let currentAdminName = "";
     let currentUserRole = "company_admin";
     let currentUserAssignedBranch = "ALL";
+    let currentUserCanDirectRegister = true;
     window.currentTenantId = "default";
 
     let unsubDeliveries = null;
@@ -843,6 +979,7 @@
     let editingDeptIndex = -1;
     let editingCageIndex = -1;
     let editingShiftIndex = -1;
+    let editingQrId = null;
     let cageTickInterval = null;
 
     const DEFAULT_LABELS = {
@@ -892,6 +1029,8 @@
         graceMinutes: 20,
         avgUnloadMinutesPerCage: 15,
         smsSenderPhone: "",
+        portalShortBaseUrl: "",
+        customQrCards: null,
         overrideSecretSalt: "73",
         oneTimePoOverrides: {}
     };
@@ -957,6 +1096,7 @@
     function applyRolePermissionsUI() {
         const isOwner = currentUserRole === "company_admin";
         const isSecurityOnly = currentUserRole === "security";
+        const allowDirect = isOwner || currentUserCanDirectRegister;
 
         const roleLabels = {
             company_admin: "🛡️ مدير الشركة",
@@ -970,6 +1110,8 @@
         });
 
         document.getElementById('tabBtnDeliveries').style.display = isSecurityOnly ? 'none' : '';
+        document.getElementById('btnOpenDirectRegister').style.display = allowDirect ? '' : 'none';
+        document.getElementById('btnOpenDirectRegisterVisits').style.display = (isSecurityOnly && allowDirect) ? '' : 'none';
     }
 
     function applyAdminCustomLabels() {
@@ -1084,6 +1226,9 @@
                     window.currentTenantId = aData.tenantId || "default";
                     currentUserRole = aData.role || "company_admin";
                     currentUserAssignedBranch = aData.assignedBranch || "ALL";
+                    currentUserCanDirectRegister = aData.canDirectRegister !== undefined
+                        ? aData.canDirectRegister === true
+                        : (currentUserRole !== "security");
                     currentAdminName = aData.staffName || currentAdminEmail;
                     document.getElementById('loggedAdminName').textContent = aData.staffName || "";
                     if (aData.companyName) {
@@ -1093,6 +1238,7 @@
                     window.currentTenantId = "default";
                     currentUserRole = "company_admin";
                     currentUserAssignedBranch = "ALL";
+                    currentUserCanDirectRegister = true;
                     currentAdminName = "مدير النظام";
                     await setDoc(adminRef, {
                         tenantId: "default",
@@ -1100,6 +1246,7 @@
                         staffName: "مدير النظام",
                         role: "company_admin",
                         assignedBranch: "ALL",
+                        canDirectRegister: true,
                         isActive: true,
                         createdAt: serverTimestamp()
                     }, { merge: true });
@@ -1127,8 +1274,8 @@
             document.getElementById('adminWrapper').style.display = 'flex';
             await loadAdminSettings();
             document.getElementById('globalDateFilter').value = getTodayIso();
-            const defaultBase = window.location.href.replace(/admin\.html.*$/i, 'index.html');
-            document.getElementById('basePortalUrlInput').value = defaultBase;
+            const cleanBase = window.location.origin + window.location.pathname.replace(/admin\.html.*$/i, '');
+            document.getElementById('basePortalUrlInput').value = settingsData.portalShortBaseUrl || cleanBase;
 
             if (currentUserRole === "security") {
                 switchAdminTab('VISITS');
@@ -1196,6 +1343,8 @@
                 if (d.graceMinutes) settingsData.graceMinutes = Number(d.graceMinutes) || 20;
                 if (d.avgUnloadMinutesPerCage) settingsData.avgUnloadMinutesPerCage = Number(d.avgUnloadMinutesPerCage) || 15;
                 if (d.smsSenderPhone) settingsData.smsSenderPhone = String(d.smsSenderPhone);
+                if (d.portalShortBaseUrl) settingsData.portalShortBaseUrl = String(d.portalShortBaseUrl);
+                if (Array.isArray(d.customQrCards)) settingsData.customQrCards = d.customQrCards;
                 if (d.overrideSecretSalt) settingsData.overrideSecretSalt = String(d.overrideSecretSalt);
                 if (d.oneTimePoOverrides) settingsData.oneTimePoOverrides = d.oneTimePoOverrides;
             }
@@ -1216,7 +1365,122 @@
         }
     }
 
+    // ==================== التسجيل المباشر للموردين من لوحة الأدمن ====================
+    window.openDirectSupplierModal = () => {
+        if (currentUserRole !== "company_admin" && !currentUserCanDirectRegister) {
+            return alert("⛔ ليس لديك صلاحية التسجيل المباشر للموردين.");
+        }
+
+        const branchSel = document.getElementById('dirSupBranch');
+        if (currentUserAssignedBranch && currentUserAssignedBranch !== "ALL") {
+            branchSel.innerHTML = `<option value="${currentUserAssignedBranch}">${currentUserAssignedBranch}</option>`;
+            branchSel.disabled = true;
+        } else {
+            branchSel.disabled = false;
+            branchSel.innerHTML = settingsData.branches.map(b => `<option value="${b}">${b}</option>`).join('');
+            const curFilterBranch = document.getElementById('globalBranchFilter').value;
+            if (curFilterBranch && curFilterBranch !== "ALL") branchSel.value = curFilterBranch;
+        }
+
+        document.getElementById('dirSupDate').value = document.getElementById('globalDateFilter').value || getTodayIso();
+        document.getElementById('dirSupDept').innerHTML = settingsData.departments.map(dep =>
+            `<option value="${dep.code}">[${dep.code}] ${dep.name}</option>`
+        ).join('');
+        document.getElementById('dirSupVehicle').innerHTML = settingsData.vehicleTypes.map(v =>
+            `<option value="${v}">${v}</option>`
+        ).join('');
+
+        document.getElementById('directSupplierModal').classList.add('open');
+    };
+
+    document.getElementById('directSupplierForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btnSubmitDirectSup');
+        btn.disabled = true;
+        btn.textContent = "جاري الحفظ...";
+
+        try {
+            const branch = document.getElementById('dirSupBranch').value;
+            const dateVal = document.getElementById('dirSupDate').value || getTodayIso();
+            const supplierCode = document.getElementById('dirSupCode').value.trim();
+            const company = document.getElementById('dirSupCompany').value.trim();
+            const poNumber = document.getElementById('dirSupPo').value.trim();
+            const deptCode = document.getElementById('dirSupDept').value;
+            const deptObj = settingsData.departments.find(d => d.code === deptCode) || { code: deptCode, name: deptCode, trackId: "OTHER" };
+            const vehicleType = document.getElementById('dirSupVehicle').value;
+            const operationType = document.getElementById('dirSupOpType').value;
+            const name = document.getElementById('dirSupDriverName').value.trim();
+            const phone = document.getElementById('dirSupPhone').value.trim();
+            const email = document.getElementById('dirSupEmail').value.trim();
+            const idOrPlate = document.getElementById('dirSupIdOrPlate').value.trim();
+
+            const now = new Date();
+            const nowMs = now.getTime();
+            const registeredTime = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+            const sameDayCount = allDeliveries.filter(d => d.branch === branch && d.date === dateVal).length + 1;
+            const prefix = (deptObj.trackId === "FRESH" || deptObj.isFreshDept2) ? "F" : "M";
+            const bookingCode = `${prefix}-${String(sameDayCount).padStart(3, '0')}`;
+
+            const visitRef = doc(collection(db, "visits"));
+            await setDoc(visitRef, {
+                tenantId: window.currentTenantId,
+                branch,
+                date: dateVal,
+                name,
+                phone,
+                idNumber: idOrPlate || supplierCode,
+                company,
+                purpose: `توريد مباشر (${poNumber})`,
+                shift: getActiveStaffShift(),
+                checkIn: registeredTime,
+                checkOut: "لم يخرج بعد",
+                isSupplierAutoVisit: true,
+                createdAt: serverTimestamp()
+            });
+
+            await setDoc(doc(collection(db, "supplier_deliveries")), {
+                tenantId: window.currentTenantId,
+                branch,
+                date: dateVal,
+                bookingCode,
+                supplierCode,
+                company,
+                poNumber,
+                deptCode: deptObj.code,
+                deptName: deptObj.name,
+                isFreshDept2: deptObj.trackId === "FRESH" || deptObj.isFreshDept2 === true,
+                vehicleType,
+                operationType,
+                name,
+                phone,
+                email,
+                plateNumber: idOrPlate,
+                registrarName: `${currentAdminName} (تسجيل مباشر)`,
+                status: "WAITING",
+                registeredAtMs: nowMs,
+                registeredTime,
+                linkedVisitId: visitRef.id,
+                isManagerOverride: true,
+                createdAt: serverTimestamp()
+            });
+
+            document.getElementById('directSupplierForm').reset();
+            closeModal('directSupplierModal');
+            alert(`✅ تم تسجيل المورد بنجاح!\nرقم الرسالة الصادر: ${bookingCode}`);
+        } catch (err) {
+            alert("❌ حدث خطأ أثناء التسجيل: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "✅ حفظ وإصدار رقم الرسالة";
+        }
+    });
+
     // ==================== إدارة فريق العمل ====================
+    window.syncDefaultDirectRegCheckbox = () => {
+        const role = document.getElementById('staffRoleSelect').value;
+        document.getElementById('staffCanDirectRegCheck').checked = (role !== 'security');
+    };
+
     window.loadTeamMembers = async () => {
         const branchSel = document.getElementById('staffBranchSelect');
         branchSel.innerHTML = `<option value="ALL">🌐 جميع الفروع</option>` + settingsData.branches.map(b => `<option value="${b}">📍 فرع ${b}</option>`).join('');
@@ -1248,11 +1512,15 @@
         tbody.innerHTML = allTeamMembers.map(m => {
             const isSelf = m.email === currentAdminEmail;
             const isActive = m.isActive !== false;
+            const canDirect = m.canDirectRegister !== undefined ? m.canDirectRegister === true : (m.role !== 'security');
             return `
                 <tr>
                     <td><strong>${m.staffName || 'مدير الشركة'}</strong> ${isSelf ? '<span class="badge b-completed">أنت</span>' : ''}</td>
                     <td style="font-family:monospace;">${m.email}</td>
-                    <td>${roleBadges[m.role] || m.role}</td>
+                    <td>
+                        ${roleBadges[m.role] || m.role}
+                        ${canDirect ? '<div style="font-size:10.5px; color:#0d9488; font-weight:800; margin-top:2px;">➕ مسموح بتسجيل الموردين</div>' : ''}
+                    </td>
                     <td>${m.assignedBranch && m.assignedBranch !== 'ALL' ? `📍 ${m.assignedBranch}` : '🌐 جميع الفروع'}</td>
                     <td><span class="badge ${isActive ? 'b-completed' : 'b-expired'}">${isActive ? '✅ نشط' : '⛔ موقوف'}</span></td>
                     <td>
@@ -1282,6 +1550,8 @@
         const branchSel = document.getElementById('editStaffBranchSelect');
         branchSel.innerHTML = `<option value="ALL">🌐 جميع الفروع</option>` + settingsData.branches.map(b => `<option value="${b}">📍 فرع ${b}</option>`).join('');
         branchSel.value = member.assignedBranch || "ALL";
+        document.getElementById('editStaffCanDirectRegCheck').checked =
+            member.canDirectRegister !== undefined ? member.canDirectRegister === true : (member.role !== 'security');
 
         document.getElementById('editStaffModal').classList.add('open');
     };
@@ -1291,6 +1561,7 @@
         const staffName = document.getElementById('editStaffNameInput').value.trim();
         const role = document.getElementById('editStaffRoleSelect').value;
         const assignedBranch = document.getElementById('editStaffBranchSelect').value;
+        const canDirectRegister = document.getElementById('editStaffCanDirectRegCheck').checked;
 
         if (!staffName) return alert("يرجى إدخال اسم الموظف.");
 
@@ -1298,7 +1569,8 @@
             await setDoc(doc(db, "admins", activeTargetStaffEmail), {
                 staffName,
                 role,
-                assignedBranch
+                assignedBranch,
+                canDirectRegister
             }, { merge: true });
 
             closeModal('editStaffModal');
@@ -1359,6 +1631,7 @@
                 staffName: oldMember.staffName || "موظف",
                 role: oldMember.role || "supervisor",
                 assignedBranch: oldMember.assignedBranch || "ALL",
+                canDirectRegister: oldMember.canDirectRegister !== undefined ? oldMember.canDirectRegister : (oldMember.role !== 'security'),
                 isActive: true,
                 createdAt: serverTimestamp()
             });
@@ -1386,6 +1659,7 @@
         const pass = document.getElementById('staffPassInput').value;
         const role = document.getElementById('staffRoleSelect').value;
         const assignedBranch = document.getElementById('staffBranchSelect').value;
+        const canDirectRegister = document.getElementById('staffCanDirectRegCheck').checked;
 
         btn.disabled = true;
         btn.textContent = "جاري إنشاء الحساب...";
@@ -1401,12 +1675,14 @@
                 staffName,
                 role,
                 assignedBranch,
+                canDirectRegister,
                 isActive: true,
                 createdAt: serverTimestamp()
             });
 
             alert(`✅ تم إنشاء حساب (${staffName}) بنجاح!\nيمكنه الآن تسجيل الدخول عبر admin.html باستخدام:\nالبريد: ${email}`);
             document.getElementById('addStaffForm').reset();
+            syncDefaultDirectRegCheckbox();
             loadTeamMembers();
         } catch (err) {
             if (err.code === "auth/email-already-in-use") {
@@ -1418,6 +1694,7 @@
                         staffName,
                         role,
                         assignedBranch,
+                        canDirectRegister,
                         isActive: true
                     }, { merge: true });
                     alert(`ℹ️ البريد مسجل مسبقاً في نظام الدخول، وتم ربطه بشركتك بصلاحية (${role}) بنجاح.`);
@@ -1675,9 +1952,8 @@
             const senderNote = settingsData.smsSenderPhone ? ` (للاستفسار: ${settingsData.smsSenderPhone})` : '';
             const deadlineNote = d.deadlineTimeStr ? ` قبل الساعة ${d.deadlineTimeStr}` : '';
 
-            const callMsgText = encodeURIComponent(
-                `مرحباً ${d.name || d.company}، تم استدعاء طلبكم رقم (${d.bookingCode}) - ${L.po} (${d.poNumber}). يرجى التوجه لبوابة الاستلام بفرع (${d.branch})${deadlineNote} (المهلة ${d.graceMinutes || settingsData.graceMinutes || 20} دقيقة)${senderNote}.`
-            );
+            const plainMsg = `مرحباً ${d.name || d.company}، تم استدعاء طلبكم رقم (${d.bookingCode}) - ${L.po} (${d.poNumber}). يرجى التوجه لبوابة الاستلام بفرع (${d.branch})${deadlineNote} (المهلة ${d.graceMinutes || settingsData.graceMinutes || 20} دقيقة)${senderNote}.`;
+            const callMsgText = encodeURIComponent(plainMsg);
 
             const waBtn = cleanPhone
                 ? `<a href="https://wa.me/${intlPhone}?text=${callMsgText}" target="_blank" class="btn btn-success" style="text-decoration:none;" title="إرسال واتساب للمورد">💬 واتساب</a>`
@@ -1685,9 +1961,9 @@
             const smsBtn = cleanPhone
                 ? `<a href="sms:${cleanPhone}?body=${callMsgText}" onclick="confirmSmsSenderNotice()" class="btn btn-primary" style="text-decoration:none;" title="إرسال SMS من الرقم المعتمد ${settingsData.smsSenderPhone || ''}">📩 SMS</a>`
                 : '';
-            const emailBtn = d.email
-                ? `<a href="mailto:${d.email}?subject=${encodeURIComponent('استدعاء استلام - رسالة رقم ' + d.bookingCode)}&body=${callMsgText}" class="btn btn-dark" style="text-decoration:none;" title="إرسال إيميل">📧 إيميل</a>`
-                : '';
+            const targetEmail = d.email ? String(d.email).trim() : '';
+            const emailSubject = encodeURIComponent(`استدعاء استلام - رقم الرسالة (${d.bookingCode}) - ${d.company}`);
+            const emailBtn = `<a href="mailto:${targetEmail}?subject=${emailSubject}&body=${callMsgText}" class="btn btn-dark" style="text-decoration:none;" title="${targetEmail ? 'إرسال إيميل إلى ' + targetEmail : 'إرسال بريد إلكتروني محمّل برقم الرسالة'}">📧 إيميل</a>`;
 
             let actions = '';
 
@@ -2560,8 +2836,15 @@
         const val = document.getElementById('newBranchNameInput').value.trim();
         if (!val || settingsData.branches.includes(val)) return;
         const updated = [...settingsData.branches, val];
-        if (await persistTenantSettings({ branches: updated })) {
+        const currentQrList = getEffectiveQrCards();
+        const autoNewCards = [
+            ...currentQrList,
+            { id: `qr_sup_${Date.now()}`, label: `بوابة الموردين - فرع ${val}`, branch: val, mode: "SUPPLIER" },
+            { id: `qr_vis_${Date.now() + 1}`, label: `بوابة الزوار - فرع ${val}`, branch: val, mode: "VISITOR" }
+        ];
+        if (await persistTenantSettings({ branches: updated, customQrCards: autoNewCards })) {
             settingsData.branches = updated;
+            settingsData.customQrCards = autoNewCards;
             document.getElementById('newBranchNameInput').value = "";
             await loadAdminSettings();
             renderSettingsSection();
@@ -2583,9 +2866,16 @@
             delete updatedBranchCages[oldName];
         }
 
-        if (await persistTenantSettings({ branches: updated, branchCages: updatedBranchCages })) {
+        const updatedQrCards = getEffectiveQrCards().map(q =>
+            q.branch === oldName
+                ? { ...q, branch: trimmed, label: q.label.replace(oldName, trimmed) }
+                : q
+        );
+
+        if (await persistTenantSettings({ branches: updated, branchCages: updatedBranchCages, customQrCards: updatedQrCards })) {
             settingsData.branches = updated;
             settingsData.branchCages = updatedBranchCages;
+            settingsData.customQrCards = updatedQrCards;
             await loadAdminSettings();
             renderSettingsSection();
         }
@@ -2595,8 +2885,10 @@
         if (settingsData.branches.length <= 1) return alert("يجب بقاء فرع واحد على الأقل.");
         if (!confirm(`حذف فرع (${name})؟`)) return;
         const updated = settingsData.branches.filter(b => b !== name);
-        if (await persistTenantSettings({ branches: updated })) {
+        const updatedQrCards = getEffectiveQrCards().filter(q => q.branch !== name);
+        if (await persistTenantSettings({ branches: updated, customQrCards: updatedQrCards })) {
             settingsData.branches = updated;
+            settingsData.customQrCards = updatedQrCards;
             await loadAdminSettings();
             renderSettingsSection();
         }
@@ -2742,25 +3034,138 @@
         }
     };
 
+    // ==================== إدارة روابط ورموز QR المختصرة والمخصصة ====================
+    function getEffectiveQrCards() {
+        if (Array.isArray(settingsData.customQrCards)) {
+            return settingsData.customQrCards;
+        }
+        const generated = [
+            { id: "qr_general_all", label: "الرابط العام المختصر للشركة", branch: "", mode: "ALL" }
+        ];
+        settingsData.branches.forEach((b, i) => {
+            generated.push({ id: `qr_sup_${i}`, label: `🚚 بوابة الموردين - فرع ${b}`, branch: b, mode: "SUPPLIER" });
+            generated.push({ id: `qr_vis_${i}`, label: `🪪 بوابة الزوار - فرع ${b}`, branch: b, mode: "VISITOR" });
+        });
+        return generated;
+    }
+
+    function buildShortPortalUrl(base, item) {
+        let clean = (base || "").trim().replace(/index\.html$/i, "");
+        if (clean && !clean.endsWith("/") && !clean.includes("?")) clean += "/";
+        const params = [];
+        if (window.currentTenantId && window.currentTenantId !== "default") {
+            params.push(`t=${encodeURIComponent(window.currentTenantId)}`);
+        }
+        if (item.branch) {
+            params.push(`b=${encodeURIComponent(item.branch)}`);
+        }
+        if (item.mode && item.mode !== "ALL") {
+            params.push(`m=${item.mode === "VISITOR" ? "v" : "s"}`);
+        }
+        return params.length ? `${clean}?${params.join("&")}` : clean;
+    }
+
+    window.savePortalShortBase = async () => {
+        const val = document.getElementById('basePortalUrlInput').value.trim();
+        if (await persistTenantSettings({ portalShortBaseUrl: val })) {
+            settingsData.portalShortBaseUrl = val;
+            renderQrCards();
+            alert("✅ تم حفظ الرابط الأساسي المختصر.");
+        }
+    };
+
     window.renderQrCards = () => {
         const base = document.getElementById('basePortalUrlInput').value.trim();
         const grid = document.getElementById('qrCardsGrid');
-        const list = [{ label: "الرابط العام لشركتك (اختيار الفرع يدوياً)", branch: "" }, ...settingsData.branches.map(b => ({ label: `فرع: ${b}`, branch: b }))];
+        const isOwner = currentUserRole === "company_admin";
+
+        const branchSel = document.getElementById('newCustomQrBranch');
+        if (branchSel) {
+            branchSel.innerHTML = `<option value="">كل الفروع</option>` + settingsData.branches.map(b => `<option value="${b}">${b}</option>`).join('');
+        }
+
+        const list = getEffectiveQrCards();
+        const modeBadges = {
+            SUPPLIER: '<span class="badge b-called">🚚 موردين فقط</span>',
+            VISITOR: '<span class="badge b-receiving">🪪 زوار فقط</span>',
+            ALL: '<span class="badge b-waiting">🌐 بوابة شاملة</span>'
+        };
 
         grid.innerHTML = list.map(item => {
-            const sep = base.includes('?') ? '&' : '?';
-            let fullUrl = `${base}${sep}tenant=${encodeURIComponent(window.currentTenantId)}`;
-            if (item.branch) fullUrl += `&branch=${encodeURIComponent(item.branch)}`;
+            const fullUrl = buildShortPortalUrl(base, item);
             const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(fullUrl)}`;
             return `
                 <div class="qr-card">
-                    <div style="font-weight:800; color:var(--primary); font-size:14px;">${item.label}</div>
-                    <img src="${qrApi}" alt="QR">
-                    <div style="font-size:11px; color:var(--text-muted); word-break:break-all; margin-bottom:10px;">${fullUrl}</div>
-                    <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="navigator.clipboard.writeText('${fullUrl}'); alert('تم نسخ الرابط!');">📋 نسخ الرابط</button>
+                    <div>
+                        <div style="margin-bottom:6px;">${modeBadges[item.mode] || modeBadges.ALL}</div>
+                        <div style="font-weight:800; color:var(--primary); font-size:14px;">${item.label}</div>
+                        <img src="${qrApi}" alt="QR">
+                        <div style="font-size:11.5px; color:var(--accent); font-family:monospace; direction:ltr; background:#f8fafc; padding:5px 8px; border-radius:8px; border:1px solid #e2e8f0; word-break:break-all; margin-bottom:10px;">${fullUrl}</div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="navigator.clipboard.writeText('${fullUrl}'); alert('تم نسخ الرابط المختصر!');">📋 نسخ الرابط المختصر</button>
+                        ${isOwner ? `
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="btn btn-light" style="flex:1; justify-content:center;" onclick="openEditQrModal('${item.id}')">✏️ تعديل</button>
+                                <button type="button" class="btn btn-danger" style="flex:1; justify-content:center;" onclick="deleteCustomQrCard('${item.id}')">حذف</button>
+                            </div>
+                        ` : ''}
+                    </div>
                 </div>
             `;
         }).join('');
+    };
+
+    window.addCustomQrCard = async () => {
+        const label = document.getElementById('newCustomQrLabel').value.trim();
+        const branch = document.getElementById('newCustomQrBranch').value;
+        const mode = document.getElementById('newCustomQrMode').value;
+        if (!label) return alert("يرجى إدخال عنوان لبطاقة QR.");
+
+        const updated = [...getEffectiveQrCards(), { id: "qr_" + Date.now(), label, branch, mode }];
+        if (await persistTenantSettings({ customQrCards: updated })) {
+            settingsData.customQrCards = updated;
+            document.getElementById('newCustomQrLabel').value = "";
+            renderQrCards();
+        }
+    };
+
+    window.openEditQrModal = (qrId) => {
+        const item = getEffectiveQrCards().find(x => x.id === qrId);
+        if (!item) return;
+        editingQrId = qrId;
+        document.getElementById('editQrLabelInput').value = item.label;
+        const branchSel = document.getElementById('editQrBranchSelect');
+        branchSel.innerHTML = `<option value="">كل الفروع</option>` + settingsData.branches.map(b => `<option value="${b}">${b}</option>`).join('');
+        branchSel.value = item.branch || "";
+        document.getElementById('editQrModeSelect').value = item.mode || "ALL";
+        document.getElementById('editQrModal').classList.add('open');
+    };
+
+    window.saveEditedQrCard = async () => {
+        if (!editingQrId) return;
+        const label = document.getElementById('editQrLabelInput').value.trim();
+        const branch = document.getElementById('editQrBranchSelect').value;
+        const mode = document.getElementById('editQrModeSelect').value;
+        if (!label) return alert("يرجى إدخال العنوان.");
+
+        const updated = getEffectiveQrCards().map(item =>
+            item.id === editingQrId ? { ...item, label, branch, mode } : item
+        );
+        if (await persistTenantSettings({ customQrCards: updated })) {
+            settingsData.customQrCards = updated;
+            closeModal('editQrModal');
+            renderQrCards();
+        }
+    };
+
+    window.deleteCustomQrCard = async (qrId) => {
+        if (!confirm("هل تريد حذف بطاقة QR هذه؟")) return;
+        const updated = getEffectiveQrCards().filter(item => item.id !== qrId);
+        if (await persistTenantSettings({ customQrCards: updated })) {
+            settingsData.customQrCards = updated;
+            renderQrCards();
+        }
     };
 
     // ==================== تصدير Excel ====================
