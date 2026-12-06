@@ -64,7 +64,7 @@
 
         .content-area { padding: 20px; max-width: 1400px; width: 100%; margin: 0 auto; }
 
-        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 18px; }
         .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
         .kpi-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
         .kpi-val { font-size: 26px; font-weight: 800; color: var(--primary); margin-top: 4px; font-family: monospace; }
@@ -211,6 +211,14 @@
                         <div class="kpi-val" id="kpiTotalSup">0</div>
                     </div>
                     <div class="kpi-card">
+                        <div class="kpi-label">🚛 إجمالي السيارات اليوم</div>
+                        <div class="kpi-val" style="color:#0f766e;" id="kpiTotalTrucks">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">📦 إجمالي البالتات الواردة</div>
+                        <div class="kpi-val" style="color:#7c3aed;" id="kpiTotalPallets">0</div>
+                    </div>
+                    <div class="kpi-card">
                         <div class="kpi-label">⏳ في الانتظار / مستدعى</div>
                         <div class="kpi-val" style="color:#d97706;" id="kpiWaitingSup">0</div>
                     </div>
@@ -262,10 +270,10 @@
                                     <th>رقم الرسالة</th>
                                     <th id="thSupplierCol">المورد / الشركة</th>
                                     <th id="thPoDeptCol">PO والإدارة</th>
-                                    <th>السيارة والعملية</th>
-                                    <th>السائق والمنسق</th>
+                                    <th>العملية والسيارات والبالتات</th>
+                                    <th>المندوب والقائم بالحجز</th>
                                     <th id="thStatusCageCol">الحالة والـ Cage</th>
-                                    <th>الإجراءات والتحكم</th>
+                                    <th>الاستدعاء والتحكم</th>
                                 </tr>
                             </thead>
                             <tbody id="deliveriesTbody"></tbody>
@@ -322,7 +330,7 @@
                                     <th id="thProfCodeCol">كود المورد</th>
                                     <th>اسم الشركة</th>
                                     <th>البطاقة الضريبية</th>
-                                    <th>السائق والمنسق</th>
+                                    <th>المندوب والقائم بالحجز</th>
                                     <th>مرات التأخير</th>
                                     <th>حالة التسجيل</th>
                                     <th>إجراء</th>
@@ -728,14 +736,14 @@
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updatePassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
     import { initializeFirestore, collection, query, where, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-   const firebaseConfig = {
-  apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
-  authDomain: "branch-access-system.firebaseapp.com",
-  projectId: "branch-access-system",
-  storageBucket: "branch-access-system.firebasestorage.app",
-  messagingSenderId: "884088369182",
-  appId: "1:884088369182:web:683631d427d99a526f3e0f"
-};
+    const firebaseConfig = {
+        apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
+        authDomain: "branch-access-system.firebaseapp.com",
+        projectId: "branch-access-system",
+        storageBucket: "branch-access-system.firebasestorage.app",
+        messagingSenderId: "884088369182",
+        appId: "1:884088369182:web:683631d427d99a526f3e0f"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -805,7 +813,6 @@
         oneTimePoOverrides: {}
     };
 
-    // دالة حفظ موحدة مع معالجة كاملة للأخطاء
     async function persistTenantSettings(partialObj) {
         try {
             await setDoc(doc(db, "tenant_settings", window.currentTenantId), partialObj, { merge: true });
@@ -957,7 +964,6 @@
                         document.getElementById('sidebarCompanyTitle').textContent = aData.companyName;
                     }
                 } else {
-                    // تهيئة مستند المدير تلقائياً إذا تم إنشاء الحساب مباشرة من Firebase Auth
                     window.currentTenantId = "default";
                     currentUserRole = "company_admin";
                     currentUserAssignedBranch = "ALL";
@@ -1360,6 +1366,13 @@
         document.getElementById('kpiReceivingSup').textContent = allDeliveries.filter(d => ["RECEIVING", "PAUSED"].includes(d.status)).length;
         document.getElementById('kpiCompletedSup').textContent = allDeliveries.filter(d => d.status === "COMPLETED").length;
         document.getElementById('kpiRejectedSup').textContent = allDeliveries.filter(d => ["EXPIRED", "REJECTED"].includes(d.status)).length;
+
+        const validDeliveries = allDeliveries.filter(d => !["EXPIRED", "REJECTED"].includes(d.status));
+        const totalTrucks = validDeliveries.reduce((sum, d) => sum + (Number(d.trucksCount) || 1), 0);
+        const totalPallets = validDeliveries.reduce((sum, d) => sum + (Number(d.palletsCount) || 0), 0);
+
+        document.getElementById('kpiTotalTrucks').textContent = totalTrucks;
+        document.getElementById('kpiTotalPallets').textContent = totalPallets;
     }
 
     function renderLiveCages() {
@@ -1402,7 +1415,7 @@
                             <span class="cage-track-pill">${trackLabel}</span>
                         </div>
                         <div style="font-size:13.5px; font-weight:800; color:var(--primary);">${activeItem.company} (#${activeItem.bookingCode})</div>
-                        <div style="font-size:11.5px; color:var(--text-muted); margin:3px 0;">${activeItem.poNumber} | ${vName}</div>
+                        <div style="font-size:11.5px; color:var(--text-muted); margin:3px 0;">${activeItem.poNumber} | ${vName} (${activeItem.trucksCount || 1} سيارة / ${activeItem.palletsCount || 0} بالتة)</div>
                         <div style="font-size:12px; font-weight:800; color:${isOvertime ? '#dc2626' : '#1d4ed8'}; margin-top:6px;">
                             ⏱️ منقضي: ${elapsedMins} د / القياسي: ${limitMins} د ${isOvertime ? '⚠️ تجاوز الوقت' : ''}
                         </div>
@@ -1434,6 +1447,50 @@
         return `<span class="badge ${cls}">${txt}</span>`;
     }
 
+    function buildCallMessageText(d, recipientName) {
+        const cageInfo = d.assignedCage ? `منصة (${d.assignedCage})` : `بوابة الاستلام`;
+        return `مرحباً ${recipientName}، تم استدعاء طلب (${d.operationType || 'توريد بضاعة'}) لشركة ${d.company} — رقم الرسالة #${d.bookingCode} (${d.poNumber}) للتوجه إلى ${cageInfo} قبل الساعة ${d.deadlineTimeStr || '20 دقيقة'}.`;
+    }
+
+    window.triggerCallChannel = async (docId, channel, useBackupRep = false) => {
+        const d = allDeliveries.find(x => x.id === docId);
+        if (!d) return;
+
+        if (d.status === "WAITING") {
+            await callSupplier(docId);
+        }
+
+        const primaryPhone = d.registrarPhone || d.repPhone || d.phone || "";
+        const backupPhone = d.repPhone || d.phone || "";
+        const targetPhone = useBackupRep ? backupPhone : primaryPhone;
+        const recipientName = useBackupRep ? (d.repName || d.name) : (d.registrarName || d.repName || d.name);
+        const msg = buildCallMessageText(d, recipientName);
+
+        if (channel === "BROWSER") {
+            return;
+        }
+
+        if (channel === "SMS") {
+            if (!targetPhone) return alert("لا يوجد رقم هاتف مسجل لإرسال SMS.");
+            window.open(`sms:${targetPhone}?body=${encodeURIComponent(msg)}`, '_self');
+            return;
+        }
+
+        if (channel === "WHATSAPP") {
+            if (!targetPhone) return alert("لا يوجد رقم هاتف مسجل للواتساب.");
+            let cleanPhone = String(targetPhone).replace(/\D/g, '');
+            if (cleanPhone.startsWith('01')) cleanPhone = '2' + cleanPhone;
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+            return;
+        }
+
+        if (channel === "EMAIL") {
+            if (!d.supplierEmail) return alert("المورد لم يسجل بريداً إلكترونياً في هذا الحجز.");
+            const subject = `إشعار استدعاء للتسليم - رسالة #${d.bookingCode} (${d.company})`;
+            window.open(`mailto:${encodeURIComponent(d.supplierEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`, '_self');
+        }
+    };
+
     window.renderDeliveriesTable = () => {
         const tbody = document.getElementById('deliveriesTbody');
         const q = document.getElementById('supSearchInput').value.trim().toLowerCase();
@@ -1448,7 +1505,9 @@
                 String(d.poNumber || '').toLowerCase().includes(q) ||
                 String(d.company || '').toLowerCase().includes(q) ||
                 String(d.supplierCode || '').toLowerCase().includes(q) ||
-                String(d.name || '').toLowerCase().includes(q)
+                String(d.repName || d.name || '').toLowerCase().includes(q) ||
+                String(d.registrarName || '').toLowerCase().includes(q) ||
+                String(d.supplierEmail || '').toLowerCase().includes(q)
             );
         });
 
@@ -1459,24 +1518,30 @@
 
         tbody.innerHTML = filtered.map(d => {
             const imgBtn = d.idImage ? `<button type="button" class="btn btn-light" onclick="previewBase64Image('${d.idImage}')">📷 مرفق</button>` : '';
+            const emailBtn = d.supplierEmail
+                ? `<button type="button" class="btn btn-light" title="إرسال استدعاء على ${d.supplierEmail}" onclick="triggerCallChannel('${d.id}', 'EMAIL')">📧 إرسال Email</button>`
+                : '';
+            const backupWaBtn = (d.repPhone && d.repPhone !== d.registrarPhone)
+                ? `<button type="button" class="btn btn-light" title="واتساب بديل للمندوب (${d.repPhone})" onclick="triggerCallChannel('${d.id}', 'WHATSAPP', true)">💬 بديل (المندوب)</button>`
+                : '';
+
             let actions = '';
 
-            if (d.status === "WAITING") {
+            if (d.status === "WAITING" || d.status === "CALLED") {
                 actions = `
-                    <button type="button" class="btn btn-warning" onclick="callSupplier('${d.id}')">📣 استدعاء</button>
-                    <button type="button" class="btn btn-success" onclick="openAssignCageModal('${d.id}')">🚚 بدء الاستلام</button>
-                    <button type="button" class="btn btn-danger" onclick="openRejectModal('${d.id}')">🚫 رفض</button>
-                `;
-            } else if (d.status === "CALLED") {
-                actions = `
-                    <button type="button" class="btn btn-success" onclick="openAssignCageModal('${d.id}')">🚚 تعيين ${L.cage}</button>
-                    <button type="button" class="btn btn-warning" onclick="callSupplier('${d.id}')">🔁 إعادة تنبيه</button>
+                    <button type="button" class="btn btn-warning" onclick="triggerCallChannel('${d.id}', 'BROWSER')">📣 استدعاء (متصفح/شاشة)</button>
+                    <button type="button" class="btn btn-primary" onclick="triggerCallChannel('${d.id}', 'SMS', false)">📱 رسالة SMS</button>
+                    <button type="button" class="btn btn-success" style="background:#15803d;" onclick="triggerCallChannel('${d.id}', 'WHATSAPP', false)">💬 استدعاء واتساب</button>
+                    ${backupWaBtn}
+                    ${emailBtn}
+                    <button type="button" class="btn btn-success" onclick="openAssignCageModal('${d.id}')">🚚 ${d.status === 'CALLED' ? 'تعيين ' + L.cage : 'بدء الاستلام'}</button>
                     <button type="button" class="btn btn-danger" onclick="openRejectModal('${d.id}')">🚫 رفض</button>
                 `;
             } else if (d.status === "RECEIVING") {
                 actions = `
                     <button type="button" class="btn btn-success" onclick="completeReceiving('${d.id}')">✅ إنهاء</button>
                     <button type="button" class="btn btn-warning" onclick="togglePauseReceiving('${d.id}', true)">⏸️ إيقاف مؤقت</button>
+                    ${emailBtn}
                     <button type="button" class="btn btn-danger" onclick="openRejectModal('${d.id}')">🚫 رفض</button>
                 `;
             } else if (d.status === "PAUSED") {
@@ -1503,12 +1568,14 @@
                         <div style="font-size:11px; color:var(--supplier);">${d.deptName || ''} (قسم: ${d.sectionCode || '-'})</div>
                     </td>
                     <td>
-                        <div style="font-weight:700;">${d.confirmedVehicleType || d.vehicleType}</div>
-                        <div style="font-size:11px; color:var(--text-muted);">${d.operationType || 'توريد'} ${d.plateNumber ? '| ' + d.plateNumber : ''}</div>
+                        <div style="font-weight:800; color:#0f766e;">${d.operationType || 'توريد بضاعة'}</div>
+                        <div style="font-size:11.5px; font-weight:700; color:var(--primary);">${d.confirmedVehicleType || d.vehicleType} | 🚛 ${d.trucksCount || 1} سيارة | 📦 ${d.palletsCount || 0} بالتة</div>
+                        ${d.plateNumber ? `<div style="font-size:11px; color:var(--text-muted);">لوحة: ${d.plateNumber}</div>` : ''}
                     </td>
                     <td>
-                        <div style="font-weight:700;">${d.name} (${d.phone})</div>
-                        <div style="font-size:11px; color:var(--text-muted);">حجز: ${d.registrarName || '-'}</div>
+                        <div style="font-weight:700;">المندوب: ${d.repName || d.name} (${d.repPhone || d.phone})</div>
+                        <div style="font-size:11.5px; color:#1e3a8a; font-weight:700;">📲 الحاجز: ${d.registrarName || '-'} (${d.registrarPhone || '-'})</div>
+                        <div style="font-size:11px; color:var(--text-muted);">🪪 قومي: ${d.nationalId || d.idNumber || '-'} ${d.supplierEmail ? '| 📧 ' + d.supplierEmail : ''}</div>
                     </td>
                     <td>${statusBadgeHtml(d)}</td>
                     <td><div class="action-group">${actions} ${imgBtn}</div></td>
@@ -1741,7 +1808,10 @@
                 <td><strong>${p.supplierCode || p.id}</strong></td>
                 <td>${p.supplierName || '-'}</td>
                 <td>${p.taxId || '-'}</td>
-                <td>${p.driverName || '-'} (${p.driverPhone || '-'})</td>
+                <td>
+                    <div>المندوب: ${p.repName || p.driverName || '-'} (${p.repPhone || p.driverPhone || '-'})</div>
+                    <div style="font-size:11px; color:var(--text-muted);">الحاجز: ${p.registrarName || '-'} (${p.registrarPhone || '-'}) ${p.supplierEmail ? '| 📧 ' + p.supplierEmail : ''}</div>
+                </td>
                 <td><strong style="color:${(p.lateCount || 0) > 0 ? '#dc2626' : '#16a34a'};">${p.lateCount || 0}</strong></td>
                 <td><span class="badge ${p.isBlocked ? 'b-expired' : 'b-completed'}">${p.isBlocked ? '⛔ محظور للتأخير' : '✅ نشط'}</span></td>
                 <td>
@@ -1913,431 +1983,3 @@
                         <button type="button" class="btn btn-danger" onclick="removeCompanyDepartment(${idx})">حذف</button>
                     </div>
                 </div>
-            `;
-        }).join('');
-
-        // 3. عرض الفروع
-        document.getElementById('branchesChipsList').innerHTML = settingsData.branches.map((b, idx) => `
-            <div class="dept-item-row">
-                <strong>📍 ${b}</strong>
-                <div style="display:flex; gap:6px;">
-                    <button type="button" class="btn btn-light" onclick="editBranchItem(${idx})">✏️ تعديل</button>
-                    <button type="button" class="btn btn-danger" onclick="removeBranchItem('${b}')">حذف</button>
-                </div>
-            </div>
-        `).join('');
-
-        // 4. قائمة اختيار الفرع في قسم منصات Cages
-        const settingsBranchSel = document.getElementById('settingsBranchSelector');
-        const prevSelected = settingsBranchSel.value;
-        settingsBranchSel.innerHTML = settingsData.branches.map(b => `<option value="${b}">${b}</option>`).join('');
-        if (prevSelected && settingsData.branches.includes(prevSelected)) {
-            settingsBranchSel.value = prevSelected;
-        }
-        renderBranchCagesOnly();
-
-        // 5. عرض أنواع السيارات وأزمنتها
-        document.getElementById('vehicleTypesList').innerHTML = settingsData.vehicleTypes.map((v, idx) => {
-            const mins = (settingsData.vehicleAlertMinutes && settingsData.vehicleAlertMinutes[v]) || 15;
-            return `
-                <div class="dept-item-row">
-                    <div>
-                        <strong>🚛 ${v}</strong>
-                        <span style="font-size:11.5px; color:var(--accent); font-weight:800; margin-right:8px;">(الزمن القياسي: ${mins} دقيقة)</span>
-                    </div>
-                    <div style="display:flex; gap:6px;">
-                        <button type="button" class="btn btn-light" onclick="editVehicleTypeItem(${idx})">✏️ تعديل</button>
-                        <button type="button" class="btn btn-danger" onclick="removeVehicleTypeItem(${idx})">حذف</button>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    // دوال المسارات (Tracks)
-    window.addCompanyTrack = async () => {
-        const name = document.getElementById('newTrackNameInput').value.trim();
-        if (!name) return alert("يرجى كتابة اسم المسار أولاً.");
-        const id = "TRK_" + Date.now();
-        const updatedTracks = [...(settingsData.tracks || DEFAULT_TRACKS), { id, name, isPriority: false }];
-        if (await persistTenantSettings({ tracks: updatedTracks })) {
-            settingsData.tracks = updatedTracks;
-            document.getElementById('newTrackNameInput').value = "";
-            renderSettingsSection();
-            alert("✅ تم إضافة المسار بنجاح وأصبح متاحاً في القوائم المنسدلة.");
-        }
-    };
-
-    window.editCompanyTrack = async (idx) => {
-        const current = settingsData.tracks[idx];
-        const newName = prompt("أدخل الاسم الجديد للمسار:", current.name);
-        if (!newName || !newName.trim()) return;
-        const updatedTracks = [...settingsData.tracks];
-        updatedTracks[idx] = { ...current, name: newName.trim() };
-        if (await persistTenantSettings({ tracks: updatedTracks })) {
-            settingsData.tracks = updatedTracks;
-            renderSettingsSection();
-        }
-    };
-
-    window.removeCompanyTrack = async (idx) => {
-        if (settingsData.tracks.length <= 1) return alert("يجب بقاء مسار واحد على الأقل.");
-        if (!confirm("هل تريد حذف هذا المسار؟")) return;
-        const updatedTracks = settingsData.tracks.filter((_, i) => i !== idx);
-        if (await persistTenantSettings({ tracks: updatedTracks })) {
-            settingsData.tracks = updatedTracks;
-            renderSettingsSection();
-        }
-    };
-
-    // دوال المسميات
-    window.saveCustomLabels = async () => {
-        const updatedLabels = {
-            cage: document.getElementById('lblCageNameInput').value.trim() || DEFAULT_LABELS.cage,
-            po: document.getElementById('lblPoNameInput').value.trim() || DEFAULT_LABELS.po,
-            supplier: document.getElementById('lblSupplierNameInput').value.trim() || DEFAULT_LABELS.supplier,
-            supplierCode: document.getElementById('lblSupplierCodeInput').value.trim() || DEFAULT_LABELS.supplierCode
-        };
-        if (await persistTenantSettings({ customLabels: updatedLabels })) {
-            settingsData.customLabels = updatedLabels;
-            applyAdminCustomLabels();
-            renderSettingsSection();
-            alert("✅ تم حفظ وتطبيق المسميات المخصصة بنجاح.");
-        }
-    };
-
-    window.resetCustomLabels = async () => {
-        if (await persistTenantSettings({ customLabels: { ...DEFAULT_LABELS } })) {
-            settingsData.customLabels = { ...DEFAULT_LABELS };
-            applyAdminCustomLabels();
-            renderSettingsSection();
-        }
-    };
-
-    // دوال الإدارات والأقسام
-    window.addCompanyDepartment = async () => {
-        const code = document.getElementById('newDeptCodeInput').value.trim() || String(settingsData.departments.length + 1);
-        const name = document.getElementById('newDeptNameInput').value.trim();
-        const secsRaw = document.getElementById('newDeptSecsInput').value.trim();
-        const trackId = document.getElementById('newDeptTrackSelect').value || "OTHER";
-        const isFreshDept2 = trackId === "FRESH";
-
-        if (!name) return alert("يرجى كتابة اسم الإدارة.");
-
-        const sections = secsRaw ? secsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
-        const updatedDepts = [...settingsData.departments, { code, name, trackId, isFreshDept2, sections }];
-
-        if (await persistTenantSettings({ departments: updatedDepts })) {
-            settingsData.departments = updatedDepts;
-            document.getElementById('newDeptCodeInput').value = "";
-            document.getElementById('newDeptNameInput').value = "";
-            document.getElementById('newDeptSecsInput').value = "";
-            renderSettingsSection();
-            alert("✅ تم إضافة الإدارة بنجاح.");
-        }
-    };
-
-    window.openEditDeptModal = (idx) => {
-        const dept = settingsData.departments[idx];
-        if (!dept) return;
-        editingDeptIndex = idx;
-        document.getElementById('editDeptCodeInput').value = dept.code || "";
-        document.getElementById('editDeptNameInput').value = dept.name || "";
-        document.getElementById('editDeptSecsInput').value = (dept.sections || []).join(", ");
-        document.getElementById('editDeptTrackSelect').value = dept.trackId || (dept.isFreshDept2 ? "FRESH" : "OTHER");
-        document.getElementById('editDeptModal').classList.add('open');
-    };
-
-    window.saveEditedDepartment = async () => {
-        if (editingDeptIndex < 0) return;
-        const code = document.getElementById('editDeptCodeInput').value.trim();
-        const name = document.getElementById('editDeptNameInput').value.trim();
-        const secsRaw = document.getElementById('editDeptSecsInput').value.trim();
-        const trackId = document.getElementById('editDeptTrackSelect').value;
-
-        if (!name) return alert("يرجى كتابة اسم الإدارة.");
-
-        const sections = secsRaw ? secsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
-        const updatedDepts = [...settingsData.departments];
-        updatedDepts[editingDeptIndex] = {
-            code: code || updatedDepts[editingDeptIndex].code,
-            name,
-            trackId,
-            isFreshDept2: trackId === "FRESH",
-            sections
-        };
-
-        if (await persistTenantSettings({ departments: updatedDepts })) {
-            settingsData.departments = updatedDepts;
-            closeModal('editDeptModal');
-            renderSettingsSection();
-            alert("✅ تم تعديل بيانات الإدارة بنجاح.");
-        }
-    };
-
-    window.removeCompanyDepartment = async (idx) => {
-        if (settingsData.departments.length <= 1) return alert("يجب بقاء إدارة واحدة على الأقل.");
-        if (!confirm("هل أنت متأكد من حذف هذه الإدارة؟")) return;
-        const updatedDepts = settingsData.departments.filter((_, i) => i !== idx);
-        if (await persistTenantSettings({ departments: updatedDepts })) {
-            settingsData.departments = updatedDepts;
-            renderSettingsSection();
-        }
-    };
-
-    window.resetDefaultDepartments = async () => {
-        if (!confirm("هل تريد استعادة قائمة الإدارات القياسية الافتراضية؟")) return;
-        if (await persistTenantSettings({ departments: [...DEFAULT_DEPARTMENTS] })) {
-            settingsData.departments = [...DEFAULT_DEPARTMENTS];
-            renderSettingsSection();
-        }
-    };
-
-    // دوال الفروع
-    window.addBranchItem = async () => {
-        const name = document.getElementById('newBranchNameInput').value.trim();
-        if (!name) return alert("يرجى كتابة اسم الفرع الجديد.");
-        if (settingsData.branches.includes(name)) return alert("هذا الفرع موجود بالفعل.");
-        const updatedBranches = [...settingsData.branches, name];
-        if (await persistTenantSettings({ branches: updatedBranches })) {
-            settingsData.branches = updatedBranches;
-            document.getElementById('newBranchNameInput').value = "";
-            await loadAdminSettings();
-            renderSettingsSection();
-            alert("✅ تم إضافة الفرع بنجاح.");
-        }
-    };
-
-    window.editBranchItem = async (idx) => {
-        const oldName = settingsData.branches[idx];
-        const newName = prompt("أدخل الاسم الجديد للفرع:", oldName);
-        if (!newName || !newName.trim() || newName.trim() === oldName) return;
-        const trimmed = newName.trim();
-
-        const updatedBranches = [...settingsData.branches];
-        updatedBranches[idx] = trimmed;
-
-        const updatedBranchCages = { ...(settingsData.branchCages || {}) };
-        if (updatedBranchCages[oldName]) {
-            updatedBranchCages[trimmed] = updatedBranchCages[oldName];
-            delete updatedBranchCages[oldName];
-        }
-
-        if (await persistTenantSettings({ branches: updatedBranches, branchCages: updatedBranchCages })) {
-            settingsData.branches = updatedBranches;
-            settingsData.branchCages = updatedBranchCages;
-            await loadAdminSettings();
-            renderSettingsSection();
-        }
-    };
-
-    window.removeBranchItem = async (name) => {
-        if (settingsData.branches.length <= 1) return alert("يجب بقاء فرع واحد على الأقل.");
-        if (!confirm(`هل أنت متأكد من حذف فرع (${name})؟`)) return;
-        const updatedBranches = settingsData.branches.filter(b => b !== name);
-        if (await persistTenantSettings({ branches: updatedBranches })) {
-            settingsData.branches = updatedBranches;
-            await loadAdminSettings();
-            renderSettingsSection();
-        }
-    };
-
-    // دوال منصات Cages لكل فرع
-    window.renderBranchCagesOnly = () => {
-        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0] || "الفرع الرئيسي";
-        const cages = getBranchCages(targetBranch);
-        document.getElementById('branchCagesConfigList').innerHTML = cages.map((c, idx) => `
-            <div class="dept-item-row" style="background:#f0fdfa; border-color:#5eead4;">
-                <div>
-                    <strong>🚪 ${c.name}</strong>
-                    <span style="font-size:11.5px; color:#0f766e; margin-right:6px;">(${getTrackNameById(c.track)})</span>
-                </div>
-                <div style="display:flex; gap:6px;">
-                    <button type="button" class="btn btn-light" onclick="openEditCageModal(${idx})">✏️ تعديل</button>
-                    <button type="button" class="btn btn-danger" onclick="removeCageFromBranch('${targetBranch}', ${idx})">حذف</button>
-                </div>
-            </div>
-        `).join('');
-    };
-
-    window.addCageToBranch = async () => {
-        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0] || "الفرع الرئيسي";
-        const cName = document.getElementById('newCageNameInput').value.trim();
-        const cTrack = document.getElementById('newCageTrackSelect').value;
-        if (!cName) return alert("يرجى كتابة اسم المنصة (Cage).");
-
-        const current = [...getBranchCages(targetBranch)];
-        current.push({ id: "cage_" + Date.now(), name: cName, track: cTrack });
-        const updatedBranchCages = { ...(settingsData.branchCages || {}), [targetBranch]: current };
-
-        if (await persistTenantSettings({ branchCages: updatedBranchCages })) {
-            settingsData.branchCages = updatedBranchCages;
-            document.getElementById('newCageNameInput').value = "";
-            renderBranchCagesOnly();
-            renderLiveCages();
-            alert(`✅ تم إضافة (${cName}) لفرع (${targetBranch}) بنجاح.`);
-        }
-    };
-
-    window.openEditCageModal = (idx) => {
-        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0];
-        const cages = getBranchCages(targetBranch);
-        const cage = cages[idx];
-        if (!cage) return;
-        editingCageIndex = idx;
-        document.getElementById('editCageNameInput').value = cage.name;
-        document.getElementById('editCageTrackSelect').value = cage.track;
-        document.getElementById('editCageModal').classList.add('open');
-    };
-
-    window.saveEditedCage = async () => {
-        if (editingCageIndex < 0) return;
-        const targetBranch = document.getElementById('settingsBranchSelector').value || settingsData.branches[0];
-        const cName = document.getElementById('editCageNameInput').value.trim();
-        const cTrack = document.getElementById('editCageTrackSelect').value;
-        if (!cName) return alert("يرجى كتابة اسم المنصة.");
-
-        const current = [...getBranchCages(targetBranch)];
-        current[editingCageIndex] = { ...current[editingCageIndex], name: cName, track: cTrack };
-        const updatedBranchCages = { ...(settingsData.branchCages || {}), [targetBranch]: current };
-
-        if (await persistTenantSettings({ branchCages: updatedBranchCages })) {
-            settingsData.branchCages = updatedBranchCages;
-            closeModal('editCageModal');
-            renderBranchCagesOnly();
-            renderLiveCages();
-        }
-    };
-
-    window.removeCageFromBranch = async (branchName, idx) => {
-        const current = [...getBranchCages(branchName)];
-        if (current.length <= 1) return alert("يجب بقاء منصة واحدة على الأقل في الفرع.");
-        if (!confirm("هل تريد حذف هذه المنصة؟")) return;
-        current.splice(idx, 1);
-        const updatedBranchCages = { ...(settingsData.branchCages || {}), [branchName]: current };
-
-        if (await persistTenantSettings({ branchCages: updatedBranchCages })) {
-            settingsData.branchCages = updatedBranchCages;
-            renderBranchCagesOnly();
-            renderLiveCages();
-        }
-    };
-
-    // دوال أنواع السيارات وأزمنتها
-    window.addVehicleTypeItem = async () => {
-        const name = document.getElementById('newVehNameInput').value.trim();
-        const mins = Number(document.getElementById('newVehMinsInput').value) || 15;
-        if (!name) return alert("يرجى كتابة نوع السيارة.");
-        if (settingsData.vehicleTypes.includes(name)) return alert("نوع السيارة مسجل بالفعل.");
-
-        const updatedVeh = [...settingsData.vehicleTypes, name];
-        const updatedMins = { ...(settingsData.vehicleAlertMinutes || {}), [name]: mins };
-
-        if (await persistTenantSettings({ vehicleTypes: updatedVeh, vehicleAlertMinutes: updatedMins })) {
-            settingsData.vehicleTypes = updatedVeh;
-            settingsData.vehicleAlertMinutes = updatedMins;
-            document.getElementById('newVehNameInput').value = "";
-            renderSettingsSection();
-        }
-    };
-
-    window.editVehicleTypeItem = async (idx) => {
-        const oldName = settingsData.vehicleTypes[idx];
-        const oldMins = (settingsData.vehicleAlertMinutes && settingsData.vehicleAlertMinutes[oldName]) || 15;
-        const newName = prompt("تعديل اسم نوع السيارة:", oldName);
-        if (!newName || !newName.trim()) return;
-        const newMinsStr = prompt(`تعديل الزمن القياسي بالدقائق لـ (${newName.trim()}):`, String(oldMins));
-        const newMins = Number(newMinsStr) || oldMins;
-
-        const updatedVeh = [...settingsData.vehicleTypes];
-        updatedVeh[idx] = newName.trim();
-
-        const updatedMins = { ...(settingsData.vehicleAlertMinutes || {}) };
-        delete updatedMins[oldName];
-        updatedMins[newName.trim()] = newMins;
-
-        if (await persistTenantSettings({ vehicleTypes: updatedVeh, vehicleAlertMinutes: updatedMins })) {
-            settingsData.vehicleTypes = updatedVeh;
-            settingsData.vehicleAlertMinutes = updatedMins;
-            renderSettingsSection();
-        }
-    };
-
-    window.removeVehicleTypeItem = async (idx) => {
-        if (settingsData.vehicleTypes.length <= 1) return alert("يجب بقاء نوع سيارة واحد على الأقل.");
-        const name = settingsData.vehicleTypes[idx];
-        const updatedVeh = settingsData.vehicleTypes.filter((_, i) => i !== idx);
-        const updatedMins = { ...(settingsData.vehicleAlertMinutes || {}) };
-        delete updatedMins[name];
-
-        if (await persistTenantSettings({ vehicleTypes: updatedVeh, vehicleAlertMinutes: updatedMins })) {
-            settingsData.vehicleTypes = updatedVeh;
-            settingsData.vehicleAlertMinutes = updatedMins;
-            renderSettingsSection();
-        }
-    };
-
-    window.saveGeneralTimers = async () => {
-        const graceMinutes = Number(document.getElementById('setGraceMins').value) || 20;
-        const avgUnloadMinutesPerCage = Number(document.getElementById('setAvgUnloadMins').value) || 15;
-        if (await persistTenantSettings({ graceMinutes, avgUnloadMinutesPerCage })) {
-            settingsData.graceMinutes = graceMinutes;
-            settingsData.avgUnloadMinutesPerCage = avgUnloadMinutesPerCage;
-            alert("✅ تم حفظ إعدادات التوقيت بنجاح.");
-        }
-    };
-
-    window.renderQrCards = () => {
-        const base = document.getElementById('basePortalUrlInput').value.trim();
-        const grid = document.getElementById('qrCardsGrid');
-        const L = settingsData.customLabels || DEFAULT_LABELS;
-        const branchesToShow = (currentUserAssignedBranch && currentUserAssignedBranch !== "ALL")
-            ? [currentUserAssignedBranch]
-            : settingsData.branches;
-
-        grid.innerHTML = branchesToShow.map(b => {
-            const supLink = `${base}?tenant=${encodeURIComponent(window.currentTenantId)}&branch=${encodeURIComponent(b)}`;
-            const visLink = `${base}?tenant=${encodeURIComponent(window.currentTenantId)}&branch=${encodeURIComponent(b)}&mode=visitor`;
-            const qrSupImg = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(supLink)}`;
-            return `
-                <div class="qr-card">
-                    <h4 style="margin:0; color:var(--primary); font-weight:800;">📍 فرع ${b}</h4>
-                    <img src="${qrSupImg}" alt="QR ${b}">
-                    <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">
-                        <a href="${supLink}" target="_blank" class="btn btn-success" style="justify-content:center; text-decoration:none;">🚚 رابط ${L.supplier}</a>
-                        <a href="${visLink}" target="_blank" class="btn btn-primary" style="justify-content:center; text-decoration:none;">🪪 رابط الزوار</a>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    };
-
-    window.exportDeliveriesCSV = () => {
-        const L = settingsData.customLabels || DEFAULT_LABELS;
-        const headers = ["رقم الرسالة", "الفرع", "التاريخ", L.supplierCode, L.supplier, L.po, "الإدارة", "القسم", "نوع السيارة", "العملية", "السائق", "هاتف السائق", L.cage, "الحالة"];
-        const rows = allDeliveries.map(d => [
-            d.bookingCode, d.branch, d.date, d.supplierCode, d.company, d.poNumber, d.deptName, d.sectionCode,
-            d.confirmedVehicleType || d.vehicleType, d.operationType, d.name, d.phone, d.assignedCage || "", d.status
-        ]);
-        downloadCSV(headers, rows, `Deliveries_${document.getElementById('globalDateFilter').value}.csv`);
-    };
-
-    window.exportVisitsCSV = () => {
-        const headers = ["الفرع", "التاريخ", "الوردية", "الاسم", "الهاتف", "البطاقة", "الشركة", "الغرض", "الدخول", "الخروج"];
-        const rows = allVisits.map(v => [
-            v.branch, v.date, v.shift, v.name, v.phone, v.idNumber, v.company, v.purpose, v.checkIn, v.checkOut
-        ]);
-        downloadCSV(headers, rows, `Visits_${document.getElementById('globalDateFilter').value}.csv`);
-    };
-
-    function downloadCSV(headers, rows, filename) {
-        const csvContent = "\uFEFF" + [headers, ...rows].map(r => r.map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(",")).join("\n");
-        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = filename;
-        link.click();
-    }
-</script>
-</body>
-</html>
