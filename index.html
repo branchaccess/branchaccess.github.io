@@ -253,7 +253,7 @@
         </button>
         <button type="button" class="nav-item" id="btnModeTrack" onclick="switchMode('TRACK')">
             <span>📺</span>
-            <span>متابعة الطابور الحي</span>
+            <span>متابعة الدور</span>
         </button>
         <button type="button" class="nav-item" id="btnModeVisitor" onclick="switchMode('VISITOR')">
             <span>🪪</span>
@@ -459,7 +459,7 @@
                     <div class="ticket-code" id="ticketBookingCode">----</div>
                     <div id="ticketDetailsText" style="font-size:13px; color:#e2e8f0; margin-bottom:14px; line-height:1.7;"></div>
                     <div style="display:flex; flex-direction:column; gap:8px;">
-                        <button class="btn btn-primary" onclick="goToLiveQueueWithCode()">📺 متابعة دوري الآن في الطابور الحي</button>
+                        <button class="btn btn-primary" onclick="goToLiveQueueWithCode()">📺 متابعة دوري الآن</button>
                         <a id="ticketEmailBtn" href="#" style="display:none; text-decoration:none; background:#0d9488; color:#fff; padding:11px; border-radius:12px; font-size:14px; font-weight:800;">📧 إرسال نسخة التذكرة لبريدي الإلكتروني المسجل</a>
                         <button class="btn" style="background:#334155; color:#fff;" onclick="resetWizardForNewBooking()">+ تسجيل حجز جديد</button>
                     </div>
@@ -467,10 +467,10 @@
             </div>
         </section>
 
-        <!-- ================= 2. متابعة الطابور الحي ================= -->
+        <!-- ================= 2. متابعة الدور ================= -->
         <section id="secLiveTrack" style="display:none;">
             <div class="card">
-                <h3>📺 شاشة متابعة الطابور الحي والمنصات</h3>
+                <h3>📺 شاشة متابعة الدور والاستلامات</h3>
                 <div class="grid-3" style="margin-bottom:14px;">
                     <div>
                         <label>اختر الفرع</label>
@@ -486,7 +486,7 @@
                     </div>
                 </div>
 
-                <!-- ملخص المنتظرين بالدور ووقت الانتظار في الطابور الحي -->
+                <!-- ملخص المنتظرين بالدور ووقت الانتظار -->
                 <div class="wait-tabs-grid" style="margin-bottom:14px;">
                     <div class="wait-tab-card">
                         <div class="wait-tab-label">⏳ المنتظرين بالدور حالياً</div>
@@ -735,7 +735,7 @@
             const estimatedWaitMins = Math.ceil((totalInLine * avgPerSupplier) / parallelSlots);
 
             document.getElementById('preQueueWaitingCount').textContent =
-                totalInLine === 0 ? "0 (متاح فوراً)" : `${waitingCount} منتظر (+${busyCagesCount} بالمنصة)`;
+                totalInLine === 0 ? "0 (متاح فوراً)" : `${waitingCount} منتظر (+${busyCagesCount} جاري الاستلام)`;
             document.getElementById('preQueueWaitTime').textContent =
                 formatDurationArabic(estimatedWaitMins);
         }, (err) => {
@@ -1155,7 +1155,7 @@
         const totalWaitMins = Math.ceil((totalQueueLoad * avgPerSupplier) / parallelSlots);
 
         document.getElementById('liveQueueWaitingCount').textContent =
-            totalQueueLoad === 0 ? "0 مورد" : `${waitingOnlyCount} منتظر / ${activeOnDockCount} بالمنصة`;
+            totalQueueLoad === 0 ? "0 مورد" : `${waitingOnlyCount} منتظر / ${activeOnDockCount} جاري الاستلام`;
         document.getElementById('liveQueueTotalWaitTime').textContent =
             formatDurationArabic(totalWaitMins);
 
@@ -1164,7 +1164,7 @@
         );
 
         if (!filtered.length) {
-            container.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b; font-weight:700;">لا توجد سيارات في الطابور حالياً لهذا الفرع والتاريخ.</div>`;
+            container.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b; font-weight:700;">لا توجد سيارات في الدور حالياً لهذا الفرع والتاريخ.</div>`;
             return;
         }
 
