@@ -43,6 +43,16 @@
             margin-bottom: 18px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
+        .sidebar-brand img.company-logo-img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            border-radius: 14px;
+            background: #fff;
+            padding: 4px;
+            margin: 0 auto 8px;
+            display: none;
+        }
         .sidebar-brand h1 { margin: 0; font-size: 19px; font-weight: 800; color: #38bdf8; }
         .sidebar-brand p { margin: 5px 0 0; font-size: 11.5px; color: #94a3b8; line-height: 1.5; }
 
@@ -152,6 +162,42 @@
         .grid-3 { display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr; gap: 12px; }
         @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
+        /* تبويبات المنتظرين بالدور ووقت الانتظار */
+        .wait-tabs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 14px 0 4px;
+        }
+        .wait-tab-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            border: 1.5px solid #bfdbfe;
+            border-radius: 14px;
+            padding: 12px 14px;
+            text-align: center;
+        }
+        .wait-tab-card.time-card {
+            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+            border-color: #5eead4;
+        }
+        .wait-tab-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+        .wait-tab-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .wait-tab-sub {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
         label { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 4px; }
         .form-control { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 11px; font-size: 13.5px; font-weight: 600; background: #f8fafc; }
         .form-control:focus { outline: none; border-color: var(--accent); background: #fff; }
@@ -186,6 +232,7 @@
 <!-- شريط علوي للموبايل: زر القائمة على أقصى اليمين -->
 <div class="mobile-topbar">
     <button type="button" class="menu-toggle-btn" onclick="toggleMobileSidebar()">☰ القائمة</button>
+    <img id="mobileCompanyLogo" src="" alt="" style="width:28px; height:28px; object-fit:contain; border-radius:6px; background:#fff; padding:2px; display:none;">
     <div style="font-weight:800; font-size:15px; color:#38bdf8;" id="mobileCompanyName">Smart Access Portal</div>
 </div>
 
@@ -194,6 +241,7 @@
 <!-- القائمة الجانبية على أقصى اليمين (Sidebar) -->
 <aside class="sidebar" id="appSidebar">
     <div class="sidebar-brand">
+        <img id="portalCompanyLogo" class="company-logo-img" src="" alt="شعار الشركة">
         <h1 id="portalCompanyName">Smart Access Portal</h1>
         <p id="portalSubtitle">منظومة حجز مواعيد الاستلام وتسجيل الزوار الذكية</p>
     </div>
@@ -221,6 +269,10 @@
 <!-- المحتوى الرئيسي -->
 <main class="main-wrapper">
     <div class="container">
+        <div id="defaultTenantWarning" class="alert-box alert-warn" style="display:none;">
+            ⚠️ <strong>تنبيه:</strong> تم فتح الرابط العام للبوابة بدون تحديد رابط شركة. لربط الحجوزات باسم الشركة ومحفظتها، يرجى الدخول عبر الرابط الخاص بالشركة (<code>?tenant=معرف_الشركة</code>).
+        </div>
+
         <!-- ================= 1. نموذج حجز الموردين (نظام 3 شاشات) ================= -->
         <section id="secSupplierForm">
             <div class="card">
@@ -243,11 +295,11 @@
                         <div class="grid-2" style="margin-bottom:12px;">
                             <div>
                                 <label>الفرع المستلم *</label>
-                                <select id="supBranch" class="form-control" required></select>
+                                <select id="supBranch" class="form-control" onchange="refreshPreBookingQueueStats()" required></select>
                             </div>
                             <div>
                                 <label>تاريخ الحضور *</label>
-                                <select id="supDate" class="form-control" onchange="checkCutoffRule()" required></select>
+                                <select id="supDate" class="form-control" onchange="checkCutoffRule(); refreshPreBookingQueueStats();" required></select>
                             </div>
                         </div>
 
@@ -379,6 +431,20 @@
                             </div>
                         </div>
 
+                        <!-- تبويبات حالة الطابور قبل تأكيد الحجز -->
+                        <div class="wait-tabs-grid" id="preBookingQueueStats">
+                            <div class="wait-tab-card">
+                                <div class="wait-tab-label">⏳ المنتظرين بالدور</div>
+                                <div class="wait-tab-value" id="preQueueWaitingCount">0 مورد</div>
+                                <div class="wait-tab-sub" id="preQueueBranchDateHint">في الفرع والتاريخ المحدد</div>
+                            </div>
+                            <div class="wait-tab-card time-card">
+                                <div class="wait-tab-label">⏱️ وقت الانتظار</div>
+                                <div class="wait-tab-value" id="preQueueWaitTime">0 دقيقة</div>
+                                <div class="wait-tab-sub">الوقت التقديري لدخول دورك</div>
+                            </div>
+                        </div>
+
                         <div class="wizard-nav">
                             <button type="button" class="btn btn-prev" onclick="goToWizardStep(2)">➡️ السابق</button>
                             <button type="submit" class="btn btn-supplier" id="submitSupBtn">✅ تأكيد الحجز واستخراج رقم الرسالة</button>
@@ -415,6 +481,21 @@
                         <input type="text" id="trackSearchInput" class="form-control" placeholder="اكتب رقم الرسالة..." oninput="renderPublicQueue()">
                     </div>
                 </div>
+
+                <!-- ملخص المنتظرين بالدور ووقت الانتظار في الطابور الحي -->
+                <div class="wait-tabs-grid" style="margin-bottom:14px;">
+                    <div class="wait-tab-card">
+                        <div class="wait-tab-label">⏳ المنتظرين بالدور حالياً</div>
+                        <div class="wait-tab-value" id="liveQueueWaitingCount">0 مورد</div>
+                        <div class="wait-tab-sub">إجمالي السيارات النشطة بالفرع</div>
+                    </div>
+                    <div class="wait-tab-card time-card">
+                        <div class="wait-tab-label">⏱️ وقت الانتظار الكلي</div>
+                        <div class="wait-tab-value" id="liveQueueTotalWaitTime">0 دقيقة</div>
+                        <div class="wait-tab-sub">متوسط الزمن بين الموردين بالدور</div>
+                    </div>
+                </div>
+
                 <div id="publicQueueContainer"></div>
             </div>
         </section>
@@ -489,6 +570,7 @@
     let compressedSupImg = "";
     let compressedVisImg = "";
     let unsubPublicQueue = null;
+    let unsubPreBookingQueue = null;
     let publicQueueItems = [];
     let lastCreatedBookingCode = "";
     let currentWizardStep = 1;
@@ -512,13 +594,26 @@
 
     let portalSettings = {
         companyName: "Smart Access Portal",
+        companyLogo: "",
         branches: ["الفرع الرئيسي"],
         departments: [...DEFAULT_DEPARTMENTS],
         customLabels: { ...DEFAULT_LABELS },
         vehicleTypes: ["جامبو", "دبابة", "فان", "ثلثين / تريلا", "بدون سيارة أو ملاكي"],
         overrideSecretSalt: "73",
-        oneTimePoOverrides: {}
+        oneTimePoOverrides: {},
+        avgUnloadMinutesPerCage: 15,
+        cagesCount: 2
     };
+
+    function formatDurationArabic(totalMinutes) {
+        const mins = Math.max(0, Math.round(totalMinutes));
+        if (mins === 0) return "فوري (0 دقيقة)";
+        if (mins < 60) return `${mins} دقيقة`;
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        const hText = h === 1 ? "ساعة" : (h === 2 ? "ساعتان" : `${h} ساعات`);
+        return m > 0 ? `${hText} و ${m} دقيقة` : hText;
+    }
 
     // ==================== دالة جلب تسعيرة التسجيل الديناميكية ====================
     async function getEffectiveRegistrationCosts(tenantData) {
@@ -600,6 +695,45 @@
             if (step === targetStep) pillEl.classList.add('active');
             else if (step < targetStep) pillEl.classList.add('done');
         });
+
+        if (targetStep === 3) {
+            refreshPreBookingQueueStats();
+        }
+    };
+
+    window.refreshPreBookingQueueStats = () => {
+        if (unsubPreBookingQueue) unsubPreBookingQueue();
+        const branch = document.getElementById('supBranch').value;
+        const date = document.getElementById('supDate').value;
+        if (!branch || !date) return;
+
+        document.getElementById('preQueueBranchDateHint').textContent = `${branch} — ${date}`;
+
+        const q = query(
+            collection(db, "supplier_deliveries"),
+            where("tenantId", "==", tenantId),
+            where("branch", "==", branch),
+            where("date", "==", date)
+        );
+
+        unsubPreBookingQueue = onSnapshot(q, (snap) => {
+            let waitingCount = 0;
+            snap.forEach(d => {
+                const st = d.data().status;
+                if (["WAITING", "CALLED", "RECEIVING", "PAUSED"].includes(st)) {
+                    waitingCount++;
+                }
+            });
+
+            const avgPerSupplier = Math.max(5, Number(portalSettings.avgUnloadMinutesPerCage) || 15);
+            const parallelSlots = Math.max(1, Number(portalSettings.cagesCount) || 1);
+            const estimatedWaitMins = Math.ceil((waitingCount * avgPerSupplier) / parallelSlots);
+
+            document.getElementById('preQueueWaitingCount').textContent =
+                waitingCount === 0 ? "0 (لا يوجد انتظار)" : `${waitingCount} مورد`;
+            document.getElementById('preQueueWaitTime').textContent =
+                formatDurationArabic(estimatedWaitMins);
+        });
     };
 
     window.resetWizardForNewBooking = () => {
@@ -608,6 +742,7 @@
         document.getElementById('wizardStepperBar').style.display = 'grid';
         document.getElementById('bookingSuccessTicket').style.display = 'none';
         checkCutoffRule();
+        refreshPreBookingQueueStats();
         goToWizardStep(1);
     };
 
@@ -623,6 +758,10 @@
     };
 
     async function initPortal() {
+        if (tenantId === "default") {
+            document.getElementById('defaultTenantWarning').style.display = 'block';
+        }
+
         try {
             const tSnap = await getDoc(doc(db, "tenants", tenantId));
             if (tSnap.exists() && tSnap.data().companyName) {
@@ -633,17 +772,29 @@
             if (sSnap.exists()) {
                 const d = sSnap.data();
                 if (d.companyName) portalSettings.companyName = d.companyName;
+                if (d.companyLogo) portalSettings.companyLogo = d.companyLogo;
                 if (d.branches && d.branches.length) portalSettings.branches = d.branches.map(b => typeof b === 'string' ? b : b.name);
                 if (d.departments && d.departments.length) portalSettings.departments = d.departments;
                 if (d.customLabels) portalSettings.customLabels = { ...DEFAULT_LABELS, ...d.customLabels };
                 if (d.vehicleTypes && d.vehicleTypes.length) portalSettings.vehicleTypes = d.vehicleTypes.map(v => typeof v === 'string' ? v : v.name);
                 if (d.overrideSecretSalt) portalSettings.overrideSecretSalt = String(d.overrideSecretSalt);
                 if (d.oneTimePoOverrides) portalSettings.oneTimePoOverrides = d.oneTimePoOverrides;
+                if (d.avgUnloadMinutesPerCage) portalSettings.avgUnloadMinutesPerCage = Number(d.avgUnloadMinutesPerCage);
+                if (d.cages && d.cages.length) portalSettings.cagesCount = d.cages.length;
             }
         } catch (e) { console.log(e); }
 
         document.getElementById('portalCompanyName').textContent = portalSettings.companyName;
         document.getElementById('mobileCompanyName').textContent = portalSettings.companyName;
+
+        if (portalSettings.companyLogo) {
+            const sideLogo = document.getElementById('portalCompanyLogo');
+            const mobLogo = document.getElementById('mobileCompanyLogo');
+            sideLogo.src = portalSettings.companyLogo;
+            sideLogo.style.display = 'block';
+            mobLogo.src = portalSettings.companyLogo;
+            mobLogo.style.display = 'inline-block';
+        }
 
         const L = portalSettings.customLabels;
         document.getElementById('tabSupplierText').textContent = `حجز موعد (${L.supplier})`;
@@ -668,6 +819,7 @@
             <option value="${getDateIso(2)}">بعد غد (${getDateIso(2)})</option>
         `;
         checkCutoffRule();
+        refreshPreBookingQueueStats();
 
         const deptSel = document.getElementById('supDept');
         deptSel.innerHTML = portalSettings.departments.map((d, idx) => `<option value="${idx}">${d.name}</option>`).join('');
@@ -977,6 +1129,17 @@
         const container = document.getElementById('publicQueueContainer');
         const q = document.getElementById('trackSearchInput').value.trim().toLowerCase();
         const activeItems = publicQueueItems.filter(x => !["COMPLETED", "EXPIRED", "REJECTED"].includes(x.status));
+
+        const avgPerSupplier = Math.max(5, Number(portalSettings.avgUnloadMinutesPerCage) || 15);
+        const parallelSlots = Math.max(1, Number(portalSettings.cagesCount) || 1);
+        const waitingOnlyCount = activeItems.filter(x => x.status === "WAITING").length;
+        const totalWaitMins = Math.ceil((waitingOnlyCount * avgPerSupplier) / parallelSlots);
+
+        document.getElementById('liveQueueWaitingCount').textContent =
+            waitingOnlyCount === 0 ? "0 مورد" : `${waitingOnlyCount} مورد`;
+        document.getElementById('liveQueueTotalWaitTime').textContent =
+            formatDurationArabic(totalWaitMins);
+
         const filtered = activeItems.filter(x =>
             !q || String(x.bookingCode).includes(q) || String(x.company || '').toLowerCase().includes(q)
         );
@@ -986,8 +1149,15 @@
             return;
         }
 
-        container.innerHTML = filtered.map((item, idx) => {
-            let statusText = `⏳ في الانتظار (الترتيب: ${idx + 1})`;
+        container.innerHTML = filtered.map((item) => {
+            const fullIndex = activeItems.findIndex(x => x.id === item.id);
+            const aheadCount = Math.max(0, fullIndex);
+            const estWaitForThisItem = Math.ceil((aheadCount * avgPerSupplier) / parallelSlots);
+            const waitSubInfo = aheadCount === 0
+                ? "دورك التالي مباشرة"
+                : `يسبقك ${aheadCount} مورد — وقت الانتظار المتوقع: ${formatDurationArabic(estWaitForThisItem)}`;
+
+            let statusText = `⏳ في الانتظار (الترتيب: ${fullIndex + 1})`;
             let badgeStyle = "background:#fef3c7; color:#92400e;";
             let cardClass = "";
 
@@ -1009,6 +1179,7 @@
                     <div>
                         <div style="font-size:18px; font-weight:800; color:var(--primary); font-family:monospace;">#${item.bookingCode} — ${item.company}</div>
                         <div style="font-size:12px; color:#64748b;">${item.deptName || ''} | ${item.vehicleType} (${item.trucksCount || 1} سيارة / ${item.palletsCount || 0} بالتة)</div>
+                        ${item.status === "WAITING" ? `<div style="font-size:11.5px; color:#0f766e; font-weight:800; margin-top:4px;">⏱️ ${waitSubInfo}</div>` : ''}
                     </div>
                     <span class="badge" style="${badgeStyle}">${statusText}</span>
                 </div>
