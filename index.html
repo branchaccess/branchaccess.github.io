@@ -536,7 +536,8 @@
                         </div>
                         <div>
                             <label>الغرض من الزيارة *</label>
-                            <input type="text" id="visPurpose" class="form-control" placeholder="مثال: صيانة / اجتماع / مراجعة" required>
+                            <select id="visPurposeSelect" class="form-control" onchange="toggleCustomVisitorPurpose()" required></select>
+                            <input type="text" id="visPurposeOther" class="form-control" style="display:none; margin-top:8px;" placeholder="اكتب الغرض من الزيارة هنا...">
                         </div>
                     </div>
                     <div style="margin-bottom:16px;">
@@ -596,6 +597,14 @@
         { code: "8", name: "Exceptions - Fresh Food .8", isFreshDept2: true, sections: ["80"] }
     ];
 
+    const DEFAULT_VISITOR_PURPOSES = [
+        "اجتماع عمل / مقابلة",
+        "صيانة وإصلاحات",
+        "مراجعة حسابات / فواتير",
+        "زيارة إدارية / تفتيش",
+        "توصيل طرود / مستندات"
+    ];
+
     let portalSettings = {
         companyName: "Smart Access Portal",
         companyLogo: "",
@@ -603,6 +612,7 @@
         departments: [...DEFAULT_DEPARTMENTS],
         customLabels: { ...DEFAULT_LABELS },
         vehicleTypes: ["جامبو", "دبابة", "فان", "ثلثين / تريلا", "بدون سيارة أو ملاكي"],
+        visitorPurposes: [...DEFAULT_VISITOR_PURPOSES],
         overrideSecretSalt: "73",
         oneTimePoOverrides: {},
         avgUnloadMinutesPerCage: 15,
@@ -764,6 +774,31 @@
         document.getElementById('supRegistrarPhone').value = rPhone;
     };
 
+    window.toggleCustomVisitorPurpose = () => {
+        const selVal = document.getElementById('visPurposeSelect').value;
+        const otherInput = document.getElementById('visPurposeOther');
+        if (selVal === "__OTHER__") {
+            otherInput.style.display = "block";
+            otherInput.required = true;
+            otherInput.focus();
+        } else {
+            otherInput.style.display = "none";
+            otherInput.required = false;
+            otherInput.value = "";
+        }
+    };
+
+    function renderVisitorPurposesDropdown() {
+        const sel = document.getElementById('visPurposeSelect');
+        const list = Array.isArray(portalSettings.visitorPurposes) && portalSettings.visitorPurposes.length
+            ? portalSettings.visitorPurposes
+            : DEFAULT_VISITOR_PURPOSES;
+
+        sel.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join('') +
+            `<option value="__OTHER__">أخرى (اكتب الغرض)...</option>`;
+        toggleCustomVisitorPurpose();
+    }
+
     async function initPortal() {
         if (tenantId === "default") {
             document.getElementById('defaultTenantWarning').style.display = 'block';
@@ -784,6 +819,7 @@
                 if (d.departments && d.departments.length) portalSettings.departments = d.departments;
                 if (d.customLabels) portalSettings.customLabels = { ...DEFAULT_LABELS, ...d.customLabels };
                 if (d.vehicleTypes && d.vehicleTypes.length) portalSettings.vehicleTypes = d.vehicleTypes.map(v => typeof v === 'string' ? v : v.name);
+                if (d.visitorPurposes && d.visitorPurposes.length) portalSettings.visitorPurposes = d.visitorPurposes;
                 if (d.overrideSecretSalt) portalSettings.overrideSecretSalt = String(d.overrideSecretSalt);
                 if (d.oneTimePoOverrides) portalSettings.oneTimePoOverrides = d.oneTimePoOverrides;
                 if (d.avgUnloadMinutesPerCage) portalSettings.avgUnloadMinutesPerCage = Number(d.avgUnloadMinutesPerCage);
@@ -836,6 +872,7 @@
         updateDeptSections();
 
         document.getElementById('supVehicle').innerHTML = portalSettings.vehicleTypes.map(v => `<option value="${v}">${v}</option>`).join('');
+        renderVisitorPurposesDropdown();
 
         if (initialMode === "visitor") switchMode('VISITOR');
         else if (initialMode === "track") switchMode('TRACK');
@@ -1209,6 +1246,17 @@
     document.getElementById('visitorRegForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('submitVisBtn');
+
+        const selPurpose = document.getElementById('visPurposeSelect').value;
+        const finalPurpose = selPurpose === "__OTHER__"
+            ? document.getElementById('visPurposeOther').value.trim()
+            : selPurpose;
+
+        if (!finalPurpose) {
+            alert("⚠️ يرجى تحديد أو كتابة الغرض من الزيارة.");
+            return;
+        }
+
         btn.disabled = true;
         btn.textContent = "جاري التسجيل...";
 
@@ -1245,7 +1293,7 @@
                 phone: document.getElementById('visPhone').value.trim(),
                 idNumber: document.getElementById('visIdNum').value.trim(),
                 company: document.getElementById('visCompany').value.trim(),
-                purpose: document.getElementById('visPurpose').value.trim(),
+                purpose: finalPurpose,
                 isSupplierAutoVisit: false,
                 checkIn: nowStr,
                 checkOut: "لم يخرج بعد",
@@ -1253,6 +1301,7 @@
             });
             alert("✅ تم تسجيل دخول الزائر بنجاح.");
             document.getElementById('visitorRegForm').reset();
+            toggleCustomVisitorPurpose();
             compressedVisImg = "";
         } catch (err) {
             alert("حدث خطأ: " + err.message);
