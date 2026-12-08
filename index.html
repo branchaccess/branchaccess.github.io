@@ -159,7 +159,7 @@
         .btn-next { flex: 1; background: var(--accent); color: #fff; }
 
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .grid-3 { display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
         @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
         /* تبويبات المنتظرين بالدور ووقت الانتظار */
@@ -187,7 +187,7 @@
             margin-bottom: 4px;
         }
         .wait-tab-value {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 800;
             color: #0f172a;
         }
@@ -471,10 +471,14 @@
         <section id="secLiveTrack" style="display:none;">
             <div class="card">
                 <h3>📺 شاشة متابعة الطابور الحي والمنصات</h3>
-                <div class="grid-2" style="margin-bottom:14px;">
+                <div class="grid-3" style="margin-bottom:14px;">
                     <div>
                         <label>اختر الفرع</label>
                         <select id="trackBranchSelect" class="form-control" onchange="listenLiveQueue()"></select>
+                    </div>
+                    <div>
+                        <label>التاريخ</label>
+                        <select id="trackDateSelect" class="form-control" onchange="listenLiveQueue()"></select>
                     </div>
                     <div>
                         <label>ابحث برقم الرسالة أو اسم الشركة</label>
@@ -550,14 +554,14 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { initializeFirestore, collection, query, where, getDocs, getDoc, setDoc, addDoc, updateDoc, doc, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-  const firebaseConfig = {
-  apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
-  authDomain: "branch-access-system.firebaseapp.com",
-  projectId: "branch-access-system",
-  storageBucket: "branch-access-system.firebasestorage.app",
-  messagingSenderId: "884088369182",
-  appId: "1:884088369182:web:683631d427d99a526f3e0f"
-};
+    const firebaseConfig = {
+        apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
+        authDomain: "branch-access-system.firebaseapp.com",
+        projectId: "branch-access-system",
+        storageBucket: "branch-access-system.firebasestorage.app",
+        messagingSenderId: "884088369182",
+        appId: "1:884088369182:web:683631d427d99a526f3e0f"
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
@@ -703,8 +707,8 @@
 
     window.refreshPreBookingQueueStats = () => {
         if (unsubPreBookingQueue) unsubPreBookingQueue();
-        const branch = document.getElementById('supBranch').value;
-        const date = document.getElementById('supDate').value;
+        const branch = (document.getElementById('supBranch').value || '').trim();
+        const date = (document.getElementById('supDate').value || '').trim();
         if (!branch || !date) return;
 
         document.getElementById('preQueueBranchDateHint').textContent = `${branch} — ${date}`;
@@ -712,27 +716,30 @@
         const q = query(
             collection(db, "supplier_deliveries"),
             where("tenantId", "==", tenantId),
-            where("branch", "==", branch),
             where("date", "==", date)
         );
 
         unsubPreBookingQueue = onSnapshot(q, (snap) => {
             let waitingCount = 0;
+            let busyCagesCount = 0;
             snap.forEach(d => {
-                const st = d.data().status;
-                if (["WAITING", "CALLED", "RECEIVING", "PAUSED"].includes(st)) {
-                    waitingCount++;
-                }
+                const data = d.data();
+                if ((data.branch || '').trim() !== branch) return;
+                if (data.status === "WAITING") waitingCount++;
+                else if (["CALLED", "RECEIVING", "PAUSED"].includes(data.status)) busyCagesCount++;
             });
 
+            const totalInLine = waitingCount + busyCagesCount;
             const avgPerSupplier = Math.max(5, Number(portalSettings.avgUnloadMinutesPerCage) || 15);
             const parallelSlots = Math.max(1, Number(portalSettings.cagesCount) || 1);
-            const estimatedWaitMins = Math.ceil((waitingCount * avgPerSupplier) / parallelSlots);
+            const estimatedWaitMins = Math.ceil((totalInLine * avgPerSupplier) / parallelSlots);
 
             document.getElementById('preQueueWaitingCount').textContent =
-                waitingCount === 0 ? "0 (لا يوجد انتظار)" : `${waitingCount} مورد`;
+                totalInLine === 0 ? "0 (متاح فوراً)" : `${waitingCount} منتظر (+${busyCagesCount} بالمنصة)`;
             document.getElementById('preQueueWaitTime').textContent =
                 formatDurationArabic(estimatedWaitMins);
+        }, (err) => {
+            console.error("PreQueue snapshot error:", err);
         });
     };
 
@@ -813,11 +820,14 @@
         });
 
         const dateSel = document.getElementById('supDate');
-        dateSel.innerHTML = `
+        const dateOptionsHtml = `
             <option value="${getDateIso(0)}">اليوم (${getDateIso(0)})</option>
             <option value="${getDateIso(1)}">غداً (${getDateIso(1)})</option>
             <option value="${getDateIso(2)}">بعد غد (${getDateIso(2)})</option>
         `;
+        dateSel.innerHTML = dateOptionsHtml;
+        document.getElementById('trackDateSelect').innerHTML = dateOptionsHtml;
+
         checkCutoffRule();
         refreshPreBookingQueueStats();
 
@@ -1101,27 +1111,34 @@
 
     window.goToLiveQueueWithCode = () => {
         document.getElementById('trackBranchSelect').value = document.getElementById('supBranch').value || portalSettings.branches[0];
+        document.getElementById('trackDateSelect').value = document.getElementById('supDate').value || getDateIso(0);
         document.getElementById('trackSearchInput').value = lastCreatedBookingCode;
         switchMode('TRACK');
     };
 
     window.listenLiveQueue = () => {
         if (unsubPublicQueue) unsubPublicQueue();
-        const branch = document.getElementById('trackBranchSelect').value;
-        const today = getDateIso(0);
+        const branch = (document.getElementById('trackBranchSelect').value || '').trim();
+        const selectedDate = (document.getElementById('trackDateSelect')?.value || getDateIso(0)).trim();
 
         const q = query(
             collection(db, "supplier_deliveries"),
             where("tenantId", "==", tenantId),
-            where("branch", "==", branch),
-            where("date", "==", today)
+            where("date", "==", selectedDate)
         );
 
         unsubPublicQueue = onSnapshot(q, (snap) => {
             publicQueueItems = [];
-            snap.forEach(d => publicQueueItems.push({ id: d.id, ...d.data() }));
+            snap.forEach(d => {
+                const item = { id: d.id, ...d.data() };
+                if ((item.branch || '').trim() === branch) {
+                    publicQueueItems.push(item);
+                }
+            });
             publicQueueItems.sort((a, b) => (a.registeredAtMs || 0) - (b.registeredAtMs || 0));
             renderPublicQueue();
+        }, (err) => {
+            console.error("LiveQueue snapshot error:", err);
         });
     };
 
@@ -1133,10 +1150,12 @@
         const avgPerSupplier = Math.max(5, Number(portalSettings.avgUnloadMinutesPerCage) || 15);
         const parallelSlots = Math.max(1, Number(portalSettings.cagesCount) || 1);
         const waitingOnlyCount = activeItems.filter(x => x.status === "WAITING").length;
-        const totalWaitMins = Math.ceil((waitingOnlyCount * avgPerSupplier) / parallelSlots);
+        const activeOnDockCount = activeItems.filter(x => ["CALLED", "RECEIVING", "PAUSED"].includes(x.status)).length;
+        const totalQueueLoad = waitingOnlyCount + activeOnDockCount;
+        const totalWaitMins = Math.ceil((totalQueueLoad * avgPerSupplier) / parallelSlots);
 
         document.getElementById('liveQueueWaitingCount').textContent =
-            waitingOnlyCount === 0 ? "0 مورد" : `${waitingOnlyCount} مورد`;
+            totalQueueLoad === 0 ? "0 مورد" : `${waitingOnlyCount} منتظر / ${activeOnDockCount} بالمنصة`;
         document.getElementById('liveQueueTotalWaitTime').textContent =
             formatDurationArabic(totalWaitMins);
 
@@ -1145,7 +1164,7 @@
         );
 
         if (!filtered.length) {
-            container.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b; font-weight:700;">لا توجد سيارات في الطابور حالياً لهذا الفرع.</div>`;
+            container.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b; font-weight:700;">لا توجد سيارات في الطابور حالياً لهذا الفرع والتاريخ.</div>`;
             return;
         }
 
