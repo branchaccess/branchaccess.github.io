@@ -119,6 +119,7 @@
                 <label>كلمة المرور</label>
                 <input type="password" id="supPass" class="form-control" required>
             </div>
+            <div id="superLoginError" style="display:none; color:#dc2626; font-size:12px; font-weight:800; background:#fef2f2; border:1px solid #fca5a5; padding:8px; border-radius:8px; margin-bottom:12px;"></div>
             <button type="submit" id="supLoginBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">دخول الإدارة العليا</button>
             <button type="button" onclick="resetSuperAdminPassword()" style="background:none; border:none; color:#2563eb; font-size:12px; font-weight:800; margin-top:12px; cursor:pointer; text-decoration:underline; width:100%;">
                 نسيت كلمة المرور؟ إرسال رابط إعادة تعيين
@@ -379,26 +380,39 @@
     };
 
     onAuthStateChanged(auth, async (user) => {
+        const errBox = document.getElementById('superLoginError');
         if (user) {
             const email = user.email.toLowerCase();
             try {
                 const supSnap = await getDoc(doc(db, "super_admins", email));
                 if (!supSnap.exists() || supSnap.data().isActive === false) {
-                    alert("⛔ غير مصرح لهذا الحساب بالدخول إلى لوحة الإدارة العليا.");
-                    await signOut(auth);
+                    if (unsubTenants) unsubTenants();
+                    document.getElementById('superMain').style.display = 'none';
+                    document.getElementById('superLoginOverlay').style.display = 'flex';
+                    if (errBox) {
+                        errBox.textContent = `ℹ️ الحساب المفتوح حالياً (${email}) خاص بشركة وليس سوبر أدمن. سجل الدخول بحساب مالك المنصة هنا.`;
+                        errBox.style.display = 'block';
+                    }
                     return;
                 }
+                if (errBox) errBox.style.display = 'none';
                 document.getElementById('superAdminLabel').textContent = `👑 مالك المنصة: ${email}`;
                 document.getElementById('superLoginOverlay').style.display = 'none';
                 document.getElementById('superMain').style.display = 'block';
                 await loadGlobalPricing();
                 listenToTenants();
             } catch (err) {
-                alert("⛔ خطأ في التحقق من صلاحية السوبر أدمن: " + err.message);
-                await signOut(auth);
+                if (unsubTenants) unsubTenants();
+                document.getElementById('superMain').style.display = 'none';
+                document.getElementById('superLoginOverlay').style.display = 'flex';
+                if (errBox) {
+                    errBox.textContent = "⛔ خطأ في التحقق من صلاحية السوبر أدمن: " + err.message;
+                    errBox.style.display = 'block';
+                }
             }
         } else {
             if (unsubTenants) unsubTenants();
+            if (errBox) errBox.style.display = 'none';
             document.getElementById('superLoginOverlay').style.display = 'flex';
             document.getElementById('superMain').style.display = 'none';
         }
