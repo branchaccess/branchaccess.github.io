@@ -38,8 +38,8 @@
             .admin-sidebar.open { right: 0; }
         }
         .sidebar-brand { padding: 22px 18px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .sidebar-logo { width: 68px; height: 68px; border-radius: 18px; background: #fff; margin: 0 auto 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-        .sidebar-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .sidebar-logo { width: 72px; height: 72px; border-radius: 18px; background: #fff; margin: 0 auto 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(56,189,248,0.35); }
+        .sidebar-logo img { width: 100%; height: 100%; object-fit: contain; }
         .sidebar-brand h3 { margin: 0; font-size: 16px; font-weight: 800; color: #38bdf8; }
         .sidebar-brand small { color: #94a3b8; font-size: 11px; }
         .role-pill-sidebar { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 800; background: rgba(56,189,248,0.18); color: #38bdf8; }
@@ -130,7 +130,7 @@
 
         .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
         .modal-backdrop.open { display: flex; }
-        .modal-box { background: #fff; width: 100%; max-width: 520px; border-radius: 18px; padding: 20px; box-shadow: 0 20px 35px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
+        .modal-box { background: #fff; width: 100%; max-width: 540px; border-radius: 18px; padding: 20px; box-shadow: 0 20px 35px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
 
         .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px; }
         .qr-card { border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 16px; text-align: center; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
@@ -144,6 +144,12 @@
         @media (max-width: 850px) { .dept-add-grid { grid-template-columns: 1fr; } }
 
         .dept-item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 14px; border-radius: 12px; }
+
+        .perms-box { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; margin: 10px 0; }
+        .perms-box-title { font-size: 12px; font-weight: 800; color: #1e3a8a; margin-bottom: 8px; }
+        .perms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+        .perm-check-label { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--text-main); cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .perm-check-label:hover { border-color: var(--accent); background: #eff6ff; }
     </style>
 </head>
 <body>
@@ -177,7 +183,7 @@
     <aside class="admin-sidebar" id="adminSidebar">
         <div class="sidebar-brand">
             <div class="sidebar-logo">
-                <img src="logo.png" alt="Logo" onerror="this.style.display='none'; document.getElementById('adminLogoFallback').style.display='flex';">
+                <img id="sidebarLogoImg" src="logo.png" alt="Logo" onerror="this.style.display='none'; document.getElementById('adminLogoFallback').style.display='flex';">
                 <span id="adminLogoFallback" style="display:none; width:100%; height:100%; align-items:center; justify-content:center; font-size:28px;">🚚</span>
             </div>
             <h3 id="sidebarCompanyTitle">Smart Access</h3>
@@ -189,9 +195,9 @@
             <button class="nav-item active" id="tabBtnDeliveries" onclick="switchAdminTab('DELIVERIES')">🚚 <span id="navDeliveriesLabel">طابور الموردين والـ Cages</span></button>
             <button class="nav-item" id="tabBtnVisits" onclick="switchAdminTab('VISITS')">🪪 سجل الزوار والبوابة</button>
             <button class="nav-item" id="tabBtnSuppliers" onclick="switchAdminTab('SUPPLIERS')">🏢 <span id="navSuppliersLabel">قاعدة الموردين والحظر</span></button>
-            <button class="nav-item owner-only-el" id="tabBtnOverrides" onclick="switchAdminTab('OVERRIDES')">🔑 أكواد الاستثناء (بعد 12 ظ)</button>
-            <button class="nav-item owner-only-el" id="tabBtnTeam" onclick="switchAdminTab('TEAM')">👥 فريق العمل والصلاحيات</button>
-            <button class="nav-item owner-only-el" id="tabBtnSettings" onclick="switchAdminTab('SETTINGS')">⚙️ الفروع والإدارات والمسميات</button>
+            <button class="nav-item perm-overrides-el" id="tabBtnOverrides" onclick="switchAdminTab('OVERRIDES')">🔑 أكواد الاستثناء (بعد 12 ظ)</button>
+            <button class="nav-item perm-team-el" id="tabBtnTeam" onclick="switchAdminTab('TEAM')">👥 فريق العمل والصلاحيات</button>
+            <button class="nav-item perm-settings-el" id="tabBtnSettings" onclick="switchAdminTab('SETTINGS')">⚙️ الفروع والإدارات والمسميات</button>
             <button class="nav-item" id="tabBtnQr" onclick="switchAdminTab('QR')">📱 روابط ورموز QR الفروع</button>
         </nav>
 
@@ -208,6 +214,7 @@
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <button class="mobile-toggle" onclick="toggleAdminSidebar()">☰</button>
                 <h2 id="pageMainHeading" style="margin:0; font-size:17px; font-weight:800; color:var(--primary);">طابور الموردين والـ Cages</h2>
+                <button type="button" class="btn btn-primary" style="padding:5px 11px; font-size:12px;" onclick="copyMainPortalLink()" title="نسخ رابط البوابة المختصر للشركة">🔗 نسخ رابط البوابة</button>
                 <div class="wallet-pill owner-only-el" id="tenantWalletPill">
                     <span>💳 الرصيد: <strong id="walletBalanceDisplay">--</strong></span>
                     <button type="button" class="btn btn-success" style="padding:3px 9px; font-size:11px;" onclick="alert('لشحن رصيد البوابة، يرجى التواصل مع إدارة منصة Smart Access وتزويدهم بمعرّف الشركة: ' + window.currentTenantId)">+ شحن</button>
@@ -301,6 +308,7 @@
                     <div class="panel-header">
                         <h3 class="panel-title">🪪 سجل حركة الزوار والبوابات</h3>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-success" id="btnOpenDirectVisitorRegister" onclick="openDirectVisitorModal()">➕ تسجيل مباشر للزوار</button>
                             <button type="button" class="btn btn-primary" id="btnOpenDirectRegisterVisits" style="display:none;" onclick="openDirectSupplierModal()">➕ تسجيل مورد مباشر</button>
                             <input type="text" id="visSearchInput" class="form-control" placeholder="بحث بالاسم / البطاقة / الشركة..." oninput="renderVisitsTable()">
                             <select id="visFilterType" class="form-control" onchange="renderVisitsTable()">
@@ -389,10 +397,10 @@
             <section id="secTeam" style="display:none;">
                 <div class="panel-card" style="border: 1.5px solid #93c5fd; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);">
                     <div class="panel-header">
-                        <h3 class="panel-title" style="color:#1e3a8a;">➕ إضافة موظف / مشرف / فرد أمن جديد للشركة</h3>
+                        <h3 class="panel-title" style="color:#1e3a8a;">➕ إضافة موظف / مشرف / مدير جديد للشركة</h3>
                     </div>
                     <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">
-                        أنشئ حساب دخول مباشر للموظف بالبريد الإلكتروني (سواء بريد حقيقي أو بريد تنظيمي مثل <code>gate1@company.com</code>) وكلمة المرور (6 أحرف فأكثر):
+                        اختر الدور الوظيفي من الأدوار الستة المعتمدة، وسيتم تحديد الصلاحيات الافتراضية تلقائياً مع إمكانية تعديلها وتخصيصها لكل موظف:
                     </p>
                     <form id="addStaffForm">
                         <div class="grid-4" style="margin-bottom:10px;">
@@ -409,25 +417,39 @@
                                 <input type="password" id="staffPassInput" class="form-control" style="width:100%; margin-top:4px;" minlength="6" placeholder="••••••" required>
                             </div>
                             <div>
-                                <label style="font-size:11.5px; font-weight:800;">الدور والصلاحية *</label>
-                                <select id="staffRoleSelect" class="form-control" style="width:100%; margin-top:4px;" onchange="syncDefaultDirectRegCheckbox()">
-                                    <option value="supervisor">🚚 مشرف استلامات وبوابة</option>
-                                    <option value="security">🪪 فرد أمن بوابة فقط</option>
-                                    <option value="company_admin">🛡️ مدير شركة (كامل الصلاحيات)</option>
+                                <label style="font-size:11.5px; font-weight:800;">الدور الوظيفي *</label>
+                                <select id="staffRoleSelect" class="form-control" style="width:100%; margin-top:4px;" onchange="applyRolePresetToCheckboxes('add')">
+                                    <option value="receiving_manager">📦 مدير استلامات</option>
+                                    <option value="receiving_supervisor" selected>🚚 مشرف استلامات</option>
+                                    <option value="receiving_staff">📋 موظف استلامات</option>
+                                    <option value="security_manager">🛡️ مدير أمن</option>
+                                    <option value="security_supervisor">👮 مشرف أمن</option>
+                                    <option value="security_staff">🪪 موظف أمن</option>
+                                    <option value="company_admin">👑 مدير عام الشركة (كامل الصلاحيات)</option>
                                 </select>
                             </div>
                         </div>
-                        <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
-                            <div style="min-width:220px;">
-                                <label style="font-size:11.5px; font-weight:800;">الفرع المخصص للموظف</label>
-                                <select id="staffBranchSelect" class="form-control" style="width:100%; margin-top:4px;"></select>
-                            </div>
-                            <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; color:#1e3a8a; cursor:pointer; margin-top:16px;">
-                                <input type="checkbox" id="staffCanDirectRegCheck" checked>
-                                السماح بتسجيل الموردين مباشرة من لوحة التحكم
-                            </label>
-                            <button type="submit" class="btn btn-success" style="padding:10px 18px; margin-top:14px;" id="addStaffBtn">✅ إنشاء الحساب وتفعيله</button>
+
+                        <div style="margin-bottom:10px; max-width:300px;">
+                            <label style="font-size:11.5px; font-weight:800;">الفرع المخصص للموظف</label>
+                            <select id="staffBranchSelect" class="form-control" style="width:100%; margin-top:4px;"></select>
                         </div>
+
+                        <div class="perms-box">
+                            <div class="perms-box-title">🔐 مصفوفة الصلاحيات المخصصة للموظف (قابلة للتعديل والحفظ):</div>
+                            <div class="perms-grid">
+                                <label class="perm-check-label"><input type="checkbox" id="addPermDeliveries"> 🚚 إدارة طابور الموردين والمنصات</label>
+                                <label class="perm-check-label"><input type="checkbox" id="addPermDirectSupplier"> ➕ تسجيل مورد مباشر (بخصم الرصيد)</label>
+                                <label class="perm-check-label"><input type="checkbox" id="addPermVisits"> 🪪 إدارة سجل الزوار والبوابة</label>
+                                <label class="perm-check-label"><input type="checkbox" id="addPermDirectVisitor"> ➕ تسجيل زائر مباشر (بخصم الرصيد)</label>
+                                <label class="perm-check-label"><input type="checkbox" id="addPermSuppliersDb"> 🏢 إدارة قاعدة الموردين وفك الحظر</label>
+                                <label class="perm-check-label"><input type="checkbox" id="addPermOverrides"> 🔑 إصدار أكواد الاستثناء</label>
+                                <label class="perm-check-label"><input type="checkbox" id="addPermSettings"> ⚙️ تعديل إعدادات الفروع والإدارات</label>
+                                <label class="perm-check-label"><input type="checkbox" id="addPermTeam"> 👥 إدارة فريق العمل والصلاحيات</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success" style="padding:10px 18px; margin-top:6px;" id="addStaffBtn">✅ إنشاء الحساب وحفظ الصلاحيات</button>
                     </form>
                 </div>
 
@@ -442,7 +464,7 @@
                                 <tr>
                                     <th>الاسم</th>
                                     <th>البريد الإلكتروني</th>
-                                    <th>الدور والصلاحية</th>
+                                    <th>الدور الوظيفي والصلاحيات</th>
                                     <th>الفرع المخصص</th>
                                     <th>الحالة</th>
                                     <th>تحكم وإدارة الحساب</th>
@@ -455,6 +477,27 @@
             </section>
 
             <section id="secSettings" style="display:none;">
+                <div class="panel-card" style="border: 1.5px solid #38bdf8; background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);">
+                    <div class="panel-header">
+                        <h3 class="panel-title" style="color:#0369a1;">🖼️ 0. شعار (لوجو) الشركة والرابط السريع للبوابة</h3>
+                        <button type="button" class="btn btn-primary" onclick="copyMainPortalLink()">🔗 نسخ رابط البوابة</button>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+                        <div style="width:92px; height:92px; border-radius:18px; border:2px dashed #0284c7; background:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+                            <img id="settingsLogoPreview" src="logo.png" alt="Company Logo" style="width:100%; height:100%; object-fit:contain;" onerror="this.style.display='none'; document.getElementById('settingsLogoPlaceholder').style.display='block';">
+                            <span id="settingsLogoPlaceholder" style="display:none; font-size:32px;">🏢</span>
+                        </div>
+                        <div style="flex:1; min-width:240px;">
+                            <div style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:6px;">رفع أو تغيير شعار الشركة (يظهر في لوحة التحكم وبوابة التسجيل):</div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <input type="file" id="companyLogoFileInput" accept="image/*" class="form-control" style="max-width:280px;" onchange="handleCompanyLogoUpload(event)">
+                                <button type="button" class="btn btn-danger" onclick="removeCompanyLogo()">🗑️ إزالة الشعار</button>
+                            </div>
+                            <div id="logoUploadStatus" style="font-size:11.5px; color:#0d9488; font-weight:800; margin-top:6px;">يُفضل رفع صورة مربعة PNG أو JPG بخلفية شفافة أو بيضاء.</div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="panel-card" style="border: 1.5px solid #93c5fd; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);">
                     <div class="panel-header">
                         <h3 class="panel-title" style="color:#1e3a8a;">🏷️ 1. تخصيص مسميات النظام حسب مجال شركتك</h3>
@@ -505,6 +548,18 @@
                         <button type="button" class="btn btn-success" onclick="addCompanyDepartment()">+ إضافة إدارة</button>
                     </div>
                     <div id="companyDepartmentsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+
+                <div class="panel-card" style="border: 1.5px solid #86efac; background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);">
+                    <div class="panel-header">
+                        <h3 class="panel-title" style="color:#166534;">🪪 3.5 إدارة أغراض الزيارة (تظهر في بوابة الزائر والتسجيل المباشر)</h3>
+                        <button type="button" class="btn btn-light" onclick="resetDefaultVisitPurposes()">استعادة الافتراضي</button>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                        <input type="text" id="newVisitPurposeInput" class="form-control" style="flex:1; min-width:240px;" placeholder="أدخل غرض زيارة جديد (مثال: مقابلة عمل / صيانة / مراجعة حسابات)">
+                        <button type="button" class="btn btn-success" onclick="addVisitPurposeItem()">+ إضافة غرض زيارة</button>
+                    </div>
+                    <div id="companyVisitPurposesList" style="display:flex; flex-direction:column; gap:8px;"></div>
                 </div>
 
                 <div class="grid-2">
@@ -571,7 +626,7 @@
 
                 <div class="panel-card" style="border: 1.5px solid #fbbf24; background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);">
                     <div class="panel-header">
-                        <h3 class="panel-title" style="color:#92400e;">🕒 8. إدارة نظام الشفتات والورديات الرسمية</h3>
+                        <h3 class="panel-title" style="color:#92400e;">🕒 8. إدارة نظام الشفتات والورديات الرسمية (نظام 12 ساعة)</h3>
                     </div>
                     <div style="display:grid; grid-template-columns: 1fr 140px 140px auto; gap:8px; margin-bottom:12px;">
                         <input type="text" id="newShiftNameInput" class="form-control" placeholder="اسم الوردية (مثال: صباحي / مسائي / بيتوين)">
@@ -605,7 +660,7 @@
             </section>
 
             <section id="secQr" style="display:none;">
-                <div class="panel-card owner-only-el" style="border: 1.5px solid #93c5fd; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);">
+                <div class="panel-card perm-settings-el" style="border: 1.5px solid #93c5fd; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);">
                     <div class="panel-header">
                         <h3 class="panel-title" style="color:#1e3a8a;">➕ إضافة رابط ورمز QR مخصص جديد</h3>
                     </div>
@@ -636,10 +691,59 @@
     </main>
 </div>
 
+<!-- نافذة التسجيل المباشر للزوار من لوحة الأدمن -->
+<div class="modal-backdrop" id="directVisitorModal">
+    <div class="modal-box" style="max-width:540px;">
+        <h3 style="margin-top:0; color:var(--brand-green);">➕ تسجيل زائر مباشر (دخول فوري للبوابة)</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-top:-6px;">سيتم تسجيل دخول الزائر فوراً وخصم تكلفة الزيارة تلقائياً من رصيد محفظة الشركة.</p>
+        <form id="directVisitorForm">
+            <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:800;">الفرع *</label>
+                    <select id="dirVisBranch" class="form-control" style="width:100%; margin-top:4px;" required></select>
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:800;">تاريخ الزيارة *</label>
+                    <input type="date" id="dirVisDate" class="form-control" style="width:100%; margin-top:4px;" required>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:800;">اسم الزائر بالكامل *</label>
+                    <input type="text" id="dirVisName" class="form-control" style="width:100%; margin-top:4px;" placeholder="الاسم الرباعي" required>
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:800;">رقم الهاتف *</label>
+                    <input type="tel" id="dirVisPhone" class="form-control" style="width:100%; margin-top:4px;" placeholder="01xxxxxxxxx" required>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:800;">الرقم القومي / جواز السفر *</label>
+                    <input type="text" id="dirVisIdNumber" class="form-control" style="width:100%; margin-top:4px;" placeholder="رقم الهوية" required>
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:800;">الجهة / الشركة التابع لها *</label>
+                    <input type="text" id="dirVisCompany" class="form-control" style="width:100%; margin-top:4px;" placeholder="اسم الشركة أو شخصي" required>
+                </div>
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="font-size:12px; font-weight:800;">غرض الزيارة *</label>
+                <select id="dirVisPurpose" class="form-control" style="width:100%; margin-top:4px;" required></select>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button type="button" class="btn btn-light" onclick="closeModal('directVisitorModal')">إلغاء</button>
+                <button type="submit" class="btn btn-success" id="btnSubmitDirectVis">✅ تسجيل دخول وخصم الرصيد</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- نافذة التسجيل المباشر للموردين من لوحة الأدمن -->
 <div class="modal-backdrop" id="directSupplierModal">
     <div class="modal-box" style="max-width:580px;">
         <h3 style="margin-top:0; color:var(--primary);">➕ تسجيل مورد مباشر (دخول فوري للطابور)</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-top:-6px;">سيتم إصدار رقم الرسالة فوراً وخصم تكلفة الحجز تلقائياً من رصيد محفظة الشركة.</p>
         <form id="directSupplierForm">
             <div class="grid-2" style="margin-bottom:10px;">
                 <div>
@@ -785,34 +889,47 @@
 </div>
 
 <div class="modal-backdrop" id="editStaffModal">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:580px;">
         <h3 style="margin-top:0; color:var(--primary);">✏️ تعديل بيانات وصلاحيات الموظف</h3>
         <p id="editStaffEmailLabel" style="font-size:12.5px; color:var(--accent); font-family:monospace; font-weight:800;"></p>
-        <div style="margin-bottom:12px;">
-            <label style="font-size:12px; font-weight:800;">اسم الموظف *</label>
-            <input type="text" id="editStaffNameInput" class="form-control" style="width:100%; margin-top:4px;">
+        <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+                <label style="font-size:12px; font-weight:800;">اسم الموظف *</label>
+                <input type="text" id="editStaffNameInput" class="form-control" style="width:100%; margin-top:4px;">
+            </div>
+            <div>
+                <label style="font-size:12px; font-weight:800;">الدور الوظيفي *</label>
+                <select id="editStaffRoleSelect" class="form-control" style="width:100%; margin-top:4px;" onchange="applyRolePresetToCheckboxes('edit')">
+                    <option value="receiving_manager">📦 مدير استلامات</option>
+                    <option value="receiving_supervisor">🚚 مشرف استلامات</option>
+                    <option value="receiving_staff">📋 موظف استلامات</option>
+                    <option value="security_manager">🛡️ مدير أمن</option>
+                    <option value="security_supervisor">👮 مشرف أمن</option>
+                    <option value="security_staff">🪪 موظف أمن</option>
+                    <option value="company_admin">👑 مدير عام الشركة (كامل الصلاحيات)</option>
+                </select>
+            </div>
         </div>
-        <div style="margin-bottom:12px;">
-            <label style="font-size:12px; font-weight:800;">الدور والصلاحية *</label>
-            <select id="editStaffRoleSelect" class="form-control" style="width:100%; margin-top:4px;">
-                <option value="supervisor">🚚 مشرف استلامات وبوابة</option>
-                <option value="security">🪪 فرد أمن بوابة فقط</option>
-                <option value="company_admin">🛡️ مدير شركة (كامل الصلاحيات)</option>
-            </select>
-        </div>
-        <div style="margin-bottom:12px;">
+        <div style="margin-bottom:10px;">
             <label style="font-size:12px; font-weight:800;">الفرع المخصص</label>
             <select id="editStaffBranchSelect" class="form-control" style="width:100%; margin-top:4px;"></select>
         </div>
-        <div style="margin-bottom:16px;">
-            <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; color:#1e3a8a; cursor:pointer;">
-                <input type="checkbox" id="editStaffCanDirectRegCheck">
-                السماح بتسجيل الموردين مباشرة من لوحة التحكم
-            </label>
+        <div class="perms-box">
+            <div class="perms-box-title">🔐 الصلاحيات الفردية القابلة للتعديل والحفظ:</div>
+            <div class="perms-grid">
+                <label class="perm-check-label"><input type="checkbox" id="editPermDeliveries"> 🚚 إدارة طابور الموردين والمنصات</label>
+                <label class="perm-check-label"><input type="checkbox" id="editPermDirectSupplier"> ➕ تسجيل مورد مباشر (بخصم الرصيد)</label>
+                <label class="perm-check-label"><input type="checkbox" id="editPermVisits"> 🪪 إدارة سجل الزوار والبوابة</label>
+                <label class="perm-check-label"><input type="checkbox" id="editPermDirectVisitor"> ➕ تسجيل زائر مباشر (بخصم الرصيد)</label>
+                <label class="perm-check-label"><input type="checkbox" id="editPermSuppliersDb"> 🏢 إدارة قاعدة الموردين وفك الحظر</label>
+                <label class="perm-check-label"><input type="checkbox" id="editPermOverrides"> 🔑 إصدار أكواد الاستثناء</label>
+                <label class="perm-check-label"><input type="checkbox" id="editPermSettings"> ⚙️ تعديل إعدادات الفروع والإدارات</label>
+                <label class="perm-check-label"><input type="checkbox" id="editPermTeam"> 👥 إدارة فريق العمل والصلاحيات</label>
+            </div>
         </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
             <button type="button" class="btn btn-light" onclick="closeModal('editStaffModal')">إلغاء</button>
-            <button type="button" class="btn btn-success" onclick="saveStaffEdits()">💾 حفظ التعديلات</button>
+            <button type="button" class="btn btn-success" onclick="saveStaffEdits()">💾 حفظ التعديلات والصلاحيات</button>
         </div>
     </div>
 </div>
@@ -939,9 +1056,9 @@
     </div>
 </div>
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updatePassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-    import { initializeFirestore, collection, query, where, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
   apiKey: "AIzaSyD0h04S5DlL4aq9sL1molBwpyAttfLKoTw",
@@ -954,33 +1071,71 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    const db = getFirestore(app);
 
     const secondaryApp = initializeApp(firebaseConfig, "StaffCreatorApp");
     const secondaryAuth = getAuth(secondaryApp);
 
+    window.currentTenantId = "default";
     let currentAdminEmail = "";
     let currentAdminName = "";
     let currentUserRole = "company_admin";
     let currentUserAssignedBranch = "ALL";
-    let currentUserCanDirectRegister = true;
-    window.currentTenantId = "default";
+    let currentUserPermissions = {};
+    let initializedSessionEmail = null;
 
-    let unsubDeliveries = null;
-    let unsubVisits = null;
-    let unsubWallet = null;
     let allDeliveries = [];
     let allVisits = [];
     let allProfiles = [];
     let allTeamMembers = [];
     let activeTargetDocId = null;
     let activeTargetVisitId = null;
-    let activeTargetStaffEmail = "";
+    let activeTargetStaffEmail = null;
     let editingDeptIndex = -1;
     let editingCageIndex = -1;
-    let editingShiftIndex = -1;
     let editingQrId = null;
+    let editingShiftIndex = -1;
+
+    let unsubDeliveries = null;
+    let unsubVisits = null;
+    let unsubWallet = null;
     let cageTickInterval = null;
+
+    const ROLE_LABELS = {
+        company_admin: "👑 مدير عام الشركة",
+        receiving_manager: "📦 مدير استلامات",
+        receiving_supervisor: "🚚 مشرف استلامات",
+        receiving_staff: "📋 موظف استلامات",
+        security_manager: "🛡️ مدير أمن",
+        security_supervisor: "👮 مشرف أمن",
+        security_staff: "🪪 موظف أمن",
+        supervisor: "🚚 مشرف استلامات",
+        security: "🪪 موظف أمن"
+    };
+
+    const ROLE_PRESETS = {
+        company_admin:        { deliveries: true,  directSupplier: true,  visits: true, directVisitor: true,  suppliersDb: true,  overrides: true,  settings: true,  team: true  },
+        receiving_manager:    { deliveries: true,  directSupplier: true,  visits: true, directVisitor: false, suppliersDb: true,  overrides: true,  settings: false, team: false },
+        receiving_supervisor: { deliveries: true,  directSupplier: true,  visits: true, directVisitor: false, suppliersDb: false, overrides: false, settings: false, team: false },
+        receiving_staff:      { deliveries: true,  directSupplier: false, visits: true, directVisitor: false, suppliersDb: false, overrides: false, settings: false, team: false },
+        security_manager:     { deliveries: false, directSupplier: false, visits: true, directVisitor: true,  suppliersDb: true,  overrides: false, settings: false, team: false },
+        security_supervisor:  { deliveries: false, directSupplier: false, visits: true, directVisitor: true,  suppliersDb: false, overrides: false, settings: false, team: false },
+        security_staff:       { deliveries: false, directSupplier: false, visits: true, directVisitor: false, suppliersDb: false, overrides: false, settings: false, team: false }
+    };
+
+    function resolveEffectivePermissions(data) {
+        const role = data.role || "company_admin";
+        if (role === "company_admin") return { ...ROLE_PRESETS.company_admin };
+        const fallbackRole = role === "supervisor" ? "receiving_supervisor" : (role === "security" ? "security_staff" : role);
+        const base = ROLE_PRESETS[fallbackRole] || ROLE_PRESETS.receiving_staff;
+        if (data.permissions && typeof data.permissions === "object") {
+            return { ...base, ...data.permissions };
+        }
+        if (data.canDirectRegister !== undefined) {
+            return { ...base, directSupplier: data.canDirectRegister === true };
+        }
+        return { ...base };
+    }
 
     const DEFAULT_LABELS = {
         cage: "Cage",
@@ -1011,6 +1166,15 @@
         { code: "8", name: "Exceptions - Fresh Food .8", trackId: "FRESH", isFreshDept2: true, sections: ["80"] }
     ];
 
+    const DEFAULT_VISIT_PURPOSES = [
+        "اجتماع عمل",
+        "صيانة وإصلاحات",
+        "توصيل طرود / بريد",
+        "مقابلة توظيف",
+        "مراجعة إدارية / مالية",
+        "زيارة رسمية / تفتيش"
+    ];
+
     const DEFAULT_SHIFTS = [
         { id: "shift_morning", name: "صباحي", startTime: "08:00", endTime: "16:00" },
         { id: "shift_between", name: "بيتوين", startTime: "12:00", endTime: "20:00" },
@@ -1018,9 +1182,11 @@
     ];
 
     let settingsData = {
+        companyLogo: "",
         branches: ["الفرع الرئيسي"],
         tracks: [...DEFAULT_TRACKS],
         departments: [...DEFAULT_DEPARTMENTS],
+        visitPurposes: [...DEFAULT_VISIT_PURPOSES],
         shifts: [...DEFAULT_SHIFTS],
         customLabels: { ...DEFAULT_LABELS },
         vehicleTypes: ["جامبو", "دبابة", "فان", "ثلثين / تريلا", "بدون سيارة أو ملاكي"],
@@ -1035,6 +1201,16 @@
         oneTimePoOverrides: {}
     };
 
+    function formatTime12h(time24) {
+        if (!time24 || !time24.includes(':')) return time24 || '';
+        const [hStr, mStr] = time24.split(':');
+        let h = parseInt(hStr, 10);
+        const suffix = h >= 12 ? 'م' : 'ص';
+        h = h % 12;
+        if (h === 0) h = 12;
+        return `${String(h).padStart(2, '0')}:${mStr} ${suffix}`;
+    }
+
     async function persistTenantSettings(partialObj) {
         try {
             await setDoc(doc(db, "tenant_settings", window.currentTenantId), partialObj, { merge: true });
@@ -1045,6 +1221,37 @@
             return false;
         }
     }
+
+    function applyCompanyLogoUI() {
+        const logoSrc = settingsData.companyLogo || "logo.png";
+        const sideImg = document.getElementById('sidebarLogoImg');
+        const sideFallback = document.getElementById('adminLogoFallback');
+        if (sideImg) {
+            sideImg.style.display = 'block';
+            sideImg.src = logoSrc;
+            if (sideFallback) sideFallback.style.display = 'none';
+        }
+        const prevImg = document.getElementById('settingsLogoPreview');
+        const prevHolder = document.getElementById('settingsLogoPlaceholder');
+        if (prevImg) {
+            prevImg.style.display = 'block';
+            prevImg.src = logoSrc;
+            if (prevHolder) prevHolder.style.display = 'none';
+        }
+    }
+
+    window.copyMainPortalLink = () => {
+        const cleanBase = window.location.origin + window.location.pathname.replace(/admin\.html.*$/i, '');
+        const base = settingsData.portalShortBaseUrl || cleanBase;
+        const branchVal = document.getElementById('globalBranchFilter')?.value;
+        const targetBranch = (branchVal && branchVal !== "ALL") ? branchVal : "";
+        const url = buildShortPortalUrl(base, { branch: targetBranch, mode: "ALL" });
+        navigator.clipboard.writeText(url).then(() => {
+            alert(`✅ تم نسخ رابط البوابة المختصر:\n${url}`);
+        }).catch(() => {
+            prompt("انسخ رابط البوابة:", url);
+        });
+    };
 
     function getTrackNameById(trackId) {
         if (trackId === "ALL") return "مشترك";
@@ -1076,7 +1283,7 @@
         if (!sel) return;
         const shifts = settingsData.shifts || DEFAULT_SHIFTS;
         const savedShift = localStorage.getItem(`staff_shift_${currentAdminEmail}`) || detectCurrentShiftByTime();
-        sel.innerHTML = shifts.map(s => `<option value="${s.name}">🕒 وردية: ${s.name} (${s.startTime} - ${s.endTime})</option>`).join('');
+        sel.innerHTML = shifts.map(s => `<option value="${s.name}">🕒 وردية: ${s.name} (${formatTime12h(s.startTime)} - ${formatTime12h(s.endTime)})</option>`).join('');
         if (shifts.some(s => s.name === savedShift)) {
             sel.value = savedShift;
         }
@@ -1095,23 +1302,25 @@
 
     function applyRolePermissionsUI() {
         const isOwner = currentUserRole === "company_admin";
-        const isSecurityOnly = currentUserRole === "security";
-        const allowDirect = isOwner || currentUserCanDirectRegister;
+        const P = currentUserPermissions;
 
-        const roleLabels = {
-            company_admin: "🛡️ مدير الشركة",
-            supervisor: "🚚 مشرف استلامات",
-            security: "🪪 فرد أمن بوابة"
-        };
-        document.getElementById('sidebarRoleBadge').textContent = roleLabels[currentUserRole] || currentUserRole;
+        document.getElementById('sidebarRoleBadge').textContent = ROLE_LABELS[currentUserRole] || currentUserRole;
 
         document.querySelectorAll('.owner-only-el').forEach(el => {
             el.style.display = isOwner ? '' : 'none';
         });
 
-        document.getElementById('tabBtnDeliveries').style.display = isSecurityOnly ? 'none' : '';
-        document.getElementById('btnOpenDirectRegister').style.display = allowDirect ? '' : 'none';
-        document.getElementById('btnOpenDirectRegisterVisits').style.display = (isSecurityOnly && allowDirect) ? '' : 'none';
+        document.getElementById('tabBtnDeliveries').style.display = P.deliveries ? '' : 'none';
+        document.getElementById('tabBtnVisits').style.display = P.visits ? '' : 'none';
+        document.getElementById('tabBtnSuppliers').style.display = P.suppliersDb ? '' : 'none';
+
+        document.querySelectorAll('.perm-overrides-el').forEach(el => el.style.display = P.overrides ? '' : 'none');
+        document.querySelectorAll('.perm-team-el').forEach(el => el.style.display = P.team ? '' : 'none');
+        document.querySelectorAll('.perm-settings-el').forEach(el => el.style.display = P.settings ? '' : 'none');
+
+        document.getElementById('btnOpenDirectRegister').style.display = P.directSupplier ? '' : 'none';
+        document.getElementById('btnOpenDirectVisitorRegister').style.display = P.directVisitor ? '' : 'none';
+        document.getElementById('btnOpenDirectRegisterVisits').style.display = (!P.deliveries && P.directSupplier) ? '' : 'none';
     }
 
     function applyAdminCustomLabels() {
@@ -1207,81 +1416,121 @@
         }
     };
 
-    onAuthStateChanged(auth, async (user) => {
-        if (user) {
-            currentAdminEmail = user.email.toLowerCase();
-            currentAdminName = currentAdminEmail;
-            document.getElementById('loggedAdminEmail').textContent = currentAdminEmail;
-
+    async function fetchAdminRecordWithRetry(email, retries = 3) {
+        const adminRef = doc(db, "admins", email);
+        for (let attempt = 1; attempt <= retries; attempt++) {
             try {
-                const adminRef = doc(db, "admins", currentAdminEmail);
-                const admSnap = await getDoc(adminRef);
-                if (admSnap.exists()) {
-                    const aData = admSnap.data();
-                    if (aData.isActive === false) {
-                        alert("⛔ تم إيقاف هذا الحساب من قبل مدير الشركة.");
-                        await signOut(auth);
-                        return;
-                    }
-                    window.currentTenantId = aData.tenantId || "default";
-                    currentUserRole = aData.role || "company_admin";
-                    currentUserAssignedBranch = aData.assignedBranch || "ALL";
-                    currentUserCanDirectRegister = aData.canDirectRegister !== undefined
-                        ? aData.canDirectRegister === true
-                        : (currentUserRole !== "security");
-                    currentAdminName = aData.staffName || currentAdminEmail;
-                    document.getElementById('loggedAdminName').textContent = aData.staffName || "";
-                    if (aData.companyName) {
-                        document.getElementById('sidebarCompanyTitle').textContent = aData.companyName;
-                    }
-                } else {
-                    alert("⛔ غير مصرح لهذا الحساب بالدخول إلى لوحة تحكم الشركات.\nيرجى استخدام حساب شركة معتمد أو التواصل مع إدارة المنصة.");
-                    await signOut(auth);
-                    return;
-                }
-            } catch (e) {
-                console.error("Admin check error:", e);
-                alert("⛔ تعذر التحقق من صلاحيات الحساب: " + e.message);
+                const snap = await getDoc(adminRef);
+                return { ok: true, snap };
+            } catch (err) {
+                if (attempt === retries) return { ok: false, err };
+                await new Promise(r => setTimeout(r, 700 * attempt));
+            }
+        }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+            initializedSessionEmail = null;
+            if (unsubDeliveries) { unsubDeliveries(); unsubDeliveries = null; }
+            if (unsubVisits) { unsubVisits(); unsubVisits = null; }
+            if (unsubWallet) { unsubWallet(); unsubWallet = null; }
+            document.getElementById('loginOverlay').style.display = 'flex';
+            document.getElementById('adminWrapper').style.display = 'none';
+            return;
+        }
+
+        const emailLower = (user.email || "").toLowerCase();
+        if (initializedSessionEmail === emailLower && document.getElementById('adminWrapper').style.display === 'flex') {
+            return;
+        }
+
+        currentAdminEmail = emailLower;
+        currentAdminName = currentAdminEmail;
+        document.getElementById('loggedAdminEmail').textContent = currentAdminEmail;
+
+        const cacheKey = `admin_profile_cache_${currentAdminEmail}`;
+        let aData = null;
+
+        const res = await fetchAdminRecordWithRetry(currentAdminEmail, 3);
+        if (res && res.ok) {
+            if (res.snap.exists()) {
+                aData = res.snap.data();
+                try { localStorage.setItem(cacheKey, JSON.stringify(aData)); } catch (_) {}
+            } else {
+                try { localStorage.removeItem(cacheKey); } catch (_) {}
+                alert("⛔ غير مصرح لهذا الحساب بالدخول إلى لوحة تحكم الشركات.\nيرجى استخدام حساب شركة معتمد أو التواصل مع إدارة المنصة.");
                 await signOut(auth);
                 return;
             }
-            
-            applyRolePermissionsUI();
-
-            if (unsubWallet) unsubWallet();
-            unsubWallet = onSnapshot(doc(db, "tenants", window.currentTenantId), (tSnap) => {
-                if (tSnap.exists()) {
-                    const t = tSnap.data();
-                    if (t.companyName) document.getElementById('sidebarCompanyTitle').textContent = t.companyName;
-                    const bal = Number(t.walletBalance || 0);
-                    document.getElementById('walletBalanceDisplay').textContent = `${bal} نقطة`;
-                    const pill = document.getElementById('tenantWalletPill');
-                    if (bal <= 15) pill.classList.add('low');
-                    else pill.classList.remove('low');
-                }
-            });
-
-            document.getElementById('loginOverlay').style.display = 'none';
-            document.getElementById('adminWrapper').style.display = 'flex';
-            await loadAdminSettings();
-            document.getElementById('globalDateFilter').value = getTodayIso();
-            const cleanBase = window.location.origin + window.location.pathname.replace(/admin\.html.*$/i, '');
-            document.getElementById('basePortalUrlInput').value = settingsData.portalShortBaseUrl || cleanBase;
-
-            if (currentUserRole === "security") {
-                switchAdminTab('VISITS');
-            } else {
-                switchAdminTab('DELIVERIES');
-            }
-            reloadLiveListeners();
-            loadSupplierProfiles();
         } else {
-            document.getElementById('loginOverlay').style.display = 'flex';
-            document.getElementById('adminWrapper').style.display = 'none';
+            try {
+                const cachedRaw = localStorage.getItem(cacheKey);
+                if (cachedRaw) aData = JSON.parse(cachedRaw);
+            } catch (_) {}
+            if (!aData) {
+                const errBox = document.getElementById('loginError');
+                if (errBox) {
+                    errBox.textContent = "تعذر الاتصال بقاعدة البيانات للتحقق من الصلاحيات. تحقق من الإنترنت وحاول مرة أخرى.";
+                    errBox.style.display = 'block';
+                }
+                return;
+            }
         }
+
+        if (aData.isActive === false) {
+            try { localStorage.removeItem(cacheKey); } catch (_) {}
+            alert("⛔ تم إيقاف هذا الحساب من قبل مدير الشركة.");
+            await signOut(auth);
+            return;
+        }
+
+        initializedSessionEmail = emailLower;
+        window.currentTenantId = aData.tenantId || "default";
+        currentUserRole = aData.role || "company_admin";
+        currentUserAssignedBranch = aData.assignedBranch || "ALL";
+        currentUserPermissions = resolveEffectivePermissions(aData);
+        currentAdminName = aData.staffName || currentAdminEmail;
+        document.getElementById('loggedAdminName').textContent = aData.staffName || "";
+        if (aData.companyName) {
+            document.getElementById('sidebarCompanyTitle').textContent = aData.companyName;
+        }
+
+        applyRolePermissionsUI();
+
+        if (unsubWallet) unsubWallet();
+        unsubWallet = onSnapshot(doc(db, "tenants", window.currentTenantId), (tSnap) => {
+            if (tSnap.exists()) {
+                const t = tSnap.data();
+                if (t.companyName) document.getElementById('sidebarCompanyTitle').textContent = t.companyName;
+                const bal = Number(t.walletBalance || 0);
+                document.getElementById('walletBalanceDisplay').textContent = `${bal} نقطة`;
+                const pill = document.getElementById('tenantWalletPill');
+                if (bal <= 15) pill.classList.add('low');
+                else pill.classList.remove('low');
+            }
+        }, (err) => console.warn("Wallet listener warning:", err.message));
+
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('adminWrapper').style.display = 'flex';
+        await loadAdminSettings();
+        document.getElementById('globalDateFilter').value = getTodayIso();
+        const cleanBase = window.location.origin + window.location.pathname.replace(/admin\.html.*$/i, '');
+        document.getElementById('basePortalUrlInput').value = settingsData.portalShortBaseUrl || cleanBase;
+
+        if (!currentUserPermissions.deliveries && currentUserPermissions.visits) {
+            switchAdminTab('VISITS');
+        } else {
+            switchAdminTab('DELIVERIES');
+        }
+        reloadLiveListeners();
+        if (currentUserPermissions.suppliersDb) loadSupplierProfiles();
     });
 
-    window.logoutAdmin = () => signOut(auth);
+    window.logoutAdmin = () => {
+        initializedSessionEmail = null;
+        return signOut(auth);
+    };
 
     window.toggleAdminSidebar = () => {
         document.getElementById('adminSidebar').classList.toggle('open');
@@ -1323,9 +1572,11 @@
             const snap = await getDoc(doc(db, "tenant_settings", window.currentTenantId));
             if (snap.exists()) {
                 const d = snap.data();
+                if (d.companyLogo !== undefined) settingsData.companyLogo = d.companyLogo;
                 if (d.branches && d.branches.length) settingsData.branches = d.branches.map(b => typeof b === 'string' ? b : b.name);
                 if (d.tracks && d.tracks.length) settingsData.tracks = d.tracks;
                 if (d.departments && d.departments.length) settingsData.departments = d.departments;
+                if (d.visitPurposes && d.visitPurposes.length) settingsData.visitPurposes = d.visitPurposes;
                 if (d.shifts && d.shifts.length) settingsData.shifts = d.shifts;
                 if (d.customLabels) settingsData.customLabels = { ...DEFAULT_LABELS, ...d.customLabels };
                 if (d.vehicleTypes && d.vehicleTypes.length) settingsData.vehicleTypes = d.vehicleTypes.map(v => typeof v === 'string' ? v : v.name);
@@ -1341,6 +1592,7 @@
             }
         } catch (e) { console.error("Error loading settings:", e); }
 
+        applyCompanyLogoUI();
         applyAdminCustomLabels();
         populateStaffShiftSelector();
 
@@ -1356,9 +1608,143 @@
         }
     }
 
-    // ==================== التسجيل المباشر للموردين من لوحة الأدمن ====================
+    window.handleCompanyLogoUpload = (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const statusEl = document.getElementById('logoUploadStatus');
+        statusEl.textContent = "⏳ جاري ضغط الشعار ورفعه...";
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = async () => {
+                const canvas = document.createElement('canvas');
+                const maxDim = 260;
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                }
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                const compressedBase64 = canvas.toDataURL('image/png', 0.85);
+
+                if (await persistTenantSettings({ companyLogo: compressedBase64 })) {
+                    settingsData.companyLogo = compressedBase64;
+                    applyCompanyLogoUI();
+                    statusEl.textContent = "✅ تم رفع وحفظ شعار الشركة بنجاح!";
+                } else {
+                    statusEl.textContent = "❌ تعذر حفظ الشعار.";
+                }
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    window.removeCompanyLogo = async () => {
+        if (!confirm("هل تريد إزالة شعار الشركة والعودة للشعار الافتراضي؟")) return;
+        if (await persistTenantSettings({ companyLogo: "" })) {
+            settingsData.companyLogo = "";
+            document.getElementById('companyLogoFileInput').value = "";
+            applyCompanyLogoUI();
+            document.getElementById('logoUploadStatus').textContent = "ℹ️ تم إزالة الشعار المخصص.";
+        }
+    };
+
+    window.openDirectVisitorModal = () => {
+        if (!currentUserPermissions.directVisitor) {
+            return alert("⛔ ليس لديك صلاحية التسجيل المباشر للزوار.");
+        }
+
+        const branchSel = document.getElementById('dirVisBranch');
+        if (currentUserAssignedBranch && currentUserAssignedBranch !== "ALL") {
+            branchSel.innerHTML = `<option value="${currentUserAssignedBranch}">${currentUserAssignedBranch}</option>`;
+            branchSel.disabled = true;
+        } else {
+            branchSel.disabled = false;
+            branchSel.innerHTML = settingsData.branches.map(b => `<option value="${b}">${b}</option>`).join('');
+            const curFilterBranch = document.getElementById('globalBranchFilter').value;
+            if (curFilterBranch && curFilterBranch !== "ALL") branchSel.value = curFilterBranch;
+        }
+
+        document.getElementById('dirVisDate').value = document.getElementById('globalDateFilter').value || getTodayIso();
+        const purposes = settingsData.visitPurposes || DEFAULT_VISIT_PURPOSES;
+        document.getElementById('dirVisPurpose').innerHTML = purposes.map(p => `<option value="${p}">${p}</option>`).join('');
+
+        document.getElementById('directVisitorModal').classList.add('open');
+    };
+
+    document.getElementById('directVisitorForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btnSubmitDirectVis');
+        btn.disabled = true;
+        btn.textContent = "جاري التحقق من الرصيد والحفظ...";
+
+        try {
+            const branch = document.getElementById('dirVisBranch').value;
+            const dateVal = document.getElementById('dirVisDate').value || getTodayIso();
+            const name = document.getElementById('dirVisName').value.trim();
+            const phone = document.getElementById('dirVisPhone').value.trim();
+            const idNumber = document.getElementById('dirVisIdNumber').value.trim();
+            const company = document.getElementById('dirVisCompany').value.trim();
+            const purpose = document.getElementById('dirVisPurpose').value;
+
+            const now = new Date();
+            const checkInTime = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+            const tenantRef = doc(db, "tenants", window.currentTenantId);
+            const visitRef = doc(collection(db, "visits"));
+
+            let deductedPoints = 1;
+
+            await runTransaction(db, async (transaction) => {
+                const tSnap = await transaction.get(tenantRef);
+                if (tSnap.exists()) {
+                    const tData = tSnap.data();
+                    const curBal = Number(tData.walletBalance || 0);
+                    deductedPoints = Number(tData.visitCost ?? 1);
+                    if (curBal < deductedPoints) {
+                        throw new Error(`رصيد محفظة الشركة غير كافٍ (${curBal} نقطة). يلزم ${deductedPoints} نقطة لتسجيل الزائر.`);
+                    }
+                    transaction.update(tenantRef, { walletBalance: curBal - deductedPoints });
+                }
+
+                transaction.set(visitRef, {
+                    tenantId: window.currentTenantId,
+                    branch,
+                    date: dateVal,
+                    name,
+                    phone,
+                    idNumber,
+                    company,
+                    purpose,
+                    shift: getActiveStaffShift(),
+                    checkIn: checkInTime,
+                    checkOut: "لم يخرج بعد",
+                    isSupplierAutoVisit: false,
+                    isDirectAdminEntry: true,
+                    registeredByName: currentAdminName,
+                    registeredByEmail: currentAdminEmail,
+                    createdAt: serverTimestamp()
+                });
+            });
+
+            document.getElementById('directVisitorForm').reset();
+            closeModal('directVisitorModal');
+            alert(`✅ تم تسجيل دخول الزائر (${name}) بنجاح وخصم (${deductedPoints}) نقطة من رصيد الشركة.`);
+        } catch (err) {
+            alert("❌ تعذر إتمام التسجيل: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "✅ تسجيل دخول وخصم الرصيد";
+        }
+    });
+
     window.openDirectSupplierModal = () => {
-        if (currentUserRole !== "company_admin" && !currentUserCanDirectRegister) {
+        if (!currentUserPermissions.directSupplier) {
             return alert("⛔ ليس لديك صلاحية التسجيل المباشر للموردين.");
         }
 
@@ -1388,7 +1774,7 @@
         e.preventDefault();
         const btn = document.getElementById('btnSubmitDirectSup');
         btn.disabled = true;
-        btn.textContent = "جاري الحفظ...";
+        btn.textContent = "جاري التحقق من الرصيد والحفظ...";
 
         try {
             const branch = document.getElementById('dirSupBranch').value;
@@ -1412,69 +1798,111 @@
             const prefix = (deptObj.trackId === "FRESH" || deptObj.isFreshDept2) ? "F" : "M";
             const bookingCode = `${prefix}-${String(sameDayCount).padStart(3, '0')}`;
 
+            const tenantRef = doc(db, "tenants", window.currentTenantId);
             const visitRef = doc(collection(db, "visits"));
-            await setDoc(visitRef, {
-                tenantId: window.currentTenantId,
-                branch,
-                date: dateVal,
-                name,
-                phone,
-                idNumber: idOrPlate || supplierCode,
-                company,
-                purpose: `توريد مباشر (${poNumber})`,
-                shift: getActiveStaffShift(),
-                checkIn: registeredTime,
-                checkOut: "لم يخرج بعد",
-                isSupplierAutoVisit: true,
-                createdAt: serverTimestamp()
-            });
+            const deliveryRef = doc(collection(db, "supplier_deliveries"));
+            let deductedPoints = 1;
 
-            await setDoc(doc(collection(db, "supplier_deliveries")), {
-                tenantId: window.currentTenantId,
-                branch,
-                date: dateVal,
-                bookingCode,
-                supplierCode,
-                company,
-                poNumber,
-                deptCode: deptObj.code,
-                deptName: deptObj.name,
-                isFreshDept2: deptObj.trackId === "FRESH" || deptObj.isFreshDept2 === true,
-                vehicleType,
-                operationType,
-                name,
-                phone,
-                email,
-                plateNumber: idOrPlate,
-                registrarName: `${currentAdminName} (تسجيل مباشر)`,
-                status: "WAITING",
-                registeredAtMs: nowMs,
-                registeredTime,
-                linkedVisitId: visitRef.id,
-                isManagerOverride: true,
-                createdAt: serverTimestamp()
+            await runTransaction(db, async (transaction) => {
+                const tSnap = await transaction.get(tenantRef);
+                if (tSnap.exists()) {
+                    const tData = tSnap.data();
+                    const curBal = Number(tData.walletBalance || 0);
+                    deductedPoints = Number(tData.supplierCost ?? 1);
+                    if (curBal < deductedPoints) {
+                        throw new Error(`رصيد محفظة الشركة غير كافٍ (${curBal} نقطة). يلزم ${deductedPoints} نقطة لتسجيل المورد.`);
+                    }
+                    transaction.update(tenantRef, { walletBalance: curBal - deductedPoints });
+                }
+
+                transaction.set(visitRef, {
+                    tenantId: window.currentTenantId,
+                    branch,
+                    date: dateVal,
+                    name,
+                    phone,
+                    idNumber: idOrPlate || supplierCode,
+                    company,
+                    purpose: `توريد مباشر (${poNumber})`,
+                    shift: getActiveStaffShift(),
+                    checkIn: registeredTime,
+                    checkOut: "لم يخرج بعد",
+                    isSupplierAutoVisit: true,
+                    createdAt: serverTimestamp()
+                });
+
+                transaction.set(deliveryRef, {
+                    tenantId: window.currentTenantId,
+                    branch,
+                    date: dateVal,
+                    bookingCode,
+                    supplierCode,
+                    company,
+                    poNumber,
+                    deptCode: deptObj.code,
+                    deptName: deptObj.name,
+                    isFreshDept2: deptObj.trackId === "FRESH" || deptObj.isFreshDept2 === true,
+                    vehicleType,
+                    operationType,
+                    name,
+                    phone,
+                    email,
+                    plateNumber: idOrPlate,
+                    registrarName: `${currentAdminName} (تسجيل مباشر)`,
+                    status: "WAITING",
+                    registeredAtMs: nowMs,
+                    registeredTime,
+                    linkedVisitId: visitRef.id,
+                    isManagerOverride: true,
+                    createdAt: serverTimestamp()
+                });
             });
 
             document.getElementById('directSupplierForm').reset();
             closeModal('directSupplierModal');
-            alert(`✅ تم تسجيل المورد بنجاح!\nرقم الرسالة الصادر: ${bookingCode}`);
+            alert(`✅ تم تسجيل المورد بنجاح وخصم (${deductedPoints}) نقطة من الرصيد!\nرقم الرسالة الصادر: ${bookingCode}`);
         } catch (err) {
-            alert("❌ حدث خطأ أثناء التسجيل: " + err.message);
+            alert("❌ تعذر إتمام التسجيل: " + err.message);
         } finally {
             btn.disabled = false;
             btn.textContent = "✅ حفظ وإصدار رقم الرسالة";
         }
     });
 
-    // ==================== إدارة فريق العمل ====================
-    window.syncDefaultDirectRegCheckbox = () => {
-        const role = document.getElementById('staffRoleSelect').value;
-        document.getElementById('staffCanDirectRegCheck').checked = (role !== 'security');
+    function setPermissionCheckboxes(prefix, perms) {
+        document.getElementById(`${prefix}PermDeliveries`).checked = !!perms.deliveries;
+        document.getElementById(`${prefix}PermDirectSupplier`).checked = !!perms.directSupplier;
+        document.getElementById(`${prefix}PermVisits`).checked = !!perms.visits;
+        document.getElementById(`${prefix}PermDirectVisitor`).checked = !!perms.directVisitor;
+        document.getElementById(`${prefix}PermSuppliersDb`).checked = !!perms.suppliersDb;
+        document.getElementById(`${prefix}PermOverrides`).checked = !!perms.overrides;
+        document.getElementById(`${prefix}PermSettings`).checked = !!perms.settings;
+        document.getElementById(`${prefix}PermTeam`).checked = !!perms.team;
+    }
+
+    function readPermissionCheckboxes(prefix) {
+        return {
+            deliveries: document.getElementById(`${prefix}PermDeliveries`).checked,
+            directSupplier: document.getElementById(`${prefix}PermDirectSupplier`).checked,
+            visits: document.getElementById(`${prefix}PermVisits`).checked,
+            directVisitor: document.getElementById(`${prefix}PermDirectVisitor`).checked,
+            suppliersDb: document.getElementById(`${prefix}PermSuppliersDb`).checked,
+            overrides: document.getElementById(`${prefix}PermOverrides`).checked,
+            settings: document.getElementById(`${prefix}PermSettings`).checked,
+            team: document.getElementById(`${prefix}PermTeam`).checked
+        };
+    }
+
+    window.applyRolePresetToCheckboxes = (prefix) => {
+        const role = document.getElementById(prefix === 'add' ? 'staffRoleSelect' : 'editStaffRoleSelect').value;
+        const preset = ROLE_PRESETS[role] || ROLE_PRESETS.receiving_staff;
+        setPermissionCheckboxes(prefix, preset);
     };
 
     window.loadTeamMembers = async () => {
         const branchSel = document.getElementById('staffBranchSelect');
         branchSel.innerHTML = `<option value="ALL">🌐 جميع الفروع</option>` + settingsData.branches.map(b => `<option value="${b}">📍 فرع ${b}</option>`).join('');
+        applyRolePresetToCheckboxes('add');
 
         try {
             const snap = await getDocs(query(collection(db, "admins"), where("tenantId", "==", window.currentTenantId)));
@@ -1489,11 +1917,6 @@
 
     function renderTeamTable() {
         const tbody = document.getElementById('teamTbody');
-        const roleBadges = {
-            company_admin: '<span class="badge b-receiving">🛡️ مدير شركة</span>',
-            supervisor: '<span class="badge b-called">🚚 مشرف استلامات</span>',
-            security: '<span class="badge b-waiting">🪪 فرد أمن بوابة</span>'
-        };
 
         if (!allTeamMembers.length) {
             tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">لا يوجد موظفون مسجلون حالياً.</td></tr>`;
@@ -1503,21 +1926,33 @@
         tbody.innerHTML = allTeamMembers.map(m => {
             const isSelf = m.email === currentAdminEmail;
             const isActive = m.isActive !== false;
-            const canDirect = m.canDirectRegister !== undefined ? m.canDirectRegister === true : (m.role !== 'security');
+            const perms = resolveEffectivePermissions(m);
+            const activePermTags = [];
+            if (perms.deliveries) activePermTags.push("طابور الموردين");
+            if (perms.directSupplier) activePermTags.push("تسجيل مورد مباشر");
+            if (perms.visits) activePermTags.push("سجل الزوار");
+            if (perms.directVisitor) activePermTags.push("تسجيل زائر مباشر");
+            if (perms.suppliersDb) activePermTags.push("قاعدة الموردين");
+            if (perms.overrides) activePermTags.push("الاستثناءات");
+            if (perms.settings) activePermTags.push("الإعدادات");
+            if (perms.team) activePermTags.push("فريق العمل");
+
             return `
                 <tr>
                     <td><strong>${m.staffName || 'مدير الشركة'}</strong> ${isSelf ? '<span class="badge b-completed">أنت</span>' : ''}</td>
                     <td style="font-family:monospace;">${m.email}</td>
                     <td>
-                        ${roleBadges[m.role] || m.role}
-                        ${canDirect ? '<div style="font-size:10.5px; color:#0d9488; font-weight:800; margin-top:2px;">➕ مسموح بتسجيل الموردين</div>' : ''}
+                        <span class="badge b-receiving">${ROLE_LABELS[m.role] || m.role}</span>
+                        <div style="font-size:10.5px; color:#475569; font-weight:700; margin-top:4px; line-height:1.4;">
+                            ${activePermTags.join(' • ') || 'بدون صلاحيات'}
+                        </div>
                     </td>
                     <td>${m.assignedBranch && m.assignedBranch !== 'ALL' ? `📍 ${m.assignedBranch}` : '🌐 جميع الفروع'}</td>
                     <td><span class="badge ${isActive ? 'b-completed' : 'b-expired'}">${isActive ? '✅ نشط' : '⛔ موقوف'}</span></td>
                     <td>
                         ${isSelf ? '<span style="font-size:11px; color:var(--text-muted);">الحساب الأساسي</span>' : `
                             <div class="action-group">
-                                <button type="button" class="btn btn-light" onclick="openEditStaffModal('${m.email}')">✏️ تعديل</button>
+                                <button type="button" class="btn btn-light" onclick="openEditStaffModal('${m.email}')">✏️ تعديل الصلاحيات</button>
                                 <button type="button" class="btn btn-primary" onclick="openResetStaffPassModal('${m.email}')">🔑 الباسورد</button>
                                 <button type="button" class="btn ${isActive ? 'btn-warning' : 'btn-success'}" onclick="toggleStaffActive('${m.email}', ${!isActive})">${isActive ? 'إيقاف' : 'تفعيل'}</button>
                                 <button type="button" class="btn btn-danger" onclick="deleteStaffAccount('${m.email}')">حذف</button>
@@ -1536,14 +1971,15 @@
 
         document.getElementById('editStaffEmailLabel').textContent = email;
         document.getElementById('editStaffNameInput').value = member.staffName || "";
-        document.getElementById('editStaffRoleSelect').value = member.role || "supervisor";
+        const roleSelect = document.getElementById('editStaffRoleSelect');
+        const normalizedRole = member.role === "supervisor" ? "receiving_supervisor" : (member.role === "security" ? "security_staff" : (member.role || "receiving_supervisor"));
+        roleSelect.value = normalizedRole;
 
         const branchSel = document.getElementById('editStaffBranchSelect');
         branchSel.innerHTML = `<option value="ALL">🌐 جميع الفروع</option>` + settingsData.branches.map(b => `<option value="${b}">📍 فرع ${b}</option>`).join('');
         branchSel.value = member.assignedBranch || "ALL";
-        document.getElementById('editStaffCanDirectRegCheck').checked =
-            member.canDirectRegister !== undefined ? member.canDirectRegister === true : (member.role !== 'security');
 
+        setPermissionCheckboxes('edit', resolveEffectivePermissions(member));
         document.getElementById('editStaffModal').classList.add('open');
     };
 
@@ -1552,7 +1988,7 @@
         const staffName = document.getElementById('editStaffNameInput').value.trim();
         const role = document.getElementById('editStaffRoleSelect').value;
         const assignedBranch = document.getElementById('editStaffBranchSelect').value;
-        const canDirectRegister = document.getElementById('editStaffCanDirectRegCheck').checked;
+        const permissions = readPermissionCheckboxes('edit');
 
         if (!staffName) return alert("يرجى إدخال اسم الموظف.");
 
@@ -1561,7 +1997,8 @@
                 staffName,
                 role,
                 assignedBranch,
-                canDirectRegister
+                permissions,
+                canDirectRegister: permissions.directSupplier
             }, { merge: true });
 
             closeModal('editStaffModal');
@@ -1616,13 +2053,15 @@
             await createUserWithEmailAndPassword(secondaryAuth, newEmail, newPass);
             await signOut(secondaryAuth);
 
+            const effectivePerms = resolveEffectivePermissions(oldMember);
             await setDoc(doc(db, "admins", newEmail), {
                 tenantId: oldMember.tenantId || window.currentTenantId,
                 companyName: oldMember.companyName || document.getElementById('sidebarCompanyTitle').textContent,
                 staffName: oldMember.staffName || "موظف",
-                role: oldMember.role || "supervisor",
+                role: oldMember.role || "receiving_supervisor",
                 assignedBranch: oldMember.assignedBranch || "ALL",
-                canDirectRegister: oldMember.canDirectRegister !== undefined ? oldMember.canDirectRegister : (oldMember.role !== 'security'),
+                permissions: effectivePerms,
+                canDirectRegister: effectivePerms.directSupplier,
                 isActive: true,
                 createdAt: serverTimestamp()
             });
@@ -1650,7 +2089,7 @@
         const pass = document.getElementById('staffPassInput').value;
         const role = document.getElementById('staffRoleSelect').value;
         const assignedBranch = document.getElementById('staffBranchSelect').value;
-        const canDirectRegister = document.getElementById('staffCanDirectRegCheck').checked;
+        const permissions = readPermissionCheckboxes('add');
 
         btn.disabled = true;
         btn.textContent = "جاري إنشاء الحساب...";
@@ -1666,14 +2105,15 @@
                 staffName,
                 role,
                 assignedBranch,
-                canDirectRegister,
+                permissions,
+                canDirectRegister: permissions.directSupplier,
                 isActive: true,
                 createdAt: serverTimestamp()
             });
 
-            alert(`✅ تم إنشاء حساب (${staffName}) بنجاح!\nيمكنه الآن تسجيل الدخول عبر admin.html باستخدام:\nالبريد: ${email}`);
+            alert(`✅ تم إنشاء حساب (${staffName}) وحفظ صلاحياته بنجاح!\nيمكنه الآن تسجيل الدخول عبر admin.html باستخدام:\nالبريد: ${email}`);
             document.getElementById('addStaffForm').reset();
-            syncDefaultDirectRegCheckbox();
+            applyRolePresetToCheckboxes('add');
             loadTeamMembers();
         } catch (err) {
             if (err.code === "auth/email-already-in-use") {
@@ -1685,11 +2125,13 @@
                         staffName,
                         role,
                         assignedBranch,
-                        canDirectRegister,
+                        permissions,
+                        canDirectRegister: permissions.directSupplier,
                         isActive: true
                     }, { merge: true });
-                    alert(`ℹ️ البريد مسجل مسبقاً في نظام الدخول، وتم ربطه بشركتك بصلاحية (${role}) بنجاح.`);
+                    alert(`ℹ️ البريد مسجل مسبقاً في نظام الدخول، وتم ربطه بشركتك وحفظ صلاحياته بنجاح.`);
                     document.getElementById('addStaffForm').reset();
+                    applyRolePresetToCheckboxes('add');
                     loadTeamMembers();
                 } catch (fsErr) {
                     alert("❌ خطأ في حفظ الصلاحية في Firestore: " + fsErr.message);
@@ -1699,7 +2141,7 @@
             }
         } finally {
             btn.disabled = false;
-            btn.textContent = "✅ إنشاء الحساب وتفعيله";
+            btn.textContent = "✅ إنشاء الحساب وحفظ الصلاحيات";
         }
     });
 
@@ -1723,7 +2165,6 @@
         }
     };
 
-    // ==================== المراقبة الحية وبطاقات منصات Cages ====================
     window.setTodayFilter = () => {
         document.getElementById('globalDateFilter').value = getTodayIso();
         reloadLiveListeners();
@@ -1780,6 +2221,7 @@
             );
             const trackLabel = getTrackNameById(c.track);
             const displayCageNum = String(c.name || '').replace(/^cage\s*/i, '').trim() || c.name;
+            const cageHeaderTitle = `${L.cage || 'Cage'} ${displayCageNum} (${trackLabel})`;
 
             if (!activeItem) {
                 return `
@@ -1787,7 +2229,7 @@
                         <div>
                             <div class="cage-card-header">
                                 <span class="cage-status-dot free"></span>
-                                <span class="cage-card-title">${displayCageNum} (${trackLabel})</span>
+                                <span class="cage-card-title">${cageHeaderTitle}</span>
                             </div>
                             <div class="cage-specs-list">
                                 <div class="cage-spec-row">
@@ -1848,7 +2290,7 @@
                     <div>
                         <div class="cage-card-header">
                             <span class="cage-status-dot ${isPaused ? 'paused' : 'busy'}"></span>
-                            <span class="cage-card-title">${displayCageNum} (${trackLabel})</span>
+                            <span class="cage-card-title">${cageHeaderTitle}</span>
                         </div>
                         <div class="cage-specs-list">
                             <div class="cage-spec-row">
@@ -2225,7 +2667,6 @@
 
     window.closeModal = (id) => document.getElementById(id).classList.remove('open');
 
-    // ==================== الزوار والموردون والاستثناءات ====================
     window.renderVisitsTable = () => {
         const tbody = document.getElementById('visitsTbody');
         const q = document.getElementById('visSearchInput').value.trim().toLowerCase();
@@ -2532,7 +2973,6 @@
         }
     };
 
-    // ==================== قسم الإعدادات الشامل (إضافة / تعديل / حذف كل البيانات) ====================
     function populateTrackSelects() {
         const tracks = settingsData.tracks || DEFAULT_TRACKS;
         const optionsHtml = tracks.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
@@ -2544,6 +2984,7 @@
     }
 
     function renderSettingsSection() {
+        applyCompanyLogoUI();
         const L = { ...DEFAULT_LABELS, ...(settingsData.customLabels || {}) };
         document.getElementById('lblCageNameInput').value = L.cage;
         document.getElementById('lblPoNameInput').value = L.po;
@@ -2588,6 +3029,17 @@
             `;
         }).join('');
 
+        const purposes = settingsData.visitPurposes || DEFAULT_VISIT_PURPOSES;
+        document.getElementById('companyVisitPurposesList').innerHTML = purposes.map((p, idx) => `
+            <div class="dept-item-row" style="background:#f0fdf4; border-color:#86efac;">
+                <strong style="color:#166534;">🪪 ${p}</strong>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-light" onclick="editVisitPurposeItem(${idx})">✏️ تعديل</button>
+                    <button type="button" class="btn btn-danger" onclick="removeVisitPurposeItem(${idx})">حذف</button>
+                </div>
+            </div>
+        `).join('');
+
         document.getElementById('branchesChipsList').innerHTML = settingsData.branches.map((b, idx) => `
             <div class="dept-item-row">
                 <strong>📍 ${b}</strong>
@@ -2629,7 +3081,7 @@
                 <div class="dept-item-row" style="background:#fffbeb; border-color:#fcd34d;">
                     <div>
                         <strong style="color:#92400e;">🕒 ${s.name}</strong>
-                        <span style="font-size:12px; color:var(--text-main); margin-right:10px; font-family:monospace;">من ${s.startTime} إلى ${s.endTime}</span>
+                        <span style="font-size:12px; color:var(--text-main); margin-right:10px; font-weight:700;">من ${formatTime12h(s.startTime)} إلى ${formatTime12h(s.endTime)}</span>
                     </div>
                     <div style="display:flex; gap:6px;">
                         <button type="button" class="btn btn-light" onclick="openEditShiftModal(${idx})">✏️ تعديل</button>
@@ -2639,6 +3091,52 @@
             `).join('');
         }
     }
+
+    window.addVisitPurposeItem = async () => {
+        const val = document.getElementById('newVisitPurposeInput').value.trim();
+        if (!val) return alert("يرجى كتابة غرض الزيارة أولاً.");
+        const current = settingsData.visitPurposes || DEFAULT_VISIT_PURPOSES;
+        if (current.includes(val)) return alert("هذا الغرض موجود بالفعل.");
+        const updated = [...current, val];
+        if (await persistTenantSettings({ visitPurposes: updated })) {
+            settingsData.visitPurposes = updated;
+            document.getElementById('newVisitPurposeInput').value = "";
+            renderSettingsSection();
+        }
+    };
+
+    window.editVisitPurposeItem = async (idx) => {
+        const current = settingsData.visitPurposes || DEFAULT_VISIT_PURPOSES;
+        const oldVal = current[idx];
+        if (!oldVal) return;
+        const newVal = prompt("تعديل نص غرض الزيارة:", oldVal);
+        if (!newVal || !newVal.trim() || newVal.trim() === oldVal) return;
+        const updated = [...current];
+        updated[idx] = newVal.trim();
+        if (await persistTenantSettings({ visitPurposes: updated })) {
+            settingsData.visitPurposes = updated;
+            renderSettingsSection();
+        }
+    };
+
+    window.removeVisitPurposeItem = async (idx) => {
+        const current = settingsData.visitPurposes || DEFAULT_VISIT_PURPOSES;
+        if (current.length <= 1) return alert("يجب بقاء غرض زيارة واحد على الأقل.");
+        if (!confirm("هل تريد حذف غرض الزيارة هذا؟")) return;
+        const updated = current.filter((_, i) => i !== idx);
+        if (await persistTenantSettings({ visitPurposes: updated })) {
+            settingsData.visitPurposes = updated;
+            renderSettingsSection();
+        }
+    };
+
+    window.resetDefaultVisitPurposes = async () => {
+        if (!confirm("استعادة القائمة الافتراضية لأغراض الزيارة؟")) return;
+        if (await persistTenantSettings({ visitPurposes: DEFAULT_VISIT_PURPOSES })) {
+            settingsData.visitPurposes = [...DEFAULT_VISIT_PURPOSES];
+            renderSettingsSection();
+        }
+    };
 
     window.addCompanyShift = async () => {
         const name = document.getElementById('newShiftNameInput').value.trim();
@@ -2891,7 +3389,7 @@
         document.getElementById('branchCagesConfigList').innerHTML = cages.map((c, idx) => `
             <div class="dept-item-row">
                 <div>
-                    <strong>🚪 ${c.name}</strong>
+                    <strong>🚪 Cage ${String(c.name || '').replace(/^cage\s*/i, '').trim()}</strong>
                     <span style="font-size:11.5px; color:var(--supplier); font-weight:800; margin-right:8px;">(${getTrackNameById(c.track)})</span>
                 </div>
                 <div style="display:flex; gap:6px;">
@@ -3025,7 +3523,6 @@
         }
     };
 
-    // ==================== إدارة روابط ورموز QR المختصرة والمخصصة ====================
     function getEffectiveQrCards() {
         if (Array.isArray(settingsData.customQrCards)) {
             return settingsData.customQrCards;
@@ -3068,7 +3565,7 @@
     window.renderQrCards = () => {
         const base = document.getElementById('basePortalUrlInput').value.trim();
         const grid = document.getElementById('qrCardsGrid');
-        const isOwner = currentUserRole === "company_admin";
+        const isOwner = currentUserPermissions.settings;
 
         const branchSel = document.getElementById('newCustomQrBranch');
         if (branchSel) {
@@ -3159,7 +3656,6 @@
         }
     };
 
-    // ==================== تصدير Excel ====================
     window.exportDeliveriesCSV = () => {
         const headers = ["رقم الرسالة", "التاريخ", "الفرع", "كود المورد", "اسم الشركة", "رقم PO", "الإدارة", "نوع السيارة", "الحالة", "المنصة", "اسم السائق", "هاتف السائق", "وقت التسجيل", "وقت الاستدعاء", "المشرف"];
         const rows = allDeliveries.map(d => [
